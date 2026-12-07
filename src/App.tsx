@@ -1374,6 +1374,8 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     feedbackSaved: 'شكرًا لك، تم حفظ تقييمك.', ratingLow: 'غير راضٍ', ratingHigh: 'راضٍ جدًا',
     privacyNote: 'يرى الدكتور البيانات الأساسية بعد موافقة الوصول فقط. تحتاج المعلومات الطبية والمستندات إلى موافقة طبية منفصلة. ولا يرى المطوّر إلا بيانات الجهاز التقنية.',
     doctorRequired: 'اختر الدكتور المسؤول قبل تفعيل صلاحية وصول الدكتور.',
+    assignedDoctorRequired: 'يجب تعيين دكتور مسؤول قبل تفعيل هذه الصلاحية.',
+    prototypePrivacy: 'NEUROGRIP نموذج لمشروع تخرج وليس نظام سجلات طبية معتمدًا. استخدم بيانات وهمية للاختبار فقط، ولا ترفع بيانات مرضى حقيقية أو معلومات طبية حساسة.',
     unknownError: 'تعذّر تنفيذ الطلب. حاول مرة أخرى.',
   } : {
     birth: 'Date of birth', age: 'Age', years: 'years', preferredLanguage: 'Preferred language',
@@ -1409,6 +1411,8 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     feedbackSaved: 'Thank you. Your feedback has been saved.', ratingLow: 'Not satisfied', ratingHigh: 'Very satisfied',
     privacyNote: 'Doctors see basic profile details only after Doctor Access. Medical records and documents need separate Medical Data Consent. Developers can see technical device information only.',
     doctorRequired: 'Choose an assigned doctor before enabling doctor access.',
+    assignedDoctorRequired: 'A doctor must be assigned before this permission can be enabled.',
+    prototypePrivacy: 'NEUROGRIP is a graduation-project prototype, not a certified medical-record system. Use fictional test data only; do not upload real patient or sensitive medical information.',
     unknownError: 'Something went wrong. Please try again.',
   }
   const updateDetail = <K extends keyof PatientProfileData>(key: K, value: PatientProfileData[K]) => setDetails((current) => ({ ...current, [key]: value }))
@@ -1496,7 +1500,10 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     try {
       const response = await fetch('/api/patient/consents', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ consents: next }) })
       const data = await response.json() as { consents?: PatientProfileData['consents']; consentHistory?: ConsentHistoryItem[] }
-      if (!response.ok || !data.consents) throw new Error('consent_update_failed')
+      if (!response.ok || !data.consents) {
+        setDetailsError((data as { code?: string }).code === 'assigned_doctor_required' ? words.assignedDoctorRequired : words.unknownError)
+        return
+      }
       setDetails((current) => ({ ...current, consents: data.consents! }))
       setConsentHistory(data.consentHistory || [])
       setDetailsNotice(words.consentSaved)
@@ -1749,6 +1756,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
 
   return <>
     <PageHeading title={t('profileTitle')} desc={t('profileDesc')} t={t} />
+    <div className="profile-prototype-notice"><Info size={16} /><p>{words.prototypePrivacy}</p></div>
     <div className="profile-layout profile-layout-expanded">
       <div className="profile-main-column">
         <section className="profile-card">
