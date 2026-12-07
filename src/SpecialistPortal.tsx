@@ -473,7 +473,7 @@ function SharedPatientsPanel({ patients, loading, error, sharedDocs, onDocuments
               <div><small>{language === 'ar' ? 'جهة اتصال الطوارئ' : 'Emergency contact'}</small><p>{[patient.emergencyContactName, patient.emergencyContactPhone, patient.emergencyContactRelationship].filter(Boolean).join(' · ') || '—'}</p></div>
               {patient.medicalDataConsent && <div><small>{language === 'ar' ? 'الخبرة السابقة' : 'Previous experience'}</small><p>{patient.previousExperience ? (language === 'ar' ? 'سبق استخدام طرف صناعي' : 'Previous prosthesis use') : (language === 'ar' ? 'لا توجد خبرة سابقة مسجلة' : 'No previous experience recorded')}</p></div>}
               {patient.usageDataConsent && <div><small>{language === 'ar' ? 'الأنشطة المفضلة' : 'Preferred activities'}</small><p>{patient.preferredActivities || '—'}</p></div>}
-              <div><small>{t('satisfaction')}</small><p>{patient.satisfactionRating ? `${patient.satisfactionRating}/5` : '—'}</p></div>
+              {patient.usageDataConsent && <div><small>{t('satisfaction')}</small><p>{patient.satisfactionRating ? `${patient.satisfactionRating}/5` : '—'}</p></div>}
             </div>
             <div className="shared-patient-footer">
               <span><FileText size={14} />{t('documentsCount')}: {patient.medicalDataConsent ? patient.documentCount : '—'}</span>
