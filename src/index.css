@@ -3638,3 +3638,22 @@ textarea:focus-visible {
   border-color: #2a414d;
   background: #192e38;
 }
+
+
+@media (max-width: 760px) {
+  .app-shell .device-card-actions {
+    grid-area: 3 / 1 / 4 / -1;
+    display: flex;
+    width: 100%;
+    gap: 8px;
+  }
+  .app-shell .device-card-actions .outline-button {
+    flex: 1 1 125px;
+    justify-content: center;
+  }
+}
+@media (max-width: 420px) {
+  .app-shell .device-card-actions .outline-button {
+    flex-basis: 100%;
+  }
+}
