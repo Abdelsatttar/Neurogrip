@@ -967,8 +967,27 @@ async function handleRequest(req, res) {
       if (error && error.code === "23505") return sendJson(res, 409, { code: "duplicate_device_serial" });
       throw error;
     }
-    const updated = await sql.query("SELECT * FROM ng_patient_profiles WHERE user_id = $1 LIMIT 1", [user.id]);
-    return sendJson(res, 200, { ok: true, profile: patientProfileFromRow(updated[0]) });
+    if (!assignedDoctorId) {
+      const revoked = await sql.query(
+        "UPDATE ng_patient_profiles SET doctor_access=FALSE, updated_at=NOW() WHERE user_id=$1 AND doctor_access=TRUE RETURNING user_id",
+        [user.id]
+      );
+      if (revoked.length) {
+        await sql.query(
+          "INSERT INTO ng_patient_consent_history (id, patient_id, permission_key, granted) VALUES ($1,$2,'doctorAccess',FALSE)",
+          [randomUUID(), user.id]
+        );
+      }
+    }
+    const [updated, consentRows] = await Promise.all([
+      sql.query("SELECT * FROM ng_patient_profiles WHERE user_id = $1 LIMIT 1", [user.id]),
+      sql.query("SELECT id, permission_key, granted, changed_at FROM ng_patient_consent_history WHERE patient_id = $1 ORDER BY changed_at DESC LIMIT 50", [user.id]),
+    ]);
+    return sendJson(res, 200, {
+      ok: true,
+      profile: patientProfileFromRow(updated[0]),
+      consentHistory: consentRows.map((item) => ({ id: item.id, permissionKey: item.permission_key, granted: item.granted, changedAt: new Date(item.changed_at).toISOString() })),
+    });
   }
 
   if (pathname === "/api/patient/consents" && method === "PATCH") {
