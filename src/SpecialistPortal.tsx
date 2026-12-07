@@ -63,7 +63,7 @@ const copy: Record<Language, Record<string, string>> = {
     selectCase: 'Select a patient case', reportTitle: 'Progress report', printReport: 'Print / Save PDF', exportCsv: 'Export CSV',
     reportDisclaimer: 'This report summarises locally stored prototype data. It is not a medical record or a validated clinical assessment.',
     downloadDocument: 'Download',
-    satisfaction: 'Patient satisfaction', medicalNotShared: 'Medical information has not been shared.', usageNotShared: 'Usage information has not been shared.', medicalConsentNeeded: 'Medical data consent is required to view documents.',
+    satisfaction: 'Patient satisfaction', amputationDetails: 'Amputation details', amputationDate: 'Amputation date', affectedHand: 'Affected hand', medicalNotShared: 'Medical information has not been shared.', usageNotShared: 'Usage information has not been shared.', medicalConsentNeeded: 'Medical data consent is required to view documents.',
     sharedPatientRecords: 'Patients who shared their records', noSharedPatients: 'No patient records have been shared with this account yet.', consentRequired: 'Patient consent and assigned-doctor selection are required before records appear here.', patientGoals: 'Patient goals', medicalSummary: 'Medical summary', openDocuments: 'View medical documents', documentsCount: 'Documents', sharedDevices: 'Devices shared for technical support', noSharedDevices: 'No devices have been shared with the developer yet.', deviceReference: 'Technical reference', serialNumber: 'Serial number', assignmentDate: 'Assignment date', deviceStatus: 'Device status', refresh: 'Refresh records', usagePrivacy: 'Only device details needed for technical support are shown. Personal and medical patient information is not sent to this workspace.',
     localOnly: 'Local preview only', diagnosticsIntro: 'Live values appear only after the device bridge sends a verified diagnostics event.',
     deviceConnection: 'ESP32 connection', battery: 'Hand battery', emgSensor: 'EMG sensor', motor: 'Motor status', firmware: 'Firmware version', lastTelemetry: 'Last telemetry',
@@ -93,7 +93,7 @@ const copy: Record<Language, Record<string, string>> = {
     selectCase: 'اختار ملف حالة', reportTitle: 'تقرير التقدم', printReport: 'طباعة / حفظ PDF', exportCsv: 'تصدير CSV',
     reportDisclaimer: 'هذا التقرير يلخص بيانات النموذج المحفوظة محليًا. ليس ملفًا طبيًا ولا تقييمًا سريريًا معتمدًا.',
     downloadDocument: 'تحميل',
-    satisfaction: 'رضا المريض', medicalNotShared: 'المعلومات الطبية لم تتم مشاركتها.', usageNotShared: 'بيانات الاستخدام لم تتم مشاركتها.', medicalConsentNeeded: 'تحتاج إلى موافقة مشاركة البيانات الطبية لعرض المستندات.',
+    satisfaction: 'رضا المريض', amputationDetails: 'تفاصيل البتر', amputationDate: 'تاريخ البتر', affectedHand: 'اليد المصابة', medicalNotShared: 'المعلومات الطبية لم تتم مشاركتها.', usageNotShared: 'بيانات الاستخدام لم تتم مشاركتها.', medicalConsentNeeded: 'تحتاج إلى موافقة مشاركة البيانات الطبية لعرض المستندات.',
     sharedPatientRecords: 'المرضى الذين شاركوا ملفاتهم', noSharedPatients: 'لم يشارك أي مريض ملفه مع هذا الحساب حتى الآن.', consentRequired: 'يجب أن يختارك المريض كدكتور مسؤول ويوافق على مشاركة البيانات قبل ظهور ملفه هنا.', patientGoals: 'أهداف المريض', medicalSummary: 'الملخص الطبي', openDocuments: 'عرض المستندات الطبية', documentsCount: 'المستندات', sharedDevices: 'الأجهزة المشاركة للدعم التقني', noSharedDevices: 'لم تتم مشاركة أي أجهزة مع المطوّر حتى الآن.', deviceReference: 'مرجع تقني', serialNumber: 'الرقم التسلسلي', assignmentDate: 'تاريخ التسليم', deviceStatus: 'حالة الجهاز', refresh: 'تحديث السجلات', usagePrivacy: 'تظهر هنا بيانات الجهاز اللازمة للدعم التقني فقط. لا يتم إرسال البيانات الشخصية أو الطبية للمريض إلى مساحة المطوّر.',
     localOnly: 'معاينة محلية فقط', diagnosticsIntro: 'لن تظهر بيانات فعلية إلا بعد أن يرسل جسر الجهاز حدث تشخيص موثوق.',
     deviceConnection: 'اتصال ESP32', battery: 'بطارية اليد', emgSensor: 'حساس EMG', motor: 'حالة الموتور', firmware: 'إصدار البرنامج', lastTelemetry: 'آخر قراءة',
@@ -433,6 +433,7 @@ function SharedPatientsPanel({ patients, loading, error, sharedDocs, onDocuments
   language: Language
 }) {
   const dateLabel = (value: string) => formatDate(value, language, '—')
+  const handLabel = (hand: string) => hand === 'right' ? t('right') : hand === 'left' ? t('left') : hand === 'both' ? (language === 'ar' ? 'كلتا اليدين' : 'Both hands') : '—'
   const statusLabel = (status: string) => status === 'active' ? (language === 'ar' ? 'نشط' : 'Active')
     : status === 'maintenance' ? (language === 'ar' ? 'صيانة' : 'Maintenance')
     : (language === 'ar' ? 'غير نشط' : 'Inactive')
@@ -465,8 +466,9 @@ function SharedPatientsPanel({ patients, loading, error, sharedDocs, onDocuments
             {(!patient.medicalDataConsent || !patient.usageDataConsent) && <div className="shared-consent-notice"><ShieldCheck size={15} /><span>{!patient.medicalDataConsent ? t('medicalNotShared') : ''}{!patient.medicalDataConsent && !patient.usageDataConsent ? ' · ' : ''}{!patient.usageDataConsent ? t('usageNotShared') : ''}</span></div>}
             <div className="shared-patient-content-grid">
               {patient.medicalDataConsent && <div><small>{t('medicalSummary')}</small><p>{patient.medicalNotes || patient.amputationCause || '—'}</p></div>}
+              {patient.medicalDataConsent && <div><small>{t('amputationDetails')}</small><p>{[handLabel(patient.affectedHand), patient.amputationLevel, patient.amputationCause, dateLabel(patient.amputationDate)].filter((value) => value && value !== '—').join(' · ') || '—'}</p></div>}
               {patient.usageDataConsent && <div><small>{t('patientGoals')}</small><p>{patient.usageGoals || patient.preferredActivities || '—'}</p></div>}
-              <div><small>{t('deviceOverview')}</small><p>{[patient.deviceName, patient.deviceModel].filter(Boolean).join(' · ') || '—'}{patient.deviceSerialNumber ? <><br /><span>{patient.deviceSerialNumber}</span></> : null}</p></div>
+              <div><small>{t('deviceOverview')}</small><p>{[patient.deviceName, patient.deviceModel].filter(Boolean).join(' · ') || '—'}{patient.deviceSerialNumber ? <><br /><span>{patient.deviceSerialNumber}</span></> : null}{patient.deviceAssignmentDate ? <><br /><span>{t('assignmentDate')}: {dateLabel(patient.deviceAssignmentDate)}</span></> : null}</p></div>
               {patient.medicalDataConsent && <div><small>{language === 'ar' ? 'الصعوبات الحالية' : 'Current difficulties'}</small><p>{patient.currentDifficulties || '—'}</p></div>}
               {patient.medicalDataConsent && <div><small>{language === 'ar' ? 'ملاحظات المتابعة' : 'Follow-up notes'}</small><p>{patient.followUpNotes || '—'}</p></div>}
               <div><small>{language === 'ar' ? 'جهة اتصال الطوارئ' : 'Emergency contact'}</small><p>{[patient.emergencyContactName, patient.emergencyContactPhone, patient.emergencyContactRelationship].filter(Boolean).join(' · ') || '—'}</p></div>
