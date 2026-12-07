@@ -843,6 +843,7 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
     const storedCharging = readStorage<boolean>(accountStorageKey('battery-charging'), false)
     return { level: Number.isFinite(storedLevel) ? Math.max(0, Math.min(100, Math.round(storedLevel))) : 78, charging: storedCharging === true, source: 'demo' }
   })
+  const [deviceConnected, setDeviceConnected] = useState<boolean | null>(null)
   const t = (key: string) => dictionary[language][key] ?? dictionary.en[key] ?? key
   const isArabic = language === 'ar'
 
@@ -872,6 +873,16 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
     const timer = window.setInterval(() => { void refreshNotifications() }, 7000)
     return () => { active = false; window.clearInterval(timer) }
   }, [session.userId])
+
+  useEffect(() => {
+    const receiveDiagnostics = (event: Event) => {
+      const detail = (event as CustomEvent<{ connected?: unknown }>).detail
+      if (!detail || typeof detail.connected !== 'boolean') return
+      setDeviceConnected(detail.connected)
+    }
+    window.addEventListener('neurogrip:diagnostics', receiveDiagnostics)
+    return () => window.removeEventListener('neurogrip:diagnostics', receiveDiagnostics)
+  }, [])
 
   useEffect(() => {
     // Device bridge contract: dispatch "neurogrip:battery" with { level, charging } when ESP32 telemetry is available.
@@ -1075,7 +1086,7 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
         <div className="page-wrap">
           <AnimatePresence mode="wait">
             <motion.div key={activePage} className="page-content" initial={{ opacity: 0, y: motionOff ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: motionOff ? 0 : -8 }} transition={transition}>
-              {activePage === 'dashboard' && <Dashboard t={t} goTo={goTo} fullName={profile.fullName} battery={battery} onBatteryLevelChange={(level) => setBattery((current) => ({ ...current, level, source: 'demo' }))} onChargingChange={(charging) => setBattery((current) => ({ ...current, charging, source: 'demo' }))} />}
+              {activePage === 'dashboard' && <Dashboard t={t} goTo={goTo} fullName={profile.fullName} battery={battery} deviceConnected={deviceConnected} onBatteryLevelChange={(level) => setBattery((current) => ({ ...current, level, source: 'demo' }))} onChargingChange={(charging) => setBattery((current) => ({ ...current, charging, source: 'demo' }))} />}
               {activePage === 'learning' && <LearningCenter t={t} />}
               {activePage === 'specialist' && session.role !== 'patient' && <SpecialistPortal role={session.role} userId={session.userId} language={language} batteryLevel={battery.level} batterySource={battery.source} />}
               {activePage === 'support' && <SupportCenter role={session.role} userId={session.userId} language={language} initialTicketId={activeSupportTicketId} />}
@@ -1095,11 +1106,10 @@ function PageHeading({ eyebrow, title, desc, t }: { eyebrow?: string; title: str
   return <div className="page-heading"><div><div className="eyebrow">{eyebrow ?? 'NEUROGRIP / USER SPACE'}</div><h1>{title}</h1><p>{desc}</p></div><div className="heading-mark"><Sparkles size={21} /></div></div>
 }
 
-function Dashboard({ t, goTo, fullName, battery, onBatteryLevelChange, onChargingChange }: { t: (key: string) => string; goTo: (page: Page) => void; fullName: string; battery: BatteryState; onBatteryLevelChange: (level: number) => void; onChargingChange: (charging: boolean) => void }) {
+function Dashboard({ t, goTo, fullName, battery, deviceConnected, onBatteryLevelChange, onChargingChange }: { t: (key: string) => string; goTo: (page: Page) => void; fullName: string; battery: BatteryState; deviceConnected: boolean | null; onBatteryLevelChange: (level: number) => void; onChargingChange: (charging: boolean) => void }) {
   const [patientSummary, setPatientSummary] = useState<PatientProfileData>(emptyPatientProfileData)
   const [patientSummaryLoading, setPatientSummaryLoading] = useState(true)
   const [doctorName, setDoctorName] = useState('')
-  const [deviceConnected, setDeviceConnected] = useState<boolean | null>(null)
   const firstName = fullName.trim().split(/\s+/)[0]
   const hasDeviceInformation = Boolean(patientSummary.deviceName || patientSummary.deviceModel || patientSummary.deviceSerialNumber)
   const hasDeviceDetails = Boolean(patientSummary.deviceSerialNumber.trim())
@@ -1121,15 +1131,6 @@ function Dashboard({ t, goTo, fullName, battery, onBatteryLevelChange, onChargin
     return () => { active = false }
   }, [])
 
-  useEffect(() => {
-    const receiveDiagnostics = (event: Event) => {
-      const detail = (event as CustomEvent<{ connected?: unknown }>).detail
-      if (!detail || typeof detail.connected !== 'boolean') return
-      setDeviceConnected(detail.connected)
-    }
-    window.addEventListener('neurogrip:diagnostics', receiveDiagnostics)
-    return () => window.removeEventListener('neurogrip:diagnostics', receiveDiagnostics)
-  }, [])
   return (
     <div className="patient-dashboard">
       <header className="dashboard-intro">
