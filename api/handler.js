@@ -1130,6 +1130,7 @@ async function handleRequest(req, res) {
       [id, user.id, documentType, fileName, mimeType, bytes.length, fileData]
     );
     const item = rows[0];
+    await recordActivity(sql, user.id, user.role, "document_uploaded");
     return sendJson(res, 201, { document: { id: item.id, documentType: item.document_type, fileName: item.file_name, mimeType: item.mime_type, byteSize: item.byte_size, createdAt: new Date(item.created_at).toISOString() } });
   }
 
@@ -1147,7 +1148,9 @@ async function handleRequest(req, res) {
     if (!user) return sendJson(res, 401, { error: "Sign in required." });
     if (user.role !== "patient") return sendJson(res, 403, { error: "Patient access required." });
     const deleted = await sql.query("DELETE FROM ng_patient_documents WHERE id = $1 AND patient_id = $2 RETURNING id", [patientDocumentMatch[1], user.id]);
-    return deleted.length ? sendJson(res, 200, { ok: true }) : sendJson(res, 404, { error: "Document not found." });
+    if (!deleted.length) return sendJson(res, 404, { error: "Document not found." });
+    await recordActivity(sql, user.id, user.role, "document_deleted");
+    return sendJson(res, 200, { ok: true });
   }
 
   if (pathname === "/api/patient/feedback" && method === "POST") {
@@ -1160,6 +1163,7 @@ async function handleRequest(req, res) {
     const comment = cleanText(body.comment, 1200);
     const rows = await sql.query("INSERT INTO ng_patient_feedback (id, patient_id, rating, comment) VALUES ($1,$2,$3,$4) RETURNING id, rating, comment, created_at", ["feedback-" + randomUUID(), user.id, rating, comment]);
     const item = rows[0];
+    await recordActivity(sql, user.id, user.role, "feedback_submitted");
     return sendJson(res, 201, { feedback: { id: item.id, rating: item.rating, comment: item.comment, createdAt: new Date(item.created_at).toISOString() } });
   }
 
@@ -1186,10 +1190,6 @@ async function handleRequest(req, res) {
         deviceName: row.device_name, deviceModel: row.device_model, deviceSerialNumber: row.device_serial_number,
         deviceAssignmentDate: row.device_assignment_date ? String(row.device_assignment_date).slice(0, 10) : "",
         deviceStatus: row.device_status,
-        currentDifficulties: medicalShared ? row.current_difficulties : "",
-        usageGoals: usageShared ? row.usage_goals : "",
-        previousExperience: medicalShared ? row.previous_experience : false,
-        preferredActivities: usageShared ? row.preferred_activities : "",
         preferredContactMethod: medicalShared ? row.preferred_contact_method : "",
         emergencyContactName: medicalShared ? row.emergency_contact_name : "",
         emergencyContactPhone: medicalShared ? row.emergency_contact_phone : "",
@@ -1230,6 +1230,7 @@ async function handleRequest(req, res) {
     res.setHeader("Content-Type", item.mime_type);
     res.setHeader("Content-Disposition", "attachment; filename*=UTF-8''" + encodeURIComponent(safeName));
     res.setHeader("Cache-Control", "private, no-store");
+    await recordActivity(sql, user.id, user.role, "document_downloaded");
     res.end(Buffer.from(item.file_data, "base64"));
     return;
   }
@@ -1312,6 +1313,7 @@ async function handleRequest(req, res) {
       [ticketId, user.id, user.name, category, subject, description, body.sharedWithDeveloper === true]
     );
     const ticket = ticketFromRow(rows[0]);
+    await recordActivity(sql, user.id, user.role, "support_request_created");
     await notifyUsers(await usersByRole("doctor"), {
       type: "support_new_ticket", ticketId: ticket.id, subject: ticket.subject, actorRole: user.role,
     });
@@ -1337,6 +1339,7 @@ async function handleRequest(req, res) {
       [JSON.stringify([message]), message.createdAt, ticket.id]
     );
     const updatedTicket = ticketFromRow(rows[0]);
+    await recordActivity(sql, user.id, user.role, "support_message_sent");
     const recipients = (await notificationRecipientsForTicket(updatedTicket, user.role)).filter((item) => item.id !== user.id);
     await notifyUsers(recipients, {
       type: "support_new_reply", ticketId: ticket.id, subject: ticket.subject, actorRole: user.role,
@@ -1378,6 +1381,9 @@ async function handleRequest(req, res) {
       [ticket.forwardedToDeveloper, ticket.status, ticket.id]
     );
     const updatedTicket = ticketFromRow(rows[0]);
+    if (previousForwarded !== updatedTicket.forwardedToDeveloper || previousStatus !== updatedTicket.status) {
+      await recordActivity(sql, user.id, user.role, "support_request_updated");
+    }
 
     if (!previousForwarded && updatedTicket.forwardedToDeveloper) {
       await notifyUsers(await usersByRole("developer"), {
