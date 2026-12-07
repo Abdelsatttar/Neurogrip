@@ -1985,6 +1985,12 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
               </div>
             )}
           </div>
+          {([words.doctorAssignmentSaved, words.deviceSerialSaved, words.consentSaved] as string[]).includes(detailsNotice) && (
+            <div className="profile-consent-feedback success"><CheckCircle2 size={15} />{detailsNotice}</div>
+          )}
+          {detailsError && (
+            <div className="profile-consent-feedback error" role="alert"><Info size={15} />{detailsError}</div>
+          )}
           <div className="profile-history">
             <h3>{words.consentHistory}</h3>
             {consentHistory.length ? consentHistory.map((item) => (
