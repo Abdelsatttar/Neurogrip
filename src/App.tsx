@@ -7,7 +7,7 @@ import {
   Wifi, WifiOff, MonitorPlay, Video,
   Stethoscope, Code2, LockKeyhole, LogOut, MessageCircle,
   Eye, EyeOff, Mail, ArrowLeft, Camera, Upload, Trash2, X, KeyRound,
-  HeartPulse, FileText, Shield, Star, Smartphone, ClipboardList,
+  HeartPulse, FileText, Shield, Star, Smartphone,
 } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import SpecialistPortal from './SpecialistPortal'
@@ -23,21 +23,19 @@ type PatientProfileData = {
   dateOfBirth: string; preferredLanguage: Language; amputationCause: string; amputationDate: string;
   affectedHand: '' | 'right' | 'left' | 'both'; amputationLevel: string; medicalNotes: string;
   deviceName: string; deviceModel: string; deviceSerialNumber: string; deviceAssignmentDate: string;
-  deviceStatus: 'active' | 'maintenance' | 'inactive'; currentDifficulties: string; usageGoals: string;
-  previousExperience: boolean; preferredActivities: string; assignedDoctorId: string;
+  deviceStatus: 'active' | 'maintenance' | 'inactive'; assignedDoctorId: string;
   preferredContactMethod: 'email' | 'phone' | 'whatsapp'; emergencyContactName: string;
   emergencyContactPhone: string; emergencyContactRelationship: string; followUpNotes: string;
   consents: { doctorAccess: boolean; developerAccess: boolean; medicalDataConsent: boolean; usageDataConsent: boolean };
 }
-type ConsentHistoryItem = { id: string; permissionKey: string; granted: boolean; changedAt: string }
+type ActivityHistoryItem = { id: string; actionKey: string; actorRole: UserRole; createdAt: string }
 type PatientDocument = { id: string; documentType: string; fileName: string; mimeType: string; byteSize: number; createdAt: string }
 type DoctorOption = { id: string; name: string }
 type PatientFeedback = { id: string; rating: number; comment: string; createdAt: string }
 const emptyPatientProfileData: PatientProfileData = {
   dateOfBirth: '', preferredLanguage: 'en', amputationCause: '', amputationDate: '', affectedHand: '',
   amputationLevel: '', medicalNotes: '', deviceName: '', deviceModel: '', deviceSerialNumber: '',
-  deviceAssignmentDate: '', deviceStatus: 'inactive', currentDifficulties: '', usageGoals: '',
-  previousExperience: false, preferredActivities: '', assignedDoctorId: '', preferredContactMethod: 'email',
+  deviceAssignmentDate: '', deviceStatus: 'inactive', assignedDoctorId: '', preferredContactMethod: 'email',
   emergencyContactName: '', emergencyContactPhone: '', emergencyContactRelationship: '', followUpNotes: '',
   consents: { doctorAccess: false, developerAccess: false, medicalDataConsent: false, usageDataConsent: false },
 }
@@ -1323,7 +1321,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
   const [details, setDetails] = useState<PatientProfileData>(() => ({ ...emptyPatientProfileData, preferredLanguage: language }))
   const [savedAssignedDoctorId, setSavedAssignedDoctorId] = useState('')
   const [savedDeviceSerialNumber, setSavedDeviceSerialNumber] = useState('')
-  const [consentHistory, setConsentHistory] = useState<ConsentHistoryItem[]>([])
+  const [activityHistory, setActivityHistory] = useState<ActivityHistoryItem[]>([])
   const [documents, setDocuments] = useState<PatientDocument[]>([])
   const [doctors, setDoctors] = useState<DoctorOption[]>([])
   const [latestFeedback, setLatestFeedback] = useState<PatientFeedback | null>(null)
@@ -1351,8 +1349,6 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     medicalNotes: 'ملاحظات طبية', deviceSection: 'بيانات الجهاز الصناعي', deviceIntro: 'اربط ملفك بالجهاز المخصص لك لتسهيل التعرف عليه والصيانة.',
     deviceName: 'اسم الجهاز', deviceModel: 'موديل الجهاز', serial: 'الرقم التسلسلي', assignmentDate: 'تاريخ استلام الجهاز',
     deviceStatus: 'حالة الجهاز', active: 'نشط', maintenance: 'صيانة', inactive: 'غير نشط',
-    needsSection: 'احتياجات وأهداف المريض', difficulties: 'الصعوبات الحالية', goals: 'أهداف الاستخدام',
-    previousExperience: 'هل استخدمت طرفًا صناعيًا من قبل؟', yes: 'نعم', no: 'لا', preferredActivities: 'الأنشطة التي تود ممارستها',
     supportSection: 'المتابعة والدعم الطبي', assignedDoctor: 'الدكتور المسؤول', chooseDoctor: 'اختر الدكتور المسؤول',
     noDoctors: 'لا يوجد أطباء مسجلون متاحون حاليًا', contactMethod: 'وسيلة التواصل المفضلة',
     emailMethod: 'البريد الإلكتروني', phoneMethod: 'الهاتف', whatsappMethod: 'واتساب',
@@ -1362,8 +1358,8 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     doctorAccess: 'السماح للدكتور المسؤول بالوصول', doctorAccessDesc: 'يسمح للدكتور المحفوظ في ملفك برؤية بياناتك الأساسية وبيانات الطرف الصناعي المخصص لك. لا يشمل ذلك الملاحظات أو المستندات الطبية إلا بعد موافقة طبية منفصلة.',
     developerAccess: 'مشاركة بيانات الجهاز مع المطوّر', developerAccessDesc: 'يسمح للمطوّر برؤية بيانات تعريف الجهاز ومعلوماته التقنية اللازمة للتشخيص والصيانة فقط. لا يمنحه الوصول إلى اسمك أو بيانات التواصل أو سجلك الطبي.',
     medicalConsent: 'الموافقة على مشاركة البيانات الطبية', medicalConsentDesc: 'تسمح للدكتور المحفوظ في ملفك بالاطلاع على تفاصيل البتر والملاحظات الطبية ومعلومات المتابعة والمستندات الطبية. يجب تشغيل صلاحية وصول الدكتور أولًا.',
-    usageConsent: 'الموافقة على مشاركة بيانات الاستخدام', usageConsentDesc: 'تسمح للدكتور المحفوظ في ملفك برؤية أهداف استخدام الجهاز والأنشطة المفضلة وآخر تقييم لرضاك عند توفره. يجب تشغيل صلاحية وصول الدكتور أولًا.',
-    consentHistory: 'سجل الموافقات', noConsentHistory: 'لم يتم تغيير أي صلاحية بعد. ستظهر التغييرات هنا بالتاريخ والوقت.',
+    usageConsent: 'الموافقة على مشاركة بيانات الاستخدام', usageConsentDesc: 'تسمح للدكتور المحفوظ في ملفك برؤية تقييم رضاك عن استخدام الجهاز عند توفره. يجب تشغيل صلاحية وصول الدكتور أولًا.',
+    consentHistory: 'سجل النشاط', noConsentHistory: 'ستظهر هنا أهم الأنشطة والتغييرات التي تقوم بها على الموقع، مع التاريخ والوقت.',
     granted: 'تمت الموافقة', revoked: 'تم سحب الموافقة', documentsSection: 'المستندات الطبية',
     documentsIntro: 'ارفع التقارير الطبية وتقارير التأهيل والوصفات في مكان خاص. الوصول إليها منفصل عن بيانات الملف.',
     documentType: 'نوع المستند', medicalReport: 'تقرير طبي', rehabReport: 'تقرير تأهيل', prescription: 'روشتة / وصفة طبية',
@@ -1381,7 +1377,6 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     enableDoctorFirst: 'شغّل صلاحية وصول الدكتور أولًا. بعد ذلك يمكنك اختيار مشاركة البيانات الطبية وبيانات الاستخدام كلٌّ على حدة.',
     doctorChanged: 'تغيير تعيين الدكتور لم يُحفظ بعد. احفظ التغيير لسحب صلاحيات الدكتور السابق. إذا اخترت دكتورًا جديدًا، يمكنك بعدها تفعيل الوصول له.',
     deviceSerialRequired: 'أدخل الرقم التسلسلي للجهاز واحفظ بياناته قبل تشغيل وصول المطوّر.',
-    prototypePrivacy: 'NEUROGRIP نموذج لمشروع تخرج وليس نظام سجلات طبية معتمدًا. استخدم بيانات وهمية للاختبار فقط، ولا ترفع بيانات مرضى حقيقية أو معلومات طبية حساسة.',
     saveAssignedDoctor: 'حفظ تعيين الدكتور', saveDeviceSerial: 'حفظ بيانات الجهاز',
     doctorAssignmentSaved: 'تم حفظ الدكتور المسؤول. يمكنك الآن تشغيل صلاحية الوصول له. أي صلاحيات للدكتور السابق تم سحبها.',
     doctorAssignmentCleared: 'تم إلغاء تعيين الدكتور المسؤول وسحب جميع صلاحيات الوصول التي كانت ممنوحة للدكتور السابق.',
@@ -1397,8 +1392,6 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     medicalNotes: 'Medical notes', deviceSection: 'Prosthetic device', deviceIntro: 'Link your profile to your assigned device for clear identification and maintenance.',
     deviceName: 'Device name', deviceModel: 'Device model', serial: 'Serial number', assignmentDate: 'Assignment date',
     deviceStatus: 'Device status', active: 'Active', maintenance: 'Maintenance', inactive: 'Inactive',
-    needsSection: 'Patient needs & goals', difficulties: 'Current difficulties', goals: 'Usage goals',
-    previousExperience: 'Have you used a prosthesis before?', yes: 'Yes', no: 'No', preferredActivities: 'Preferred activities',
     supportSection: 'Medical support', assignedDoctor: 'Assigned doctor', chooseDoctor: 'Choose your assigned doctor',
     noDoctors: 'No registered doctors are available yet', contactMethod: 'Preferred contact method',
     emailMethod: 'Email', phoneMethod: 'Phone', whatsappMethod: 'WhatsApp',
@@ -1408,8 +1401,8 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     doctorAccess: 'Allow assigned doctor access', doctorAccessDesc: 'Allows the doctor saved in your profile to view your basic profile and assigned prosthetic details. Medical notes and documents stay hidden unless you separately enable Medical Data Consent.',
     developerAccess: 'Share device data with developer', developerAccessDesc: 'Allows the developer to view device identification and technical diagnostics needed for troubleshooting and maintenance only. It does not provide access to your name, contact details, or medical records.',
     medicalConsent: 'Medical data consent', medicalConsentDesc: 'Allows the doctor saved in your profile to view amputation details, medical notes, follow-up information, and uploaded medical documents. Doctor Access must be enabled first.',
-    usageConsent: 'Usage data consent', usageConsentDesc: 'Allows the doctor saved in your profile to view device-use goals, preferred activities, and your latest satisfaction rating when available. Doctor Access must be enabled first.',
-    consentHistory: 'Consent history', noConsentHistory: 'No permissions have changed yet. Updates will appear here with their date and time.',
+    usageConsent: 'Usage data consent', usageConsentDesc: 'Allows the doctor saved in your profile to view your device satisfaction rating when available. Doctor Access must be enabled first.',
+    consentHistory: 'Activity history', noConsentHistory: 'Your important actions and changes on the website will appear here with their date and time.',
     granted: 'Granted', revoked: 'Revoked', documentsSection: 'Medical documents',
     documentsIntro: 'Keep medical reports, rehabilitation reports, and prescriptions in one private place. Document access is separate from profile access.',
     documentType: 'Document type', medicalReport: 'Medical report', rehabReport: 'Rehabilitation report', prescription: 'Prescription',
@@ -1427,7 +1420,6 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     enableDoctorFirst: 'Enable Doctor Access first. You can then choose separately whether to share medical information and usage information.',
     doctorChanged: 'Your doctor selection has changed but is not saved. Save this change to revoke the previous doctor’s access. If you selected a new doctor, you can then enable access for them.',
     deviceSerialRequired: 'Enter and save the device serial number before enabling Developer Access.',
-    prototypePrivacy: 'NEUROGRIP is a graduation-project prototype, not a certified medical-record system. Use fictional test data only; do not upload real patient or sensitive medical information.',
     saveAssignedDoctor: 'Save assigned doctor', saveDeviceSerial: 'Save device details',
     doctorAssignmentSaved: 'Assigned doctor saved. You can now enable Doctor Access. Any access held by the previous doctor has been revoked.',
     doctorAssignmentCleared: 'Doctor assignment cleared. All access previously granted to the former doctor has been revoked.',
@@ -1451,14 +1443,13 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     fetch('/api/patient/profile', { cache: 'no-store' })
       .then(async (response) => {
         if (!response.ok) throw new Error('profile_load_failed')
-        return await response.json() as { profile?: Partial<PatientProfileData>; consentHistory?: ConsentHistoryItem[]; documents?: PatientDocument[]; latestFeedback?: PatientFeedback | null }
+        return await response.json() as { profile?: Partial<PatientProfileData>; documents?: PatientDocument[]; latestFeedback?: PatientFeedback | null }
       })
       .then((data) => {
         if (!active) return
         setDetails({ ...emptyPatientProfileData, ...data.profile, consents: { ...emptyPatientProfileData.consents, ...(data.profile?.consents || {}) } })
         setSavedAssignedDoctorId(data.profile?.assignedDoctorId || '')
         setSavedDeviceSerialNumber(data.profile?.deviceSerialNumber || '')
-        setConsentHistory(data.consentHistory || [])
         setDocuments(data.documents || [])
         setLatestFeedback(data.latestFeedback || null)
       })
@@ -1477,7 +1468,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     setDetailsNotice('')
     try {
       const response = await fetch('/api/patient/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(details) })
-      const data = await response.json() as { profile?: PatientProfileData; consentHistory?: ConsentHistoryItem[]; code?: string }
+      const data = await response.json() as { profile?: PatientProfileData; code?: string }
       if (!response.ok || !data.profile) {
         const message = data.code === 'duplicate_device_serial'
           ? (language === 'ar' ? 'الرقم التسلسلي مستخدم بالفعل على جهاز آخر.' : 'This serial number is already assigned to another device.')
@@ -1495,7 +1486,6 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       setDetails(savedProfile)
       setSavedAssignedDoctorId(savedProfile.assignedDoctorId || '')
       setSavedDeviceSerialNumber(savedProfile.deviceSerialNumber || '')
-      if (data.consentHistory) setConsentHistory(data.consentHistory)
       onLanguageChange(data.profile.preferredLanguage)
       setDetailsNotice(words.detailSaved)
       return savedProfile
@@ -1561,7 +1551,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ consents: next }),
       })
-      const data = await response.json() as { consents?: PatientProfileData['consents']; consentHistory?: ConsentHistoryItem[]; code?: string }
+      const data = await response.json() as { consents?: PatientProfileData['consents']; code?: string }
       if (!response.ok || !data.consents) {
         setDetailsError(data.code === 'assigned_doctor_required' ? words.assignedDoctorRequired
           : data.code === 'doctor_access_required' ? words.enableDoctorFirst
@@ -1570,7 +1560,6 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
         return
       }
       setDetails((current) => ({ ...current, consents: data.consents! }))
-      setConsentHistory(data.consentHistory || [])
       setDetailsNotice(words.consentSaved)
     } catch {
       setDetailsError(words.unknownError)
@@ -1821,7 +1810,6 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
 
   return <>
     <PageHeading title={t('profileTitle')} desc={t('profileDesc')} t={t} />
-    <div className="profile-prototype-notice"><Info size={16} /><p>{words.prototypePrivacy}</p></div>
     <div className="profile-layout profile-layout-expanded">
       <div className="profile-main-column">
         <section className="profile-card">
@@ -1884,16 +1872,6 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
             <label>{words.serial}<input maxLength={120} value={details.deviceSerialNumber} onChange={(event) => updateDetail('deviceSerialNumber', event.target.value)} /></label>
             <label>{words.assignmentDate}<input type="date" value={details.deviceAssignmentDate} onChange={(event) => updateDetail('deviceAssignmentDate', event.target.value)} /></label>
             <label>{words.deviceStatus}<select value={details.deviceStatus} onChange={(event) => updateDetail('deviceStatus', event.target.value as PatientProfileData['deviceStatus'])}><option value="active">{words.active}</option><option value="maintenance">{words.maintenance}</option><option value="inactive">{words.inactive}</option></select></label>
-          </div>
-        </section>
-
-        <section className="profile-card patient-profile-section">
-          <div className="profile-section-heading"><span className="profile-section-icon goals"><ClipboardList size={19} /></span><div><span className="section-kicker">04 / GOALS</span><h2>{words.needsSection}</h2></div></div>
-          <div className="profile-fields-grid">
-            <label className="profile-field-full">{words.difficulties}<textarea rows={3} maxLength={3000} value={details.currentDifficulties} onChange={(event) => updateDetail('currentDifficulties', event.target.value)} /></label>
-            <label className="profile-field-full">{words.goals}<textarea rows={3} maxLength={3000} value={details.usageGoals} onChange={(event) => updateDetail('usageGoals', event.target.value)} /></label>
-            <label>{words.previousExperience}<select value={details.previousExperience ? 'yes' : 'no'} onChange={(event) => updateDetail('previousExperience', event.target.value === 'yes')}><option value="no">{words.no}</option><option value="yes">{words.yes}</option></select></label>
-            <label>{words.preferredActivities}<textarea rows={2} maxLength={3000} value={details.preferredActivities} onChange={(event) => updateDetail('preferredActivities', event.target.value)} /></label>
           </div>
         </section>
 
@@ -1963,8 +1941,13 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
           )}
           <div className="profile-history">
             <h3>{words.consentHistory}</h3>
-            {consentHistory.length ? consentHistory.map((item) => (
-              <div className="profile-history-row" key={item.id}><span className={item.granted ? 'history-dot granted' : 'history-dot revoked'} /><span>{(item.permissionKey === 'doctorAccess' ? words.doctorAccess : item.permissionKey === 'developerAccess' ? words.developerAccess : item.permissionKey === 'medicalDataConsent' ? words.medicalConsent : item.permissionKey === 'usageDataConsent' ? words.usageConsent : item.permissionKey)}</span><strong>{item.granted ? words.granted : words.revoked}</strong><time>{new Date(item.changedAt).toLocaleString(language === 'ar' ? 'ar-EG' : 'en-GB')}</time></div>
+            {activityHistory.length ? activityHistory.map((item) => (
+              <div className="profile-history-row profile-activity-row" key={item.id}>
+                <span className="history-dot granted" />
+                <span>{words[item.actionKey as keyof typeof words] || item.actionKey}</span>
+                <strong>{words.activityCompleted}</strong>
+                <time>{new Date(item.createdAt).toLocaleString(language === 'ar' ? 'ar-EG' : 'en-GB')}</time>
+              </div>
             )) : <p className="profile-muted-copy">{words.noConsentHistory}</p>}
           </div>
         </section>
