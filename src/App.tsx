@@ -1968,7 +1968,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
         </section>
 
         <section className="profile-card patient-profile-section">
-          <div className="profile-section-heading"><span className="profile-section-icon support"><Stethoscope size={19} /></span><div><span className="section-kicker">05 / CARE</span><h2>{words.supportSection}</h2></div></div>
+          <div className="profile-section-heading"><span className="profile-section-icon support"><Stethoscope size={19} /></span><div><span className="section-kicker">04 / CARE</span><h2>{words.supportSection}</h2></div></div>
           <div className="profile-fields-grid">
             <label>{words.assignedDoctor}<select value={details.assignedDoctorId} onChange={(event) => updateDetail('assignedDoctorId', event.target.value)}><option value="">{words.chooseDoctor}</option>{doctors.map((doctor) => <option value={doctor.id} key={doctor.id}>{doctor.name}</option>)}</select>{doctors.length === 0 && <small className="profile-field-hint">{words.noDoctors}</small>}</label>
             <label>{words.contactMethod}<select value={details.preferredContactMethod} onChange={(event) => updateDetail('preferredContactMethod', event.target.value as PatientProfileData['preferredContactMethod'])}><option value="email">{words.emailMethod}</option><option value="phone">{words.phoneMethod}</option><option value="whatsapp">{words.whatsappMethod}</option></select></label>
@@ -1981,7 +1981,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
         </section>
 
         <section className="profile-card patient-profile-section">
-          <div className="profile-section-heading"><span className="profile-section-icon privacy"><ShieldCheck size={19} /></span><div><span className="section-kicker">06 / CONSENT</span><h2>{words.privacySection}</h2><p>{words.privacyIntro}</p></div></div>
+          <div className="profile-section-heading"><span className="profile-section-icon privacy"><ShieldCheck size={19} /></span><div><span className="section-kicker">05 / CONSENT</span><h2>{words.privacySection}</h2><p>{words.privacyIntro}</p></div></div>
           <div className="profile-consent-list">
             {([
               ['doctorAccess', words.doctorAccess, words.doctorAccessDesc],
@@ -2045,7 +2045,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
         </section>
 
         <section className="profile-card patient-profile-section">
-          <div className="profile-section-heading"><span className="profile-section-icon documents"><FileText size={19} /></span><div><span className="section-kicker">09 / RECORDS</span><h2>{words.documentsSection}</h2><p>{words.documentsIntro}</p></div></div>
+          <div className="profile-section-heading"><span className="profile-section-icon documents"><FileText size={19} /></span><div><span className="section-kicker">07 / RECORDS</span><h2>{words.documentsSection}</h2><p>{words.documentsIntro}</p></div></div>
           <div className="profile-document-upload">
             <label>{words.documentType}<select value={documentType} onChange={(event) => setDocumentType(event.target.value)}><option value="medical_report">{words.medicalReport}</option><option value="rehabilitation_report">{words.rehabReport}</option><option value="prescription">{words.prescription}</option></select></label>
             <div><input ref={documentRef} type="file" accept="application/pdf,image/jpeg,image/png" onChange={(event) => void uploadDocument(event)} /><small>{words.maxFile}</small></div>
