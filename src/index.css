@@ -987,6 +987,7 @@ body { color: #173744; font-size: 15px; line-height: 1.6; }
 .specialist-tabs button:hover { color: #147e7b; background: #edf8f6; }
 .specialist-tabs button.active { color: #087f79; border-color: #d6eeea; background: #fff; box-shadow: 0 3px 9px rgba(24, 83, 89, .055); }
 .specialist-stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+.specialist-stats-grid.doctor-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .specialist-stat-card { display: flex; min-width: 0; min-height: 128px; flex-direction: column; align-items: flex-start; padding: 14px 15px; border: 1px solid #e0eaed; border-radius: 15px; background: #fff; box-shadow: 0 5px 16px rgba(20, 57, 72, .025); }
 .specialist-stat-icon { display: grid; width: 34px; height: 34px; place-items: center; color: #118f89; border-radius: 10px; background: #eaf8f6; }
 .specialist-stat-card > span { margin-top: 10px; color: #6c828c; font-size: 9px; font-weight: 750; }
@@ -1005,10 +1006,6 @@ body { color: #173744; font-size: 15px; line-height: 1.6; }
 .specialist-case-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
 .specialist-case-copy > strong { color: #1b3c49; font-size: 11px; font-weight: 850; }
 .specialist-case-copy > span { overflow: hidden; color: #81949c; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
-.specialist-mini-progress { display: flex; max-width: 260px; align-items: center; gap: 8px; }
-.specialist-mini-progress i, .specialist-progress-track { display: block; height: 6px; flex: 1; overflow: hidden; border-radius: 20px; background: #edf3f4; }
-.specialist-mini-progress b, .specialist-progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #18b8ac, #77d7c9); }
-.specialist-mini-progress small { min-width: 29px; color: #128e87; font-size: 8px; font-weight: 800; }
 .specialist-open-case { display: inline-flex; min-height: 32px; flex: 0 0 auto; align-items: center; gap: 6px; padding: 0 9px; color: #138a84; border: 1px solid #d9eeeb; border-radius: 9px; background: #f5fbfa; font-size: 9px; font-weight: 800; }
 .specialist-open-case:hover { border-color: #a3d8d2; background: #eaf8f6; }
 .specialist-search { display: flex; height: 42px; align-items: center; gap: 9px; margin-bottom: 12px; padding: 0 12px; color: #8ca0a7; border: 1px solid #dfe9ec; border-radius: 10px; background: #fbfdfd; }
@@ -1023,14 +1020,10 @@ body { color: #173744; font-size: 15px; line-height: 1.6; }
 .case-detail-heading { align-items: flex-start; margin-bottom: 0; }
 .case-detail-heading h2 { margin-top: 7px; }
 .specialist-back-button { justify-content: flex-start; }
-.specialist-case-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.specialist-case-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .specialist-fact { min-width: 0; padding: 12px; border: 1px solid #e3ecee; border-radius: 11px; background: #f9fcfc; }
 .specialist-fact span { display: block; margin-bottom: 5px; color: #82959d; font-size: 8px; font-weight: 750; }
 .specialist-fact strong { display: block; overflow-wrap: anywhere; color: #234552; font-size: 10px; font-weight: 800; line-height: 1.45; }
-.specialist-progress-block { padding: 12px 14px; border: 1px solid #e1ecee; border-radius: 12px; background: #fbfdfd; }
-.specialist-progress-block > div:first-child { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; color: #647d86; font-size: 10px; font-weight: 750; }
-.specialist-progress-block strong { color: #0c938c; font-size: 13px; }
-.specialist-progress-track { height: 8px; }
 .specialist-two-column { display: grid; grid-template-columns: 1.08fr .92fr; gap: 12px; }
 .specialist-subpanel { min-width: 0; padding: 14px; border: 1px solid #e3ecee; border-radius: 13px; background: #fbfdfd; }
 .specialist-subpanel h3 { margin: 0 0 12px; color: #1b3e4b; font-size: 12px; font-weight: 850; }
@@ -1040,15 +1033,6 @@ body { color: #173744; font-size: 15px; line-height: 1.6; }
 .specialist-notes-form { display: flex; flex-direction: column; gap: 10px; }
 .specialist-notes-form h3 { margin-bottom: 0; }
 .specialist-saved { display: inline-flex; align-items: center; gap: 5px; color: #0a8d72; font-size: 9px; font-weight: 800; }
-.specialist-attempt-list { display: flex; flex-direction: column; gap: 7px; }
-.specialist-attempt-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border: 1px solid #e5edef; border-radius: 10px; background: #fff; }
-.specialist-attempt-row > div { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
-.specialist-attempt-row strong { color: #284957; font-size: 9px; font-weight: 800; }
-.specialist-attempt-row small { color: #8b9da4; font-size: 8px; }
-.specialist-outcome { flex: 0 0 auto; padding: 5px 8px; border-radius: 20px; font-size: 8px; font-weight: 850; }
-.specialist-outcome.independent { color: #0a8067; background: #eaf8f2; }
-.specialist-outcome.assisted { color: #8b6b20; background: #fff7df; }
-.specialist-outcome.notYet { color: #6e7d84; background: #eef2f4; }
 .specialist-report-select { max-width: 300px; margin-bottom: 15px; }
 .specialist-report-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 13px; border-bottom: 1px solid #e1eaed; }
 .specialist-report-head > div > span { color: #118e88; font-size: 9px; font-weight: 900; letter-spacing: 1.2px; }
@@ -1106,7 +1090,6 @@ body { color: #173744; font-size: 15px; line-height: 1.6; }
 .app-shell.theme-dark .specialist-case-copy > strong,
 .app-shell.theme-dark .specialist-fact strong,
 .app-shell.theme-dark .specialist-subpanel h3,
-.app-shell.theme-dark .specialist-attempt-row strong,
 .app-shell.theme-dark .specialist-report-head h3,
 .app-shell.theme-dark .specialist-report-subtitle,
 .app-shell.theme-dark .specialist-device-item > strong,
@@ -1119,7 +1102,6 @@ body { color: #173744; font-size: 15px; line-height: 1.6; }
 .app-shell.theme-dark .specialist-panel-heading p,
 .app-shell.theme-dark .specialist-case-copy > span,
 .app-shell.theme-dark .specialist-fact span,
-.app-shell.theme-dark .specialist-attempt-row small,
 .app-shell.theme-dark .specialist-report-notes p,
 .app-shell.theme-dark .specialist-device-item > span,
 .app-shell.theme-dark .specialist-bridge-hint p,
@@ -1139,9 +1121,7 @@ body { color: #173744; font-size: 15px; line-height: 1.6; }
 .app-shell.theme-dark .specialist-tabs button.active { color: #9be4da; border-color: #3b716e; background: #1a393d; box-shadow: none; }
 .app-shell.theme-dark .specialist-case-row,
 .app-shell.theme-dark .specialist-fact,
-.app-shell.theme-dark .specialist-progress-block,
 .app-shell.theme-dark .specialist-subpanel,
-.app-shell.theme-dark .specialist-attempt-row,
 .app-shell.theme-dark .specialist-device-item,
 .app-shell.theme-dark .specialist-log-row,
 .app-shell.theme-dark .specialist-search,
@@ -1174,8 +1154,7 @@ body { color: #173744; font-size: 15px; line-height: 1.6; }
 .app-shell.theme-dark .specialist-footer-note { color: #91aab3; }
 
 .app-shell.rtl .specialist-role-card,
-.app-shell.rtl .specialist-case-row,
-.app-shell.rtl .specialist-attempt-row { text-align: right; }
+.app-shell.rtl .specialist-case-row { text-align: right; }
 .app-shell.rtl .specialist-open-case,
 .app-shell.rtl .specialist-primary-button,
 .app-shell.rtl .specialist-ghost-button,
@@ -1215,7 +1194,6 @@ body { color: #173744; font-size: 15px; line-height: 1.6; }
   .specialist-workspace-heading { flex-direction: column; }
   .specialist-workspace-actions { width: 100%; align-items: center; flex-direction: row; justify-content: space-between; }
   .specialist-panel-heading { align-items: flex-start; }
-  .specialist-attempt-row { align-items: flex-start; flex-direction: column; }
   .specialist-role-intro h2 { font-size: 17px; }
   .specialist-disclaimer { padding: 11px; }
 }
