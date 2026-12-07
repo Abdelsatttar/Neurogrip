@@ -23,29 +23,29 @@ type BatteryState = { level: number; charging: boolean; source: 'demo' | 'device
 
 const dictionary: Record<Language, Record<string, string>> = {
   en: {
-    dashboard: 'Dashboard', howToUse: 'How to Use', learning: 'EMG Learning', specialist: 'Specialist Portal', supportCenter: 'Support & Communication', profile: 'My Profile', settings: 'Settings',
+    dashboard: 'Dashboard', howToUse: 'Hand Guide', learning: 'Watch & Learn', specialist: 'Specialist Portal', supportCenter: 'Support & Communication', profile: 'My Profile', settings: 'Settings',
     welcome: 'Welcome to NEUROGRIP', subtitle: 'Your smart prosthetic hand companion — here to help you learn, practice, and feel confident.',
-    continueGuide: 'Continue your guide', device: 'Device connection', notConnected: 'Not connected',
-    batteryTitle: 'Hand battery', batteryDemo: 'Demo reading', batteryLive: 'Live device reading', batteryGood: 'Battery level is healthy', batteryLow: 'Low battery — please recharge', charging: 'Charging', notCharging: 'Not charging', adjustBattery: 'Adjust demo battery level', batteryDemoNotice: 'Demo only: this is a simulated value, not a reading from the prosthetic hand. Live readings need an ESP32 battery sensor connection.', batteryLiveNotice: 'This level is being supplied by the connected device bridge.', batteryDetails: 'Battery details',
-    connectHint: 'Connect your hand to unlock device features.', learnHow: 'Learn how', quickLearning: 'Quick learning',
-    exploreEssentials: 'Explore the essentials to get started', introEmg: 'Introduction to EMG', introEmgDesc: 'Understand how muscle signals help control your hand.',
-    meetHand: 'Meet your hand', meetHandDesc: 'Discover the main parts and what they do.', electrode: 'Electrode placement', electrodeDesc: 'Learn about the three-electrode setup.',
+    continueGuide: 'Continue your guide', device: 'Hand connection', notConnected: 'Not connected',
+    batteryTitle: 'Hand battery', batteryDemo: 'Example reading', batteryLive: 'From connected hand', batteryGood: 'Battery level is healthy', batteryLow: 'Low battery — please recharge', charging: 'Charging', notCharging: 'Not charging', adjustBattery: 'Change example level', batteryDemoNotice: 'This is an example only, not the real battery level of your hand.', batteryLiveNotice: 'This reading comes from your connected hand.', batteryDetails: 'Battery details',
+    connectHint: 'Your hand is not connected yet. Open the hand guide or ask your support team for help.', learnHow: 'Learn how', quickLearning: 'How NeuroGrip Works', howItWorksDesc: 'Three simple steps that show how your hand responds to your movement.', stepLabel: 'STEP', viewGuide: 'View guide', stepsCompleted: 'steps completed',
+    exploreEssentials: 'See the three simple steps', introEmg: 'How your hand responds', introEmgDesc: 'See how gentle forearm movements help your hand open and close.',
+    meetHand: 'Meet your hand', meetHandDesc: 'Discover the main parts and what they do.', electrode: 'Get ready to use your hand', electrodeDesc: 'See what to check before a guided practice session.',
     startPracticing: 'Explore movements', viewAll: 'View all', helpful: 'A little guidance goes a long way',
     helpfulDesc: 'Start with the basics, then move at your own pace. You can revisit any lesson whenever you need it.',
-    yourProgress: 'Your learning progress', completed: 'completed', modules: 'learning modules',
-    howTitle: 'Learn to use your hand with confidence', howDesc: 'A guided introduction to your prosthetic hand, from understanding EMG to preparing for safe practice.',
-    learningPath: 'Your learning path', startHere: 'Start here', markComplete: 'Mark as complete', completedLabel: 'Completed',
-    module1: 'Meet your prosthetic hand', module1Desc: 'Get familiar with the hand, its purpose, and the parts you will interact with.',
-    module2: 'Understand EMG', module2Desc: 'Learn how forearm muscle activity is captured as a surface EMG signal.',
-    module3: 'The three-electrode setup', module3Desc: 'Understand the role of the electrodes and follow the sensor manufacturer’s placement guidance.',
-    module4: 'Prepare your device', module4Desc: 'Review the checks to complete before putting on or powering the device.',
-    module5: 'Learn the supported movements', module5Desc: 'Explore Open Hand and Fist, the two core classes in the current project direction.',
-    module6: 'Safety and troubleshooting', module6Desc: 'Know when to pause, check the fit, and ask your project or clinical support contact for help.',
-    readLesson: 'Open lesson', estimate: 'Short learning module', noMedicalAdvice: 'This guide is educational and does not replace instructions from your clinician or the device team.',
-    learningTitle: 'Understand the signal behind every movement', learningDesc: 'A simple learning space for the EMG technology used by NEUROGRIP.',
-    featuredVideo: 'EMG introduction video', videoIncluded: 'Video included',
-    videoFixedHint: 'This video is built into the website and is available whenever you open this lesson.',
-    videoMissing: 'The fixed video could not be loaded. Make sure the MP4 file is inside public/assets with the specified filename.',
+    yourProgress: 'Your guide progress', completed: 'completed', modules: 'steps',
+    howTitle: 'Your simple hand guide', howDesc: 'Follow these three simple steps with help from your clinician or the NeuroGrip team.',
+    learningPath: 'Three simple steps', startHere: 'Start here', markComplete: 'Mark as done', completedLabel: 'Done',
+    module1: 'Get ready', module1Desc: 'Make sure the hand feels comfortable. Ask your care team to help with fitting and setup.',
+    module2: 'Move gently', module2Desc: 'Gently tighten your forearm muscles the way your care team showed you.',
+    module3: 'Watch your hand respond', module3Desc: 'Your hand can open or close when it recognizes the movements it supports.',
+    module4: 'Ask for help when needed', module4Desc: 'Your care team can help with fit, setup, and questions.',
+    module5: 'Practice simple activities', module5Desc: 'Begin with easy activities your care team has approved.',
+    module6: 'Know when to stop', module6Desc: 'Stop if anything feels uncomfortable or moves unexpectedly.',
+    readLesson: 'Open guide', estimate: 'STEP', noMedicalAdvice: 'NeuroGrip is a prototype. Use it only during supervised sessions and follow your clinician or project team’s instructions. Stop if you feel pain, discomfort, or unexpected movement.',
+    learningTitle: 'See how your hand responds', learningDesc: 'A simple video guide showing how gentle forearm movements can help your hand open and close.',
+    featuredVideo: 'How your hand works', videoIncluded: 'Video included',
+    videoFixedHint: 'Play this short video whenever you need a reminder about your hand.',
+    videoMissing: 'The video is not available right now. Please try again later or contact the support team.',
     practiceTitle: 'Practice everyday activities', practiceDesc: 'Build familiarity with practical tasks, one small step at a time. Choose an activity that is approved for your prosthesis.',
     practiceGuideTitle: 'A simple way to practice', practiceGuideDesc: 'Choose one everyday activity, follow its steps with a light safe object, then record how the attempt went.',
     practiceStepOneTitle: 'Choose an activity', practiceStepOneDesc: 'Start with one task that matters to you and feels manageable.',
@@ -59,22 +59,22 @@ const dictionary: Record<Language, Record<string, string>> = {
     taskBlock: 'Pick up a soft object', taskBlockDesc: 'Practice grasping a larger, lightweight object.', taskBlockGoal: 'Pick up a soft ball or foam block, hold it briefly, and place it back.', taskBlockEquipment: 'Choose a soft foam block or light ball that cannot break or cause injury.', taskBlockStep1: 'Put the object on a stable table with enough clear space around it.', taskBlockStep2: 'Line up the prosthetic hand with the object and use your approved grasp pattern.', taskBlockStep3: 'Lift the object a little, pause, and place it back without throwing it.',
     activitySafetyTitle: 'Keep practice safe', activitySafetyDesc: 'Only try activities approved for your specific prosthesis and training plan. Begin seated at a clear table with light, unbreakable objects. Stop if you feel pain, skin irritation, or unexpected movement. Ask your prosthetist or occupational therapist before changing settings or trying a new task.',
     attemptTitle: 'How did this attempt go?', attemptDesc: 'Your answer is a personal practice note, not an automatic measurement from the hand.', outcomeIndependent: 'I did it myself', outcomeAssisted: 'I needed some help', outcomeNotYet: 'Not yet', saveAttempt: 'Save this attempt', attemptSaved: 'Attempt saved in this browser.', viewSessions: 'View my practice log',
-    movementPracticeTitle: 'Explore hand movement previews', movementPracticeDesc: 'These are illustrative previews of the two movement classes represented in the current prototype.',
+    movementPracticeTitle: 'Explore hand movement previews', movementPracticeDesc: 'These examples show the two movements currently available: opening the hand and making a gentle fist.',
     chooseMovement: 'Movement previews', chooseMovementDesc: 'Explore the two movement classes currently represented in the project.',
     selectedMovement: 'Selected movement', movementPreviewTitle: 'Movement preview', whatToNotice: 'What to notice',
     openNotice: 'The fingers are extended and the palm is open.', fistNotice: 'The fingers curl inward to form a closed fist.',
     openHand: 'Open hand', fist: 'Fist', openDesc: 'A relaxed, open-hand position.', fistDesc: 'A controlled closing movement into a fist.',
-    planned: 'Future development', pinch: 'Pinch', pointing: 'Pointing', plannedDesc: 'This movement is not confirmed in the current prototype.',
-    practiceTip: 'Practice safely', practiceTipDesc: 'Follow the instructions provided with your device. Stop if you feel discomfort or notice unexpected movement.',
-    monitorTitle: 'Your device, when connected', monitorDesc: 'This screen is ready for a future ESP32 connection. No device data is being received right now.',
-    connectionStatus: 'Connection status', disconnected: 'Disconnected', signalPreview: 'Signal preview', sampleLabel: 'Illustrative signal',
-    currentGesture: 'Current gesture', unavailable: 'Unavailable', hardwareNote: 'Live monitoring requires a verified device-to-application connection. The chart below is a visual demo only.',
+    planned: 'Future development', pinch: 'Pinch', pointing: 'Pointing', plannedDesc: 'This movement is not available yet.',
+    practiceTip: 'Practice safely', practiceTipDesc: 'Follow the instructions your care team gave you. Stop if you feel pain, discomfort, or notice an unexpected movement.',
+    monitorTitle: 'Your hand information', monitorDesc: 'Your hand information will appear here when it is connected. Nothing is being shared right now.',
+    connectionStatus: 'Connection status', disconnected: 'Disconnected', signalPreview: 'Example display', sampleLabel: 'Example only',
+    currentGesture: 'Current gesture', unavailable: 'Unavailable', hardwareNote: 'The display below is an example only. It does not show live activity from your hand.',
     sessionsTitle: 'My practice log', sessionsDesc: 'Review the attempts you chose to record during everyday activity practice.',
     noSessions: 'Your practice log is empty', noSessionsDesc: 'When you save an activity attempt, it will appear here so you can look back at your practice.',
     practiceAttempts: 'Recorded attempts', independentAttempts: 'Done independently', activitiesTried: 'Activities tried', activityOptions: 'activities to explore', practiceLogNote: 'These entries are self-reported notes saved in this browser. They are not device telemetry or a clinical assessment.', deleteAttempt: 'Delete this attempt', noAttemptsRecorded: 'No attempts have been recorded yet.', resultIndependent: 'Done independently', resultAssisted: 'Completed with help', resultNotYet: 'Not yet',
     profileTitle: 'Your profile', profileDesc: 'Keep your account details and preferred hand up to date. Core profile details are saved to your NEUROGRIP account.',
     fullName: 'Full name', email: 'Email address', phone: 'Phone number', preferredHand: 'Preferred hand', rightHand: 'Right hand', leftHand: 'Left hand', saveChanges: 'Save changes', saved: 'Account details saved',
-    profilePrivacy: 'Your name, phone number, and preferred hand are saved with your account. Do not add clinical records or sensitive medical details to this project prototype.',
+    profilePrivacy: 'Your name, phone number, and preferred hand are saved with your account. Please do not add private medical information here.',
     profilePhoto: 'Profile photo', profilePhotoHint: 'Choose a photo or take one with your camera. JPG, PNG, or WebP, up to 5 MB.',
     uploadPhoto: 'Upload photo', takePhoto: 'Take a photo', removePhoto: 'Remove photo', savePhoto: 'Save photo',
     cameraTitle: 'Take a profile photo', capturePhoto: 'Capture photo', cameraCancel: 'Cancel',
@@ -93,8 +93,8 @@ const dictionary: Record<Language, Record<string, string>> = {
     settingsTitle: 'Make NEUROGRIP feel right for you', settingsDesc: 'Adjust language and interface preferences for a more comfortable experience.',
     language: 'Language', english: 'English', arabic: 'العربية', appearance: 'Appearance', lightMode: 'Light mode', darkMode: 'Dark mode', switchToLight: 'Switch to light mode', switchToDark: 'Switch to dark mode', themeHelp: 'Choose the light or dark look for the whole website.', motion: 'Interface motion', motionDesc: 'Use subtle transitions and animated interactions.',
     enabled: 'Enabled', reduced: 'Reduced', accessibility: 'Accessibility', accessibilityDesc: 'The interface respects your device’s reduced-motion preference.',
-    help: 'Need help?', helpDesc: 'For device fit, electrode placement, or clinical questions, follow the instructions from your care team and device provider.',
-    demo: 'Demo', demoTag: 'Illustrative only', support: 'Support & Communication', back: 'Back to dashboard', next: 'Next lesson',
+    help: 'Need help?', helpDesc: 'For help with fit, setup, or safe use, follow your care team’s instructions or contact support.',
+    demo: 'Demo', demoTag: 'Example only', support: 'Support & Communication', back: 'Back to dashboard', next: 'Next lesson',
     supportedCurrent: 'CURRENT DATASET FOCUS', visualPreview: 'This is a visual learning preview. It does not send commands to the physical hand.',
     futureTitle: 'More movements over time', futureDesc: 'Shown as future possibilities, not active prototype features.',
     noSampleSessions: 'No sample sessions have been added.', placeholderName: 'Your name', placeholderEmail: 'Add an email address', defaultAppearance: 'Default appearance', everydayCompanion: 'YOUR EVERYDAY COMPANION', startWithBasics: 'START WITH THE BASICS', buildConfidence: 'BUILD CONFIDENCE', yourPersonalGuide: 'YOUR PERSONAL GUIDE', learnAtOwnPace: 'LEARN AT YOUR OWN PACE', movementOverview: 'MOVEMENT OVERVIEW', personalActivity: 'YOUR PERSONAL ACTIVITY', personalInformation: 'PERSONAL INFORMATION',
@@ -104,30 +104,30 @@ const dictionary: Record<Language, Record<string, string>> = {
     profileMenu: 'Profile options', languageMenu: 'Change language', mobileNav: 'Navigation', continue: 'Continue',
   },
   ar: {
-    dashboard: 'لوحة التحكم', howToUse: 'طريقة الاستخدام', learning: 'تعلم EMG', specialist: 'بوابة المختصين', supportCenter: 'مركز الدعم والتواصل',
+    dashboard: 'لوحة التحكم', howToUse: 'دليل اليد', learning: 'شاهد وتعلّم', specialist: 'بوابة المختصين', supportCenter: 'مركز الدعم والتواصل',
     profile: 'ملفي الشخصي', settings: 'الإعدادات',
     welcome: 'أهلاً بك في NEUROGRIP', subtitle: 'رفيقك الذكي لليد الصناعية — يساعدك على التعلم والتدريب واستخدامها بثقة.',
-    continueGuide: 'استكمل دليل الاستخدام', device: 'اتصال الجهاز', notConnected: 'غير متصل',
-    batteryTitle: 'بطارية اليد', batteryDemo: 'قراءة تجريبية', batteryLive: 'قراءة مباشرة من الجهاز', batteryGood: 'مستوى البطارية جيد', batteryLow: 'البطارية منخفضة — يُرجى إعادة الشحن', charging: 'جارٍ الشحن', notCharging: 'لا يتم الشحن', adjustBattery: 'تعديل نسبة البطارية التجريبية', batteryDemoNotice: 'للعرض التجريبي فقط: هذه نسبة محاكاة وليست قراءة من اليد الصناعية. القراءات الفعلية تحتاج إلى توصيل حساس البطارية بوحدة ESP32.', batteryLiveNotice: 'يتم استقبال هذه النسبة من وحدة الربط المتصلة بالجهاز.', batteryDetails: 'تفاصيل البطارية',
-    connectHint: 'وصّل اليد للوصول إلى خصائص الجهاز.', learnHow: 'تعرف على الطريقة', quickLearning: 'تعلم سريع',
-    exploreEssentials: 'ابدأ بالأساسيات خطوة بخطوة', introEmg: 'مقدمة عن EMG', introEmgDesc: 'افهم كيف تساعد إشارات العضلات في التحكم باليد.',
-    meetHand: 'تعرّف على يدك', meetHandDesc: 'اكتشف الأجزاء الأساسية ووظيفة كل جزء.', electrode: 'أماكن الأقطاب', electrodeDesc: 'تعرّف على إعداد الأقطاب الثلاثة.',
+    continueGuide: 'استكمل دليل الاستخدام', device: 'اتصال اليد', notConnected: 'غير متصل',
+    batteryTitle: 'بطارية اليد', batteryDemo: 'قراءة توضيحية', batteryLive: 'من اليد المتصلة', batteryGood: 'مستوى البطارية جيد', batteryLow: 'البطارية منخفضة — يُرجى إعادة الشحن', charging: 'جارٍ الشحن', notCharging: 'لا يتم الشحن', adjustBattery: 'تغيير النسبة التوضيحية', batteryDemoNotice: 'هذه نسبة توضيحية فقط وليست مستوى البطارية الحقيقي ليدك.', batteryLiveNotice: 'هذه القراءة قادمة من اليد المتصلة.', batteryDetails: 'تفاصيل البطارية',
+    connectHint: 'اليد غير متصلة حاليًا. افتح دليل اليد أو اطلب المساعدة من فريق الدعم.', learnHow: 'تعرف على الطريقة', quickLearning: 'كيف تعمل NeuroGrip', howItWorksDesc: 'ثلاث خطوات بسيطة توضّح كيف تستجيب اليد لحركتك.', stepLabel: 'الخطوة', viewGuide: 'عرض الدليل', stepsCompleted: 'خطوات مكتملة',
+    exploreEssentials: 'شاهد الخطوات الثلاث البسيطة', introEmg: 'كيف تستجيب يدك لحركتك', introEmgDesc: 'تعرّف على كيف تساعد حركة بسيطة في الساعد على فتح اليد وإغلاقها.',
+    meetHand: 'تعرّف على يدك', meetHandDesc: 'اكتشف الأجزاء الأساسية ووظيفة كل جزء.', electrode: 'استعد لاستخدام يدك', electrodeDesc: 'تعرّف على ما يجب مراجعته قبل بدء التدريب مع المختص.',
     startPracticing: 'استكشف الحركات', viewAll: 'عرض الكل', helpful: 'خطوة صغيرة تصنع فرقاً',
     helpfulDesc: 'ابدأ بالأساسيات وتقدم بالسرعة المناسبة لك. يمكنك الرجوع لأي درس وقتما تحتاج.',
-    yourProgress: 'تقدمك في التعلم', completed: 'مكتمل', modules: 'وحدات تعليمية',
-    howTitle: 'تعلّم استخدام يدك بثقة', howDesc: 'دليل مبسط للتعرف على اليد الصناعية، بداية من فهم EMG وحتى الاستعداد للتدريب الآمن.',
-    learningPath: 'مسار التعلم', startHere: 'ابدأ من هنا', markComplete: 'تحديد كمكتمل', completedLabel: 'مكتمل',
-    module1: 'تعرّف على يدك الصناعية', module1Desc: 'تعرّف على اليد والغرض منها والأجزاء التي ستتعامل معها.',
-    module2: 'افهم تقنية EMG', module2Desc: 'تعلم كيف يتحول نشاط عضلات الساعد إلى إشارة كهربائية سطحية.',
-    module3: 'إعداد الأقطاب الثلاثة', module3Desc: 'افهم وظيفة الأقطاب واتبع تعليمات الشركة المصنعة لوضع الحساس.',
-    module4: 'جهّز الجهاز', module4Desc: 'راجع الخطوات المطلوبة قبل ارتداء الجهاز أو تشغيله.',
-    module5: 'تعرّف على الحركات المدعومة', module5Desc: 'استكشف فتح اليد والقبضة، وهما الفئتان الأساسيتان في اتجاه المشروع الحالي.',
-    module6: 'السلامة وحل المشكلات', module6Desc: 'اعرف متى تتوقف وتراجع التثبيت وتطلب المساعدة من فريق الجهاز أو المختص.',
-    readLesson: 'افتح الدرس', estimate: 'وحدة تعليمية قصيرة', noMedicalAdvice: 'هذا الدليل تعليمي ولا يحل محل تعليمات الطبيب أو فريق الجهاز.',
-    learningTitle: 'افهم الإشارة وراء كل حركة', learningDesc: 'مساحة تعليمية مبسطة لتقنية EMG المستخدمة في NEUROGRIP.',
-    featuredVideo: 'الفيديو التعريفي بتقنية EMG', videoIncluded: 'فيديو مدمج بالموقع',
-    videoFixedHint: 'هذا الفيديو محفوظ داخل الموقع وسيكون متاحًا كلما فتحت هذا الدرس.',
-    videoMissing: 'تعذّر تحميل الفيديو الثابت. تأكد من وجود ملف MP4 داخل public/assets بالاسم المحدد.',
+    yourProgress: 'تقدمك في الدليل', completed: 'مكتمل', modules: 'خطوات',
+    howTitle: 'دليل بسيط لاستخدام يدك', howDesc: 'اتبع هذه الخطوات الثلاث البسيطة بمساعدة الطبيب أو فريق NeuroGrip.',
+    learningPath: 'ثلاث خطوات بسيطة', startHere: 'ابدأ من هنا', markComplete: 'تحديد كمنجز', completedLabel: 'منجز',
+    module1: 'استعد لاستخدام يدك', module1Desc: 'تأكد أن اليد مريحة، واطلب من المختص مساعدتك في ضبطها وتجهيزها.',
+    module2: 'حرّك عضلاتك بهدوء', module2Desc: 'شدّ عضلات الساعد برفق بالطريقة التي علّمك إياها المختص.',
+    module3: 'شاهد يدك وهي تتحرك', module3Desc: 'يمكن لليد أن تفتح أو تغلق عندما تتعرف على الحركة التي تدعمها.',
+    module4: 'اطلب المساعدة عند الحاجة', module4Desc: 'يمكن لفريقك مساعدتك في ضبط اليد وتجهيزها والإجابة عن أسئلتك.',
+    module5: 'تدرّب على أنشطة بسيطة', module5Desc: 'ابدأ بالأنشطة السهلة التي وافق عليها المختص.',
+    module6: 'اعرف متى تتوقف', module6Desc: 'توقف إذا شعرت بعدم الراحة أو لاحظت حركة غير متوقعة.',
+    readLesson: 'افتح الدليل', estimate: 'الخطوة', noMedicalAdvice: 'ما زالت NeuroGrip نموذجًا تجريبيًا. استخدمها فقط أثناء جلسات تحت إشراف الطبيب أو فريق المشروع، وتوقف إذا شعرت بألم أو عدم راحة أو لاحظت حركة غير متوقعة.',
+    learningTitle: 'شاهد كيف تستجيب يدك', learningDesc: 'فيديو بسيط يوضح كيف تساعد حركة عضلات الساعد على فتح اليد وإغلاقها.',
+    featuredVideo: 'كيف تعمل يدك', videoIncluded: 'فيديو مدمج بالموقع',
+    videoFixedHint: 'شاهد هذا الفيديو القصير كلما احتجت إلى تذكّر طريقة عمل اليد.',
+    videoMissing: 'الفيديو غير متاح حاليًا. حاول مرة أخرى لاحقًا أو تواصل مع فريق الدعم.',
     practiceTitle: 'تدرّب على أنشطة الحياة اليومية', practiceDesc: 'اتدرّب على مهام عملية صغيرة خطوة بخطوة. اختار نشاطًا مناسبًا ومعتمدًا لنوع الطرف الصناعي بتاعك.',
     practiceGuideTitle: 'طريقة بسيطة للتدريب', practiceGuideDesc: 'اختار نشاطًا من حياتك اليومية، واتبع خطواته باستخدام غرض خفيف وآمن، وبعدها سجّل نتيجة المحاولة.',
     practiceStepOneTitle: 'اختار نشاطًا', practiceStepOneDesc: 'ابدأ بمهمة مهمة بالنسبة لك وتكون مناسبة لقدرتك.',
@@ -141,22 +141,22 @@ const dictionary: Record<Language, Record<string, string>> = {
     taskBlock: 'التقاط غرض لين', taskBlockDesc: 'اتدرّب على مسك غرض أكبر وخفيف.', taskBlockGoal: 'ارفع كرة لينة أو مكعب إسفنج، وامسكه لحظة، ثم أعده لمكانه.', taskBlockEquipment: 'اختار مكعب إسفنج أو كرة خفيفة وطرية لا تسبب إصابة ولا تتكسر.', taskBlockStep1: 'ضع الغرض على ترابيزة ثابتة مع ترك مساحة فاضية حوله.', taskBlockStep2: 'وجّه اليد الصناعية ناحية الغرض واستخدم طريقة المسك المعتمدة لجهازك.', taskBlockStep3: 'ارفع الغرض قليلًا، وانتظر لحظة، ثم ضعه بهدوء من غير ما ترميه.',
     activitySafetyTitle: 'خلّي التدريب آمن', activitySafetyDesc: 'جرّب فقط الأنشطة المسموح بها لنوع الطرف الصناعي وخطة تدريبك. ابدأ وأنت جالس أمام ترابيزة خالية وبأغراض خفيفة وغير قابلة للكسر. توقف لو حسيت بألم أو تهيّج في الجلد أو حركة غير متوقعة. اسأل أخصائي الأطراف الصناعية أو العلاج الوظيفي قبل تغيير الإعدادات أو تجربة نشاط جديد.',
     attemptTitle: 'المحاولة دي كانت عاملة إزاي؟', attemptDesc: 'إجابتك ملاحظة شخصية عن التدريب، مش قياس تلقائي من اليد.', outcomeIndependent: 'نفّذتها لوحدي', outcomeAssisted: 'احتجت مساعدة بسيطة', outcomeNotYet: 'لسه', saveAttempt: 'احفظ نتيجة المحاولة', attemptSaved: 'تم حفظ المحاولة على هذا المتصفح.', viewSessions: 'عرض سجل التدريب',
-    movementPracticeTitle: 'استكشف معاينة حركات اليد', movementPracticeDesc: 'دي معاينات توضيحية للحركتين الموجودتين في النموذج الحالي.',
+    movementPracticeTitle: 'استكشف معاينة حركات اليد', movementPracticeDesc: 'توضح هذه الأمثلة الحركتين المتاحتين حاليًا: فتح اليد وتكوين قبضة بسيطة.',
     chooseMovement: 'معاينة الحركات', chooseMovementDesc: 'استكشف الحركتين الموجودتين حاليًا في المشروع.',
     selectedMovement: 'الحركة المختارة', movementPreviewTitle: 'معاينة الحركة', whatToNotice: 'إيه اللي تلاحظه؟',
     openNotice: 'الأصابع مفرودة وراحة اليد مفتوحة.', fistNotice: 'الأصابع بتنثني للداخل لتكوين قبضة مغلقة.',
     openHand: 'فتح اليد', fist: 'قبضة اليد', openDesc: 'وضع اليد مفتوحة ومرتخية.', fistDesc: 'حركة إغلاق اليد لتكوين قبضة.',
-    planned: 'ضمن التطوير المستقبلي', pinch: 'مسك دقيق', pointing: 'الإشارة بالسبابة', plannedDesc: 'هذه الحركة غير مؤكدة في النموذج الحالي.',
-    practiceTip: 'تدرّب بأمان', practiceTipDesc: 'اتبع التعليمات المرفقة مع الجهاز. توقف عند الشعور بعدم الراحة أو ملاحظة حركة غير متوقعة.',
-    monitorTitle: 'تابع جهازك عند الاتصال', monitorDesc: 'هذه الشاشة جاهزة لاتصال ESP32 مستقبلي. لا يتم استقبال بيانات من الجهاز حالياً.',
-    connectionStatus: 'حالة الاتصال', disconnected: 'غير متصل', signalPreview: 'معاينة الإشارة', sampleLabel: 'إشارة توضيحية',
-    currentGesture: 'الحركة الحالية', unavailable: 'غير متاح', hardwareNote: 'تتطلب المراقبة المباشرة اتصالاً فعلياً تم التحقق منه بين الجهاز والتطبيق. الرسم أدناه للعرض التوضيحي فقط.',
+    planned: 'ضمن التطوير المستقبلي', pinch: 'مسك دقيق', pointing: 'الإشارة بالسبابة', plannedDesc: 'هذه الحركة غير متاحة حتى الآن.',
+    practiceTip: 'تدرّب بأمان', practiceTipDesc: 'اتبع التعليمات التي تلقيتها من المختص. توقف إذا شعرت بألم أو عدم راحة أو لاحظت حركة غير متوقعة.',
+    monitorTitle: 'معلومات اليد', monitorDesc: 'ستظهر معلومات اليد هنا عند توصيلها. لا توجد معلومات مباشرة الآن.',
+    connectionStatus: 'حالة الاتصال', disconnected: 'غير متصل', signalPreview: 'عرض توضيحي', sampleLabel: 'مثال فقط',
+    currentGesture: 'الحركة الحالية', unavailable: 'غير متاح', hardwareNote: 'الرسم التالي للتوضيح فقط، ولا يعرض حركة يدك الفعلية.',
     sessionsTitle: 'سجل تدريبي', sessionsDesc: 'راجع المحاولات التي سجلتها أثناء التدريب على أنشطة الحياة اليومية.',
     noSessions: 'سجل التدريب فارغ', noSessionsDesc: 'لما تحفظ نتيجة نشاط، هتظهر هنا عشان تقدر تراجع محاولاتك السابقة.',
     practiceAttempts: 'عدد المحاولات المسجلة', independentAttempts: 'تمت بدون مساعدة', activitiesTried: 'الأنشطة التي جربتها', activityOptions: 'أنشطة متاحة', practiceLogNote: 'البيانات دي ملاحظات بتسجلها بنفسك وبتتحفظ على المتصفح ده فقط. مش بيانات مباشرة من الجهاز ولا تقييم طبي.', deleteAttempt: 'حذف المحاولة', noAttemptsRecorded: 'لم يتم تسجيل أي محاولات حتى الآن.', resultIndependent: 'تمت بدون مساعدة', resultAssisted: 'تمت بمساعدة', resultNotYet: 'لم تتم بعد',
     profileTitle: 'ملفك الشخصي', profileDesc: 'حدّث بيانات حسابك واليد المفضلة. يتم حفظ بيانات الملف الأساسية مع حسابك على NEUROGRIP.',
     fullName: 'الاسم بالكامل', email: 'البريد الإلكتروني', phone: 'رقم الهاتف', preferredHand: 'اليد المفضلة', rightHand: 'اليد اليمنى', leftHand: 'اليد اليسرى', saveChanges: 'حفظ التغييرات', saved: 'تم حفظ بيانات الحساب',
-    profilePrivacy: 'يتم حفظ الاسم ورقم الهاتف واليد المفضلة مع حسابك. لا تضف سجلات سريرية أو معلومات طبية حساسة إلى هذا النموذج التجريبي.',
+    profilePrivacy: 'يتم حفظ الاسم ورقم الهاتف واليد المفضلة مع حسابك. يُرجى عدم إضافة معلوماتك الطبية الخاصة هنا.',
     profilePhoto: 'الصورة الشخصية', profilePhotoHint: 'ارفع صورة أو التقط واحدة بالكاميرا. JPG أو PNG أو WebP، بحد أقصى 5 ميجابايت.',
     uploadPhoto: 'رفع صورة', takePhoto: 'التقاط صورة', removePhoto: 'حذف الصورة', savePhoto: 'حفظ الصورة',
     cameraTitle: 'التقاط صورة شخصية', capturePhoto: 'التقاط', cameraCancel: 'إلغاء',
@@ -175,8 +175,8 @@ const dictionary: Record<Language, Record<string, string>> = {
     settingsTitle: 'اضبط NEUROGRIP كما يناسبك', settingsDesc: 'غيّر اللغة وتفضيلات الواجهة لتجربة أكثر راحة.',
     language: 'اللغة', english: 'English', arabic: 'العربية', appearance: 'المظهر', lightMode: 'الوضع الفاتح', darkMode: 'الوضع الداكن', switchToLight: 'التبديل إلى الوضع الفاتح', switchToDark: 'التبديل إلى الوضع الداكن', themeHelp: 'اختر المظهر الفاتح أو الداكن لتطبيقه على الموقع بالكامل.', motion: 'حركة الواجهة', motionDesc: 'استخدام انتقالات بسيطة وتفاعلات متحركة.',
     enabled: 'مفعّل', reduced: 'مخفّض', accessibility: 'إمكانية الوصول', accessibilityDesc: 'تحترم الواجهة إعداد تقليل الحركة الموجود على جهازك.',
-    help: 'هل تحتاج إلى مساعدة؟', helpDesc: 'لأسئلة ملاءمة الجهاز أو وضع الأقطاب أو الأمور الطبية، اتبع تعليمات المختص ومزود الجهاز.',
-    demo: 'تجريبي', demoTag: 'توضيحي فقط', support: 'مركز الدعم والتواصل', back: 'العودة للوحة التحكم', next: 'الدرس التالي',
+    help: 'هل تحتاج إلى مساعدة؟', helpDesc: 'للمساعدة في ضبط اليد أو تجهيزها أو استخدامها بأمان، اتبع تعليمات المختص أو تواصل مع فريق الدعم.',
+    demo: 'تجريبي', demoTag: 'مثال توضيحي', support: 'مركز الدعم والتواصل', back: 'العودة للوحة التحكم', next: 'الدرس التالي',
     supportedCurrent: 'محور بيانات المشروع الحالية', visualPreview: 'هذه معاينة تعليمية فقط ولا ترسل أوامر إلى اليد الصناعية الفعلية.',
     futureTitle: 'حركات إضافية مستقبلاً', futureDesc: 'هذه إمكانيات مستقبلية وليست خصائص مفعّلة في النموذج الحالي.',
     noSampleSessions: 'لم تتم إضافة جلسات تجريبية.', placeholderName: 'اسمك', placeholderEmail: 'أضف البريد الإلكتروني', defaultAppearance: 'المظهر الافتراضي', everydayCompanion: 'رفيقك اليومي', startWithBasics: 'ابدأ بالأساسيات', buildConfidence: 'ابنِ ثقتك', yourPersonalGuide: 'دليلك الشخصي', learnAtOwnPace: 'تعلّم بالسرعة المناسبة لك', movementOverview: 'نظرة على الحركة', personalActivity: 'نشاطك الشخصي', personalInformation: 'المعلومات الشخصية',
@@ -204,11 +204,8 @@ const specialistNavItems: { id: Page; icon: typeof Home; key: string }[] = [
 
 const lessons = [
   { id: 'hand', title: 'module1', desc: 'module1Desc', image: '/assets/prosthetic-hand.png', icon: Hand },
-  { id: 'emg', title: 'module2', desc: 'module2Desc', image: '/assets/emg-electrodes.png', icon: Activity },
-  { id: 'electrodes', title: 'module3', desc: 'module3Desc', image: '/assets/electrode-placement.png', icon: Zap },
-  { id: 'prepare', title: 'module4', desc: 'module4Desc', image: '/assets/prosthetic-hero.png', icon: ShieldCheck },
-  { id: 'movements', title: 'module5', desc: 'module5Desc', image: '/assets/hand-practice.png', icon: Hand },
-  { id: 'safety', title: 'module6', desc: 'module6Desc', image: '', icon: CircleHelp },
+  { id: 'movements', title: 'module2', desc: 'module2Desc', image: '/assets/hand-practice.png', icon: Activity },
+  { id: 'safety', title: 'module3', desc: 'module3Desc', image: '/assets/prosthetic-hero.png', icon: ShieldCheck },
 ]
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -422,7 +419,7 @@ function LoginScreen({
     subtitle: 'حساب واحد يوصّلك لتجربة اليد الصناعية، التعلّم، والمتابعة.',
     patient: 'المريض', patientDesc: 'التعلّم والتدريب ومتابعة اليد',
     doctor: 'الدكتور', doctorDesc: 'الحالات والتقارير والمتابعة',
-    developer: 'المطوّر', developerDesc: 'تشخيص الجهاز والحساسات',
+    developer: 'المطوّر', developerDesc: 'متابعة مشكلات اليد وصيانتها',
     name: 'الاسم بالكامل', email: 'البريد الإلكتروني', phone: 'رقم الهاتف (اختياري)',
     password: 'كلمة المرور', confirmPassword: 'تأكيد كلمة المرور',
     inviteCode: 'كود دعوة الفريق', preferredHand: 'اليد المفضّلة',
@@ -484,7 +481,7 @@ function LoginScreen({
     subtitle: 'One account for your prosthetic-hand learning, support, and progress.',
     patient: 'Patient', patientDesc: 'Learning, practice, and hand status',
     doctor: 'Doctor', doctorDesc: 'Cases, reports, and follow-up',
-    developer: 'Developer', developerDesc: 'Device and sensor diagnostics',
+    developer: 'Developer', developerDesc: 'Hand maintenance and troubleshooting',
     name: 'Full name', email: 'Email address', phone: 'Phone number (optional)',
     password: 'Password', confirmPassword: 'Confirm password',
     inviteCode: 'Team invitation code', preferredHand: 'Preferred hand',
@@ -880,7 +877,8 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
     return () => window.removeEventListener('neurogrip:battery', receiveBatteryReading)
   }, [])
 
-  const progress = Math.round((completedLessons.length / lessons.length) * 100)
+  const completedGuideSteps = lessons.filter((lesson) => completedLessons.includes(lesson.id)).length
+  const progress = Math.round((completedGuideSteps / lessons.length) * 100)
   const pageTitle = t(activePage)
   const motionOff = Boolean(reduceMotion) || !motionEnabled
   const transition = motionOff ? { duration: 0 } : { duration: 0.28, ease: [0.22, 1, 0.36, 1] as const }
@@ -1067,7 +1065,7 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
         <div className="page-wrap">
           <AnimatePresence mode="wait">
             <motion.div key={activePage} className="page-content" initial={{ opacity: 0, y: motionOff ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: motionOff ? 0 : -8 }} transition={transition}>
-              {activePage === 'dashboard' && <Dashboard t={t} goTo={goTo} progress={progress} completedCount={completedLessons.length} battery={battery} onBatteryLevelChange={(level) => setBattery((current) => ({ ...current, level, source: 'demo' }))} onChargingChange={(charging) => setBattery((current) => ({ ...current, charging, source: 'demo' }))} />}
+              {activePage === 'dashboard' && <Dashboard t={t} goTo={goTo} progress={progress} completedCount={completedGuideSteps} battery={battery} onBatteryLevelChange={(level) => setBattery((current) => ({ ...current, level, source: 'demo' }))} onChargingChange={(charging) => setBattery((current) => ({ ...current, charging, source: 'demo' }))} />}
               {activePage === 'howToUse' && <HowToUse t={t} completed={completedLessons} toggleLesson={toggleLesson} progress={progress} />}
               {activePage === 'learning' && <LearningCenter t={t} />}
               {activePage === 'specialist' && session.role !== 'patient' && <SpecialistPortal role={session.role} userId={session.userId} language={language} batteryLevel={battery.level} batterySource={battery.source} />}
@@ -1089,11 +1087,7 @@ function PageHeading({ eyebrow, title, desc, t }: { eyebrow?: string; title: str
 }
 
 function Dashboard({ t, goTo, progress, completedCount, battery, onBatteryLevelChange, onChargingChange }: { t: (key: string) => string; goTo: (page: Page) => void; progress: number; completedCount: number; battery: BatteryState; onBatteryLevelChange: (level: number) => void; onChargingChange: (charging: boolean) => void }) {
-  const quickCards = [
-    { image: '/assets/emg-electrodes.png', title: 'introEmg', desc: 'introEmgDesc', page: 'learning' as Page, icon: Play },
-    { image: '/assets/prosthetic-hand.png', title: 'meetHand', desc: 'meetHandDesc', page: 'howToUse' as Page, icon: Hand },
-    { image: '/assets/electrode-placement.png', title: 'electrode', desc: 'electrodeDesc', page: 'howToUse' as Page, icon: Zap },
-  ]
+  const guideSteps = lessons
   return (
     <>
       <section className="dashboard-hero-grid">
@@ -1109,13 +1103,14 @@ function Dashboard({ t, goTo, progress, completedCount, battery, onBatteryLevelC
         <BatteryFeature t={t} battery={battery} onBatteryLevelChange={onBatteryLevelChange} onChargingChange={onChargingChange} compact />
       </section>
 
-      <section className="section-block">
-        <div className="section-heading"><div><span className="section-kicker">{t('startWithBasics')}</span><h2>{t('quickLearning')}</h2></div><button className="text-link" onClick={() => goTo('learning')}>{t('exploreEssentials')}<ArrowRight size={15} /></button></div>
-        <div className="quick-grid">
-          {quickCards.map((card, index) => {
-            const Icon = card.icon
-            return <motion.button key={card.title} className="quick-card" onClick={() => goTo(card.page)} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .07, duration: .35 }} whileHover={{ y: -4 }} whileTap={{ scale: .99 }}>
-              <div className="quick-image"><img src={card.image} alt="" /><span className="quick-icon"><Icon size={16} /></span></div><div className="quick-copy"><h3>{t(card.title)}</h3><p>{t(card.desc)}</p><span className="round-arrow"><ArrowRight size={15} /></span></div>
+      <section className="section-block patient-how-section">
+        <div className="section-heading patient-how-heading"><div><span className="section-kicker">{t('startWithBasics')}</span><h2>{t('quickLearning')}</h2><p>{t('howItWorksDesc')}</p></div><button className="text-link" onClick={() => goTo('howToUse')}>{t('exploreEssentials')}<ArrowRight size={15} /></button></div>
+        <div className="patient-steps-preview">
+          {guideSteps.map((step, index) => {
+            const Icon = step.icon
+            return <motion.button key={step.id} className="patient-step-preview-card" onClick={() => goTo('howToUse')} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .07, duration: .35 }} whileHover={{ y: -4 }} whileTap={{ scale: .99 }}>
+              <div className="patient-step-preview-image"><img src={step.image} alt="" /><span className="patient-step-number">0{index + 1}</span><span className="patient-step-icon"><Icon size={17} /></span></div>
+              <div className="patient-step-preview-copy"><span>{t('stepLabel')}</span><h3>{t(step.title)}</h3><p>{t(step.desc)}</p><span className="patient-step-link">{t('viewGuide')} <ArrowRight size={14} /></span></div>
             </motion.button>
           })}
         </div>
@@ -1123,29 +1118,48 @@ function Dashboard({ t, goTo, progress, completedCount, battery, onBatteryLevelC
 
 
       <section className="progress-strip">
-        <div className="progress-icon"><GraduationCap size={23} /></div><div className="progress-copy"><h3>{t('yourProgress')}</h3><p>{completedCount} / 6 {t('modules')} {t('completed')}</p></div><div className="progress-track"><span style={{ width: `${progress}%` }} /></div><strong>{progress}%</strong><button className="text-link" onClick={() => goTo('howToUse')}>{t('continue')}<ArrowRight size={15} /></button>
+        <div className="progress-icon"><GraduationCap size={23} /></div><div className="progress-copy"><h3>{t('yourProgress')}</h3><p>{completedCount} / {lessons.length} {t('modules')} {t('completed')}</p></div><div className="progress-track"><span style={{ width: `${progress}%` }} /></div><strong>{progress}%</strong><button className="text-link" onClick={() => goTo('howToUse')}>{t('continue')}<ArrowRight size={15} /></button>
       </section>
     </>
   )
 }
 
 function HowToUse({ t, completed, toggleLesson, progress }: { t: (key: string) => string; completed: string[]; toggleLesson: (id: string) => void; progress: number }) {
+  const doneCount = lessons.filter((lesson) => completed.includes(lesson.id)).length
   return <>
     <PageHeading title={t('howTitle')} desc={t('howDesc')} t={t} />
-    <div className="learning-overview"><div className="overview-left"><div className="overview-icon"><BookMarked size={21} /></div><div><span className="section-kicker">{t('yourPersonalGuide')}</span><h2>{t('learningPath')}</h2><p>{t('helpfulDesc')}</p></div></div><div className="overview-progress"><strong>{progress}%</strong><div className="progress-track"><span style={{ width: `${progress}%` }} /></div><small>{completed.length} / 6 {t('completed')}</small></div></div>
-    <div className="lesson-list">
+    <div className="patient-guide-intro">
+      <div className="patient-guide-intro-copy">
+        <span className="section-kicker">{t('yourPersonalGuide')}</span>
+        <h2>{t('learningPath')}</h2>
+        <p>{t('helpfulDesc')}</p>
+      </div>
+      <div className="patient-guide-progress">
+        <div className="patient-guide-progress-label"><strong>{doneCount} / {lessons.length}</strong><span>{t('stepsCompleted')}</span><b>{progress}%</b></div>
+        <div className="progress-track"><span style={{ width: `${progress}%` }} /></div>
+      </div>
+    </div>
+    <div className="patient-guide-grid">
       {lessons.map((lesson, index) => {
         const done = completed.includes(lesson.id)
-        const Icon = lesson.icon
-        return <motion.article className={`lesson-card ${done ? 'lesson-done' : ''}`} key={lesson.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .045 }}>
-          <div className="lesson-number">{done ? <Check size={18} /> : String(index + 1).padStart(2, '0')}</div>
-          <div className="lesson-image">{lesson.image ? <img src={lesson.image} alt="" /> : <Icon size={28} />}</div>
-          <div className="lesson-copy"><div className="lesson-meta"><span>{t('estimate')}</span>{done && <span className="completed-badge"><CheckCircle2 size={12} />{t('completedLabel')}</span>}</div><h3>{t(lesson.title)}</h3><p>{t(lesson.desc)}</p></div>
-          <button className={done ? 'complete-button done' : 'complete-button'} onClick={() => toggleLesson(lesson.id)}>{done ? <><Check size={15} />{t('completedLabel')}</> : <><Plus size={15} />{t('markComplete')}</>}</button>
+        return <motion.article className={`patient-guide-card ${done ? 'is-complete' : ''}`} key={lesson.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .06 }}>
+          <div className="patient-guide-card-image">
+            <img src={lesson.image} alt="" />
+            <span className="patient-guide-step-number">0{index + 1}</span>
+            {done && <span className="patient-guide-done"><CheckCircle2 size={13} />{t('completedLabel')}</span>}
+          </div>
+          <div className="patient-guide-card-copy">
+            <span className="patient-guide-step-label">{t('stepLabel')} 0{index + 1}</span>
+            <h3>{t(lesson.title)}</h3>
+            <p>{t(lesson.desc)}</p>
+            <button className={done ? 'complete-button done' : 'complete-button'} onClick={() => toggleLesson(lesson.id)}>
+              {done ? <><Check size={15} />{t('completedLabel')}</> : <><Plus size={15} />{t('markComplete')}</>}
+            </button>
+          </div>
         </motion.article>
       })}
     </div>
-    <div className="notice-card"><Info size={19} /><p>{t('noMedicalAdvice')}</p></div>
+    <div className="notice-card warning patient-safety-note"><ShieldCheck size={19} /><p>{t('noMedicalAdvice')}</p></div>
   </>
 }
 
