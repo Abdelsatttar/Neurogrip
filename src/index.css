@@ -3201,8 +3201,14 @@ textarea:focus-visible {
 .app-shell .profile-history {
   display: grid;
   gap: 9px;
+  max-height: 390px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding-top: 15px;
+  padding-right: 4px;
   border-top: 1px solid #e8eff1;
+  scrollbar-width: thin;
+  scrollbar-color: #b8ced4 transparent;
 }
 .app-shell .profile-history h3 { margin: 0; color: #294b58; font-size: 12px; font-weight: 850; }
 .app-shell .profile-history-row {
@@ -3398,7 +3404,10 @@ textarea:focus-visible {
 .app-shell.theme-dark .shared-device-card { border-color: #2c444e; background: #142630; }
 .app-shell.theme-dark .profile-consent-row:hover { border-color: #456c78; background: #19313b; }
 .app-shell.theme-dark .profile-consent-switch { border-color: #43565e; background: #344851; }
-.app-shell.theme-dark .profile-history { border-top-color: #2b414b; }
+.app-shell.theme-dark .profile-history {
+  border-top-color: #2b414b;
+  scrollbar-color: #45616b transparent;
+}
 .app-shell.theme-dark .profile-history-row,
 .app-shell.theme-dark .profile-document-upload,
 .app-shell.theme-dark .shared-patient-content-grid > div,
