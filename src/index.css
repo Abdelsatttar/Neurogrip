@@ -3539,3 +3539,102 @@ textarea:focus-visible {
   border-color: #5b4a30;
   background: #332e25;
 }
+
+
+/* Device assignment + connection clarity */
+.app-shell .device-card .status-pill.connected {
+  color: #187c68;
+  background: #e8f7f0;
+}
+.app-shell .device-card .status-pill.pending {
+  color: #6b7884;
+  background: #eef3f5;
+}
+.app-shell.theme-dark .device-card .status-pill.connected {
+  color: #8be1c4;
+  background: rgba(33, 126, 96, .22);
+}
+.app-shell.theme-dark .device-card .status-pill.offline {
+  color: #f3aaaa;
+  background: rgba(168, 76, 74, .2);
+}
+.app-shell.theme-dark .device-card .status-pill.pending {
+  color: #c0ced4;
+  background: #263c46;
+}
+.app-shell .device-card-actions {
+  grid-area: action;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.app-shell .device-card-actions .outline-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 9px;
+}
+.app-shell .device-profile-hint {
+  display: block;
+  margin-top: 2px;
+  color: #748a93;
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.app-shell.theme-dark .device-profile-hint {
+  color: #a6bac3;
+}
+.app-shell .dashboard-status-stack .device-card {
+  min-height: 178px;
+}
+@media (max-width: 760px) {
+  .app-shell .dashboard-status-stack .device-card {
+    min-height: 178px;
+  }
+  .app-shell .device-card-actions {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
+}
+
+/* Consent dependencies are visible and unavailable until their parent permission is active. */
+.app-shell .profile-consent-row:has(input:disabled) {
+  cursor: not-allowed;
+  background: #f7fafb;
+}
+.app-shell .profile-consent-row:has(input:disabled) .profile-consent-copy {
+  opacity: .72;
+}
+.app-shell .profile-consent-row input:disabled + .profile-consent-switch {
+  opacity: .58;
+}
+.app-shell .profile-consent-hints {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+}
+.app-shell .profile-consent-hints p {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 11px;
+  color: #526d77;
+  border: 1px solid #e1ebee;
+  border-radius: 10px;
+  background: #f7fafb;
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1.6;
+}
+.app-shell.theme-dark .profile-consent-row:has(input:disabled),
+.app-shell.theme-dark .profile-consent-hints p {
+  color: #b6c8ce;
+  border-color: #2a414d;
+  background: #192e38;
+}
