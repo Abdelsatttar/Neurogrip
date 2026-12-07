@@ -13,7 +13,7 @@ import SpecialistPortal from './SpecialistPortal'
 import SupportCenter from './SupportCenter'
 
 type Language = 'en' | 'ar'
-type Page = 'dashboard' | 'howToUse' | 'learning' | 'specialist' | 'support' | 'profile' | 'settings'
+type Page = 'dashboard' | 'learning' | 'specialist' | 'support' | 'profile' | 'settings'
 type UserRole = 'patient' | 'doctor' | 'developer'
 type AuthSession = { userId: string; role: UserRole; name: string; email: string; phone?: string; preferredHand?: 'right' | 'left' }
 type AppNotification = { id: string; type: string; ticketId: string | null; subject: string; actorRole: UserRole | ''; createdAt: string; readAt: string | null }
@@ -23,11 +23,11 @@ type BatteryState = { level: number; charging: boolean; source: 'demo' | 'device
 
 const dictionary: Record<Language, Record<string, string>> = {
   en: {
-    dashboard: 'Dashboard', howToUse: 'Hand Guide', learning: 'Watch & Learn', specialist: 'Specialist Portal', supportCenter: 'Support & Communication', profile: 'My Profile', settings: 'Settings',
+    dashboard: 'Dashboard', learning: 'Hand in Action', specialist: 'Specialist Portal', supportCenter: 'Support & Communication', profile: 'My Profile', settings: 'Settings',
     welcome: 'Welcome to NEUROGRIP', subtitle: 'Your smart prosthetic hand companion — here to help you learn, practice, and feel confident.',
-    continueGuide: 'Continue your guide', device: 'Hand connection', notConnected: 'Not connected',
+    watchDemo: 'See the demo', device: 'Hand connection', notConnected: 'Not connected',
     batteryTitle: 'Hand battery', batteryDemo: 'Example reading', batteryLive: 'From connected hand', batteryGood: 'Battery level is healthy', batteryLow: 'Low battery — please recharge', charging: 'Charging', notCharging: 'Not charging', adjustBattery: 'Change example level', batteryDemoNotice: 'This is an example only, not the real battery level of your hand.', batteryLiveNotice: 'This reading comes from your connected hand.', batteryDetails: 'Battery details',
-    connectHint: 'Your hand is not connected yet. Open the hand guide or ask your support team for help.', learnHow: 'Learn how', quickLearning: 'How NeuroGrip Works', howItWorksDesc: 'Three simple steps that show how your hand responds to your movement.', stepLabel: 'STEP', viewGuide: 'View guide', stepsCompleted: 'steps completed',
+    connectHint: 'Your hand is not connected yet. Ask your support team for help.', learnHow: 'Contact support', quickLearning: 'How NeuroGrip Works', howItWorksDesc: 'Three simple steps that show how your hand responds to your movement.', stepLabel: 'STEP', viewGuide: 'View guide', stepsCompleted: 'steps completed',
     exploreEssentials: 'See the three simple steps', introEmg: 'How your hand responds', introEmgDesc: 'See how gentle forearm movements help your hand open and close.',
     meetHand: 'Meet your hand', meetHandDesc: 'Discover the main parts and what they do.', electrode: 'Get ready to use your hand', electrodeDesc: 'See what to check before a guided practice session.',
     startPracticing: 'Explore movements', viewAll: 'View all', helpful: 'A little guidance goes a long way',
@@ -42,9 +42,9 @@ const dictionary: Record<Language, Record<string, string>> = {
     module5: 'Practice simple activities', module5Desc: 'Begin with easy activities your care team has approved.',
     module6: 'Know when to stop', module6Desc: 'Stop if anything feels uncomfortable or moves unexpectedly.',
     readLesson: 'Open guide', estimate: 'STEP', noMedicalAdvice: 'NeuroGrip is a prototype. Use it only during supervised sessions and follow your clinician or project team’s instructions. Stop if you feel pain, discomfort, or unexpected movement.',
-    learningTitle: 'See how your hand responds', learningDesc: 'A simple video guide showing how gentle forearm movements can help your hand open and close.',
-    featuredVideo: 'How your hand works', videoIncluded: 'Video included',
-    videoFixedHint: 'Play this short video whenever you need a reminder about your hand.',
+    learningTitle: 'See Your Hand Move', learningDesc: 'A short demonstration of how forearm movements can help your hand open and close.',
+    featuredVideo: 'Your hand in action', videoIncluded: 'Video included',
+    videoFixedHint: 'Replay this short demonstration whenever you need a reminder.',
     videoMissing: 'The video is not available right now. Please try again later or contact the support team.',
     practiceTitle: 'Practice everyday activities', practiceDesc: 'Build familiarity with practical tasks, one small step at a time. Choose an activity that is approved for your prosthesis.',
     practiceGuideTitle: 'A simple way to practice', practiceGuideDesc: 'Choose one everyday activity, follow its steps with a light safe object, then record how the attempt went.',
@@ -104,12 +104,12 @@ const dictionary: Record<Language, Record<string, string>> = {
     profileMenu: 'Profile options', languageMenu: 'Change language', mobileNav: 'Navigation', continue: 'Continue',
   },
   ar: {
-    dashboard: 'لوحة التحكم', howToUse: 'دليل اليد', learning: 'شاهد وتعلّم', specialist: 'بوابة المختصين', supportCenter: 'مركز الدعم والتواصل',
+    dashboard: 'لوحة التحكم', learning: 'شاهد حركة اليد', specialist: 'بوابة المختصين', supportCenter: 'مركز الدعم والتواصل',
     profile: 'ملفي الشخصي', settings: 'الإعدادات',
     welcome: 'أهلاً بك في NEUROGRIP', subtitle: 'رفيقك الذكي لليد الصناعية — يساعدك على التعلم والتدريب واستخدامها بثقة.',
     continueGuide: 'استكمل دليل الاستخدام', device: 'اتصال اليد', notConnected: 'غير متصل',
     batteryTitle: 'بطارية اليد', batteryDemo: 'قراءة توضيحية', batteryLive: 'من اليد المتصلة', batteryGood: 'مستوى البطارية جيد', batteryLow: 'البطارية منخفضة — يُرجى إعادة الشحن', charging: 'جارٍ الشحن', notCharging: 'لا يتم الشحن', adjustBattery: 'تغيير النسبة التوضيحية', batteryDemoNotice: 'هذه نسبة توضيحية فقط وليست مستوى البطارية الحقيقي ليدك.', batteryLiveNotice: 'هذه القراءة قادمة من اليد المتصلة.', batteryDetails: 'تفاصيل البطارية',
-    connectHint: 'اليد غير متصلة حاليًا. افتح دليل اليد أو اطلب المساعدة من فريق الدعم.', learnHow: 'تعرف على الطريقة', quickLearning: 'كيف تعمل NeuroGrip', howItWorksDesc: 'ثلاث خطوات بسيطة توضّح كيف تستجيب اليد لحركتك.', stepLabel: 'الخطوة', viewGuide: 'عرض الدليل', stepsCompleted: 'خطوات مكتملة',
+    connectHint: 'اليد غير متصلة حاليًا. اطلب المساعدة من فريق الدعم.', learnHow: 'تواصل مع الدعم', quickLearning: 'كيف تعمل NeuroGrip', howItWorksDesc: 'ثلاث خطوات بسيطة توضّح كيف تستجيب اليد لحركتك.', stepLabel: 'الخطوة', viewGuide: 'عرض الدليل', stepsCompleted: 'خطوات مكتملة',
     exploreEssentials: 'شاهد الخطوات الثلاث البسيطة', introEmg: 'كيف تستجيب يدك لحركتك', introEmgDesc: 'تعرّف على كيف تساعد حركة بسيطة في الساعد على فتح اليد وإغلاقها.',
     meetHand: 'تعرّف على يدك', meetHandDesc: 'اكتشف الأجزاء الأساسية ووظيفة كل جزء.', electrode: 'استعد لاستخدام يدك', electrodeDesc: 'تعرّف على ما يجب مراجعته قبل بدء التدريب مع المختص.',
     startPracticing: 'استكشف الحركات', viewAll: 'عرض الكل', helpful: 'خطوة صغيرة تصنع فرقاً',
@@ -124,9 +124,9 @@ const dictionary: Record<Language, Record<string, string>> = {
     module5: 'تدرّب على أنشطة بسيطة', module5Desc: 'ابدأ بالأنشطة السهلة التي وافق عليها المختص.',
     module6: 'اعرف متى تتوقف', module6Desc: 'توقف إذا شعرت بعدم الراحة أو لاحظت حركة غير متوقعة.',
     readLesson: 'افتح الدليل', estimate: 'الخطوة', noMedicalAdvice: 'ما زالت NeuroGrip نموذجًا تجريبيًا. استخدمها فقط أثناء جلسات تحت إشراف الطبيب أو فريق المشروع، وتوقف إذا شعرت بألم أو عدم راحة أو لاحظت حركة غير متوقعة.',
-    learningTitle: 'شاهد كيف تستجيب يدك', learningDesc: 'فيديو بسيط يوضح كيف تساعد حركة عضلات الساعد على فتح اليد وإغلاقها.',
-    featuredVideo: 'كيف تعمل يدك', videoIncluded: 'فيديو مدمج بالموقع',
-    videoFixedHint: 'شاهد هذا الفيديو القصير كلما احتجت إلى تذكّر طريقة عمل اليد.',
+    learningTitle: 'شاهد يدك وهي تتحرك', learningDesc: 'عرض قصير يوضح كيف تساعد حركة الساعد على فتح اليد وإغلاقها.',
+    featuredVideo: 'يدك أثناء الحركة', videoIncluded: 'فيديو مدمج بالموقع',
+    videoFixedHint: 'يمكنك إعادة مشاهدة العرض القصير في أي وقت.',
     videoMissing: 'الفيديو غير متاح حاليًا. حاول مرة أخرى لاحقًا أو تواصل مع فريق الدعم.',
     practiceTitle: 'تدرّب على أنشطة الحياة اليومية', practiceDesc: 'اتدرّب على مهام عملية صغيرة خطوة بخطوة. اختار نشاطًا مناسبًا ومعتمدًا لنوع الطرف الصناعي بتاعك.',
     practiceGuideTitle: 'طريقة بسيطة للتدريب', practiceGuideDesc: 'اختار نشاطًا من حياتك اليومية، واتبع خطواته باستخدام غرض خفيف وآمن، وبعدها سجّل نتيجة المحاولة.',
@@ -189,7 +189,6 @@ const dictionary: Record<Language, Record<string, string>> = {
 
 const navItems: { id: Page; icon: typeof Home; key: string }[] = [
   { id: 'dashboard', icon: Home, key: 'dashboard' },
-  { id: 'howToUse', icon: BookOpen, key: 'howToUse' },
   { id: 'learning', icon: MonitorPlay, key: 'learning' },
   { id: 'support', icon: MessageCircle, key: 'supportCenter' },
   { id: 'profile', icon: UserRound, key: 'profile' },
@@ -202,11 +201,6 @@ const specialistNavItems: { id: Page; icon: typeof Home; key: string }[] = [
   { id: 'settings', icon: Settings, key: 'settings' },
 ]
 
-const lessons = [
-  { id: 'hand', title: 'module1', desc: 'module1Desc', image: '/assets/prosthetic-hand.png', icon: Hand },
-  { id: 'movements', title: 'module2', desc: 'module2Desc', image: '/assets/hand-practice.png', icon: Activity },
-  { id: 'safety', title: 'module3', desc: 'module3Desc', image: '/assets/prosthetic-hero.png', icon: ShieldCheck },
-]
 
 function readStorage<T>(key: string, fallback: T): T {
   try {
@@ -822,7 +816,6 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
       language: stored.language ?? fallbackLanguage,
     }
   })
-  const [completedLessons, setCompletedLessons] = useState<string[]>(() => readStorage<string[]>(accountStorageKey('completed-lessons'), []))
   const [saved, setSaved] = useState(false)
   const [profileError, setProfileError] = useState('')
   const [motionEnabled, setMotionEnabled] = useState(true)
@@ -838,7 +831,6 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
   useEffect(() => { localStorage.setItem(accountStorageKey('theme'), JSON.stringify(theme)); document.documentElement.dataset.theme = theme }, [theme, session.userId])
   useEffect(() => { localStorage.setItem(accountStorageKey('profile'), JSON.stringify(profile)) }, [profile, session.userId])
   useEffect(() => { setProfile((current) => current.language === language ? current : { ...current, language }) }, [language])
-  useEffect(() => { localStorage.setItem(accountStorageKey('completed-lessons'), JSON.stringify(completedLessons)) }, [completedLessons, session.userId])
   useEffect(() => {
     if (battery.source === 'demo') {
       localStorage.setItem(accountStorageKey('battery-level'), JSON.stringify(battery.level))
@@ -877,8 +869,6 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
     return () => window.removeEventListener('neurogrip:battery', receiveBatteryReading)
   }, [])
 
-  const completedGuideSteps = lessons.filter((lesson) => completedLessons.includes(lesson.id)).length
-  const progress = Math.round((completedGuideSteps / lessons.length) * 100)
   const pageTitle = t(activePage)
   const motionOff = Boolean(reduceMotion) || !motionEnabled
   const transition = motionOff ? { duration: 0 } : { duration: 0.28, ease: [0.22, 1, 0.36, 1] as const }
@@ -978,7 +968,6 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
       }).catch(() => undefined)
     }
   }
-  const toggleLesson = (id: string) => setCompletedLessons((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
   const visibleNavItems = session.role === 'patient' ? navItems : specialistNavItems
 
 
@@ -1065,8 +1054,7 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
         <div className="page-wrap">
           <AnimatePresence mode="wait">
             <motion.div key={activePage} className="page-content" initial={{ opacity: 0, y: motionOff ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: motionOff ? 0 : -8 }} transition={transition}>
-              {activePage === 'dashboard' && <Dashboard t={t} goTo={goTo} progress={progress} completedCount={completedGuideSteps} battery={battery} onBatteryLevelChange={(level) => setBattery((current) => ({ ...current, level, source: 'demo' }))} onChargingChange={(charging) => setBattery((current) => ({ ...current, charging, source: 'demo' }))} />}
-              {activePage === 'howToUse' && <HowToUse t={t} completed={completedLessons} toggleLesson={toggleLesson} progress={progress} />}
+              {activePage === 'dashboard' && <Dashboard t={t} goTo={goTo} battery={battery} onBatteryLevelChange={(level) => setBattery((current) => ({ ...current, level, source: 'demo' }))} onChargingChange={(charging) => setBattery((current) => ({ ...current, charging, source: 'demo' }))} />}
               {activePage === 'learning' && <LearningCenter t={t} />}
               {activePage === 'specialist' && session.role !== 'patient' && <SpecialistPortal role={session.role} userId={session.userId} language={language} batteryLevel={battery.level} batterySource={battery.source} />}
               {activePage === 'support' && <SupportCenter role={session.role} userId={session.userId} language={language} initialTicketId={activeSupportTicketId} />}
@@ -1086,81 +1074,21 @@ function PageHeading({ eyebrow, title, desc, t }: { eyebrow?: string; title: str
   return <div className="page-heading"><div><div className="eyebrow">{eyebrow ?? 'NEUROGRIP / USER SPACE'}</div><h1>{title}</h1><p>{desc}</p></div><div className="heading-mark"><Sparkles size={21} /></div></div>
 }
 
-function Dashboard({ t, goTo, progress, completedCount, battery, onBatteryLevelChange, onChargingChange }: { t: (key: string) => string; goTo: (page: Page) => void; progress: number; completedCount: number; battery: BatteryState; onBatteryLevelChange: (level: number) => void; onChargingChange: (charging: boolean) => void }) {
-  const guideSteps = lessons
+function Dashboard({ t, goTo, battery, onBatteryLevelChange, onChargingChange }: { t: (key: string) => string; goTo: (page: Page) => void; battery: BatteryState; onBatteryLevelChange: (level: number) => void; onChargingChange: (charging: boolean) => void }) {
   return (
-    <>
-      <section className="dashboard-hero-grid">
-        <motion.div className="welcome-hero" whileHover={{ y: -2 }} transition={{ duration: .22 }}>
-          <div className="hero-copy"><span className="hero-kicker"><Sparkles size={14} /> {t('everydayCompanion')}</span><h1>{t('welcome')}<span>.</span></h1><p>{t('subtitle')}</p><button className="primary-button" onClick={() => goTo('howToUse')}><Play size={16} fill="currentColor" />{t('continueGuide')}<ArrowRight size={16} /></button></div>
-          <img src="/assets/prosthetic-hero.png" alt="Modern robotic prosthetic hand" className="hero-hand" />
-          <div className="hero-glow" />
-        </motion.div>
-        <motion.div className="device-card" whileHover={{ y: -2 }} transition={{ duration: .22 }}>
-          <div className="device-icon"><Wifi size={25} /></div><div className="device-copy"><span className="card-eyebrow">{t('device')}</span><strong className="status-pill offline"><WifiOff size={13} />{t('notConnected')}</strong></div>
-          <p>{t('connectHint')}</p><button className="outline-button" onClick={() => goTo('howToUse')}><BookOpen size={16} />{t('learnHow')}</button><div className="device-wave" />
-        </motion.div>
-        <BatteryFeature t={t} battery={battery} onBatteryLevelChange={onBatteryLevelChange} onChargingChange={onChargingChange} compact />
-      </section>
-
-      <section className="section-block patient-how-section">
-        <div className="section-heading patient-how-heading"><div><span className="section-kicker">{t('startWithBasics')}</span><h2>{t('quickLearning')}</h2><p>{t('howItWorksDesc')}</p></div><button className="text-link" onClick={() => goTo('howToUse')}>{t('exploreEssentials')}<ArrowRight size={15} /></button></div>
-        <div className="patient-steps-preview">
-          {guideSteps.map((step, index) => {
-            const Icon = step.icon
-            return <motion.button key={step.id} className="patient-step-preview-card" onClick={() => goTo('howToUse')} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .07, duration: .35 }} whileHover={{ y: -4 }} whileTap={{ scale: .99 }}>
-              <div className="patient-step-preview-image"><img src={step.image} alt="" /><span className="patient-step-number">0{index + 1}</span><span className="patient-step-icon"><Icon size={17} /></span></div>
-              <div className="patient-step-preview-copy"><span>{t('stepLabel')}</span><h3>{t(step.title)}</h3><p>{t(step.desc)}</p><span className="patient-step-link">{t('viewGuide')} <ArrowRight size={14} /></span></div>
-            </motion.button>
-          })}
-        </div>
-      </section>
-
-
-      <section className="progress-strip">
-        <div className="progress-icon"><GraduationCap size={23} /></div><div className="progress-copy"><h3>{t('yourProgress')}</h3><p>{completedCount} / {lessons.length} {t('modules')} {t('completed')}</p></div><div className="progress-track"><span style={{ width: `${progress}%` }} /></div><strong>{progress}%</strong><button className="text-link" onClick={() => goTo('howToUse')}>{t('continue')}<ArrowRight size={15} /></button>
-      </section>
-    </>
+    <section className="dashboard-hero-grid">
+      <motion.div className="welcome-hero" whileHover={{ y: -2 }} transition={{ duration: .22 }}>
+        <div className="hero-copy"><span className="hero-kicker"><Sparkles size={14} /> {t('everydayCompanion')}</span><h1>{t('welcome')}<span>.</span></h1><p>{t('subtitle')}</p><button className="primary-button" onClick={() => goTo('learning')}><Play size={16} fill="currentColor" />{t('watchDemo')}<ArrowRight size={16} /></button></div>
+        <img src="/assets/prosthetic-hero.png" alt="Modern robotic prosthetic hand" className="hero-hand" />
+        <div className="hero-glow" />
+      </motion.div>
+      <motion.div className="device-card" whileHover={{ y: -2 }} transition={{ duration: .22 }}>
+        <div className="device-icon"><Wifi size={25} /></div><div className="device-copy"><span className="card-eyebrow">{t('device')}</span><strong className="status-pill offline"><WifiOff size={13} />{t('notConnected')}</strong></div>
+        <p>{t('connectHint')}</p><button className="outline-button" onClick={() => goTo('support')}><MessageCircle size={16} />{t('learnHow')}</button><div className="device-wave" />
+      </motion.div>
+      <BatteryFeature t={t} battery={battery} onBatteryLevelChange={onBatteryLevelChange} onChargingChange={onChargingChange} compact />
+    </section>
   )
-}
-
-function HowToUse({ t, completed, toggleLesson, progress }: { t: (key: string) => string; completed: string[]; toggleLesson: (id: string) => void; progress: number }) {
-  const doneCount = lessons.filter((lesson) => completed.includes(lesson.id)).length
-  return <>
-    <PageHeading title={t('howTitle')} desc={t('howDesc')} t={t} />
-    <div className="patient-guide-intro">
-      <div className="patient-guide-intro-copy">
-        <span className="section-kicker">{t('yourPersonalGuide')}</span>
-        <h2>{t('learningPath')}</h2>
-        <p>{t('helpfulDesc')}</p>
-      </div>
-      <div className="patient-guide-progress">
-        <div className="patient-guide-progress-label"><strong>{doneCount} / {lessons.length}</strong><span>{t('stepsCompleted')}</span><b>{progress}%</b></div>
-        <div className="progress-track"><span style={{ width: `${progress}%` }} /></div>
-      </div>
-    </div>
-    <div className="patient-guide-grid">
-      {lessons.map((lesson, index) => {
-        const done = completed.includes(lesson.id)
-        return <motion.article className={`patient-guide-card ${done ? 'is-complete' : ''}`} key={lesson.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .06 }}>
-          <div className="patient-guide-card-image">
-            <img src={lesson.image} alt="" />
-            <span className="patient-guide-step-number">0{index + 1}</span>
-            {done && <span className="patient-guide-done"><CheckCircle2 size={13} />{t('completedLabel')}</span>}
-          </div>
-          <div className="patient-guide-card-copy">
-            <span className="patient-guide-step-label">{t('stepLabel')} 0{index + 1}</span>
-            <h3>{t(lesson.title)}</h3>
-            <p>{t(lesson.desc)}</p>
-            <button className={done ? 'complete-button done' : 'complete-button'} onClick={() => toggleLesson(lesson.id)}>
-              {done ? <><Check size={15} />{t('completedLabel')}</> : <><Plus size={15} />{t('markComplete')}</>}
-            </button>
-          </div>
-        </motion.article>
-      })}
-    </div>
-    <div className="notice-card warning patient-safety-note"><ShieldCheck size={19} /><p>{t('noMedicalAdvice')}</p></div>
-  </>
 }
 
 function LearningCenter({ t }: { t: (key: string) => string }) {
@@ -1189,6 +1117,7 @@ function LearningCenter({ t }: { t: (key: string) => string }) {
       </div>
       <div className="fixed-video-note"><Info size={15} /><span>{t('videoFixedHint')}</span></div>
     </section>
+    <div className="notice-card warning patient-safety-note"><ShieldCheck size={19} /><p>{t('noMedicalAdvice')}</p></div>
   </>
 }
 
