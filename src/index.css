@@ -3447,3 +3447,23 @@ textarea:focus-visible {
   .app-shell .profile-document-copy { flex-basis: calc(100% - 48px); }
   .app-shell .profile-rating-picker button { width: 34px; height: 34px; }
 }
+
+
+/* Consent boundary callouts on shared patient records */
+.app-shell .shared-consent-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  color: #607f8b;
+  border: 1px solid #deeaed;
+  border-radius: 10px;
+  background: #f5f9fa;
+  font-size: 9px;
+  line-height: 1.6;
+}
+.app-shell .shared-consent-notice svg { flex: 0 0 auto; margin-top: 1px; color: #4e8e9c; }
+.app-shell .shared-consent-required { color: #9a8460; font-size: 9px; }
+.app-shell.theme-dark .shared-consent-notice { color: #b5c9cf; border-color: #354d57; background: #192f39; }
+.app-shell.theme-dark .shared-consent-notice svg { color: #8dbdc9; }
+.app-shell.theme-dark .shared-consent-required { color: #d7c29c; }
