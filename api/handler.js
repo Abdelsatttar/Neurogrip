@@ -947,11 +947,21 @@ async function handleRequest(req, res) {
       const doctor = await sql.query("SELECT id FROM ng_users WHERE id = $1 AND role = 'doctor' LIMIT 1", [assignedDoctorId]);
       if (!doctor.length) return sendJson(res, 400, { code: "invalid_assigned_doctor" });
     }
+    const deviceSerialNumber = cleanText(body.deviceSerialNumber, 120);
+    const previousRows = await sql.query(
+      "SELECT assigned_doctor_id, device_serial_number, doctor_access, medical_data_consent, usage_data_consent, developer_access FROM ng_patient_profiles WHERE user_id = $1 LIMIT 1",
+      [user.id]
+    );
+    const previousProfile = previousRows[0] || null;
+    const assignedDoctorChanged = Boolean(previousProfile) &&
+      String(previousProfile.assigned_doctor_id || "") !== assignedDoctorId;
+    const deviceSerialChanged = Boolean(previousProfile) &&
+      String(previousProfile.device_serial_number || "") !== deviceSerialNumber;
     const values = [
       user.id, dateOfBirth || null, preferredLanguage, cleanText(body.amputationCause, 180),
       amputationDate || null, affectedHand, cleanText(body.amputationLevel, 120),
       cleanText(body.medicalNotes, 4000), cleanText(body.deviceName, 120), cleanText(body.deviceModel, 120),
-      cleanText(body.deviceSerialNumber, 120), deviceAssignmentDate || null, deviceStatus,
+      deviceSerialNumber, deviceAssignmentDate || null, deviceStatus,
       cleanText(body.currentDifficulties, 3000), cleanText(body.usageGoals, 3000),
       body.previousExperience === true, cleanText(body.preferredActivities, 3000),
       assignedDoctorId || null, preferredContactMethod, cleanText(body.emergencyContactName, 120),
@@ -967,17 +977,34 @@ async function handleRequest(req, res) {
       if (error && error.code === "23505") return sendJson(res, 409, { code: "duplicate_device_serial" });
       throw error;
     }
-    if (!assignedDoctorId) {
-      const revoked = await sql.query(
-        "UPDATE ng_patient_profiles SET doctor_access=FALSE, updated_at=NOW() WHERE user_id=$1 AND doctor_access=TRUE RETURNING user_id",
+    if (assignedDoctorChanged) {
+      const doctorPermissions = [
+        ["doctorAccess", "doctor_access"],
+        ["medicalDataConsent", "medical_data_consent"],
+        ["usageDataConsent", "usage_data_consent"],
+      ];
+      for (const [permissionKey, column] of doctorPermissions) {
+        if (previousProfile[column] === true) {
+          await sql.query(
+            "INSERT INTO ng_patient_consent_history (id, patient_id, permission_key, granted) VALUES ($1,$2,$3,FALSE)",
+            [randomUUID(), user.id, permissionKey]
+          );
+        }
+      }
+      await sql.query(
+        "UPDATE ng_patient_profiles SET doctor_access=FALSE, medical_data_consent=FALSE, usage_data_consent=FALSE, updated_at=NOW() WHERE user_id=$1",
         [user.id]
       );
-      if (revoked.length) {
-        await sql.query(
-          "INSERT INTO ng_patient_consent_history (id, patient_id, permission_key, granted) VALUES ($1,$2,'doctorAccess',FALSE)",
-          [randomUUID(), user.id]
-        );
-      }
+    }
+    if (deviceSerialChanged && previousProfile.developer_access === true) {
+      await sql.query(
+        "INSERT INTO ng_patient_consent_history (id, patient_id, permission_key, granted) VALUES ($1,$2,'developerAccess',FALSE)",
+        [randomUUID(), user.id]
+      );
+      await sql.query(
+        "UPDATE ng_patient_profiles SET developer_access=FALSE, updated_at=NOW() WHERE user_id=$1",
+        [user.id]
+      );
     }
     const [updated, consentRows] = await Promise.all([
       sql.query("SELECT * FROM ng_patient_profiles WHERE user_id = $1 LIMIT 1", [user.id]),
@@ -1001,13 +1028,26 @@ async function handleRequest(req, res) {
       medicalDataConsent: "medical_data_consent", usageDataConsent: "usage_data_consent",
     };
     await sql.query("INSERT INTO ng_patient_profiles (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING", [user.id]);
-    const currentRows = await sql.query("SELECT doctor_access, developer_access, medical_data_consent, usage_data_consent, assigned_doctor_id FROM ng_patient_profiles WHERE user_id = $1 LIMIT 1", [user.id]);
+    const currentRows = await sql.query("SELECT doctor_access, developer_access, medical_data_consent, usage_data_consent, assigned_doctor_id, device_serial_number FROM ng_patient_profiles WHERE user_id = $1 LIMIT 1", [user.id]);
     const current = currentRows[0] || {};
-    if (supplied.doctorAccess === true && !current.assigned_doctor_id) {
+    const next = {};
+    for (const [key, column] of Object.entries(permissionMap)) {
+      next[key] = typeof supplied[key] === "boolean" ? supplied[key] : current[column] === true;
+    }
+    if (next.doctorAccess && !current.assigned_doctor_id) {
       return sendJson(res, 400, { code: "assigned_doctor_required" });
     }
-    const next = {};
-    for (const [key, column] of Object.entries(permissionMap)) next[key] = typeof supplied[key] === "boolean" ? supplied[key] : current[column] === true;
+    const doctorAccessWasRevoked = supplied.doctorAccess === false && current.doctor_access === true;
+    if (!next.doctorAccess) {
+      if (!doctorAccessWasRevoked && (supplied.medicalDataConsent === true || supplied.usageDataConsent === true)) {
+        return sendJson(res, 400, { code: "doctor_access_required" });
+      }
+      next.medicalDataConsent = false;
+      next.usageDataConsent = false;
+    }
+    if (next.developerAccess && !current.device_serial_number) {
+      return sendJson(res, 400, { code: "device_serial_required" });
+    }
     for (const [key, column] of Object.entries(permissionMap)) {
       if (next[key] !== (current[column] === true)) {
         await sql.query("INSERT INTO ng_patient_consent_history (id, patient_id, permission_key, granted) VALUES ($1,$2,$3,$4)", [randomUUID(), user.id, key, next[key]]);
@@ -1109,8 +1149,9 @@ async function handleRequest(req, res) {
         previousExperience: medicalShared ? row.previous_experience : false,
         preferredActivities: usageShared ? row.preferred_activities : "",
         preferredContactMethod: row.preferred_contact_method,
-        emergencyContactName: row.emergency_contact_name, emergencyContactPhone: row.emergency_contact_phone,
-        emergencyContactRelationship: row.emergency_contact_relationship,
+        emergencyContactName: medicalShared ? row.emergency_contact_name : "",
+        emergencyContactPhone: medicalShared ? row.emergency_contact_phone : "",
+        emergencyContactRelationship: medicalShared ? row.emergency_contact_relationship : "",
         followUpNotes: medicalShared ? row.follow_up_notes : "",
         documentCount: medicalShared ? (row.document_count || 0) : 0,
         satisfactionRating: usageShared ? (row.satisfaction_rating || null) : null,
