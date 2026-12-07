@@ -436,7 +436,6 @@ function SharedPatientsPanel({ patients, loading, error, sharedDocs, onDocuments
   const statusLabel = (status: string) => status === 'active' ? (language === 'ar' ? 'نشط' : 'Active')
     : status === 'maintenance' ? (language === 'ar' ? 'صيانة' : 'Maintenance')
     : (language === 'ar' ? 'غير نشط' : 'Inactive')
-  const handLabel = (hand: string) => hand === 'right' ? t('right') : hand === 'left' ? t('left') : hand === 'both' ? (language === 'ar' ? 'كلتا اليدين' : 'Both hands') : '—'
   const documentLabel = (kind: string) => kind === 'medical_report' ? (language === 'ar' ? 'تقرير طبي' : 'Medical report')
     : kind === 'rehabilitation_report' ? (language === 'ar' ? 'تقرير تأهيل' : 'Rehabilitation report')
     : (language === 'ar' ? 'وصفة طبية' : 'Prescription')
