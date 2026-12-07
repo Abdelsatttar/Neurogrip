@@ -1956,8 +1956,8 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
                   checked={details.consents[key]}
                   disabled={
                     consentBusy || detailsBusy || detailsLoading ||
-                    (key === 'doctorAccess' && !details.assignedDoctorId && !details.consents.doctorAccess) ||
-                    (key === 'developerAccess' && !details.deviceSerialNumber.trim() && !details.consents.developerAccess) ||
+                    (key === 'doctorAccess' && (!details.assignedDoctorId || details.assignedDoctorId !== savedAssignedDoctorId)) ||
+                    (key === 'developerAccess' && (!details.deviceSerialNumber.trim() || details.deviceSerialNumber.trim() !== savedDeviceSerialNumber.trim())) ||
                     ((key === 'medicalDataConsent' || key === 'usageDataConsent') &&
                       (!details.assignedDoctorId || !details.consents.doctorAccess || details.assignedDoctorId !== savedAssignedDoctorId) &&
                       !details.consents[key])
