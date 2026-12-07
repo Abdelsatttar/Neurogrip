@@ -49,6 +49,15 @@ async function ensureSchema() {
         "CREATE INDEX IF NOT EXISTS ng_password_reset_user_idx ON ng_password_reset_tokens (user_id)",
         "CREATE INDEX IF NOT EXISTS ng_password_reset_expiry_idx ON ng_password_reset_tokens (expires_at)",
         "CREATE TABLE IF NOT EXISTS ng_google_oauth_states (state_hash char(64) PRIMARY KEY, nonce text NOT NULL, code_verifier text NOT NULL, expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT NOW())",
+        "CREATE TABLE IF NOT EXISTS ng_patient_profiles (user_id text PRIMARY KEY REFERENCES ng_users(id) ON DELETE CASCADE, date_of_birth date, preferred_language varchar(2) NOT NULL DEFAULT 'en', amputation_cause varchar(180) NOT NULL DEFAULT '', amputation_date date, affected_hand varchar(8) NOT NULL DEFAULT '', amputation_level varchar(120) NOT NULL DEFAULT '', medical_notes varchar(4000) NOT NULL DEFAULT '', device_name varchar(120) NOT NULL DEFAULT '', device_model varchar(120) NOT NULL DEFAULT '', device_serial_number varchar(120) NOT NULL DEFAULT '', device_assignment_date date, device_status varchar(16) NOT NULL DEFAULT 'inactive', current_difficulties varchar(3000) NOT NULL DEFAULT '', usage_goals varchar(3000) NOT NULL DEFAULT '', previous_experience boolean NOT NULL DEFAULT false, preferred_activities varchar(3000) NOT NULL DEFAULT '', assigned_doctor_id text REFERENCES ng_users(id) ON DELETE SET NULL, preferred_contact_method varchar(16) NOT NULL DEFAULT 'email', emergency_contact_name varchar(120) NOT NULL DEFAULT '', emergency_contact_phone varchar(30) NOT NULL DEFAULT '', emergency_contact_relationship varchar(80) NOT NULL DEFAULT '', follow_up_notes varchar(4000) NOT NULL DEFAULT '', doctor_access boolean NOT NULL DEFAULT false, developer_access boolean NOT NULL DEFAULT false, medical_data_consent boolean NOT NULL DEFAULT false, usage_data_consent boolean NOT NULL DEFAULT false, updated_at timestamptz NOT NULL DEFAULT NOW())",
+        "CREATE UNIQUE INDEX IF NOT EXISTS ng_patient_device_serial_unique ON ng_patient_profiles (device_serial_number) WHERE device_serial_number <> ''",
+        "CREATE INDEX IF NOT EXISTS ng_patient_assigned_doctor_idx ON ng_patient_profiles (assigned_doctor_id) WHERE assigned_doctor_id IS NOT NULL",
+        "CREATE TABLE IF NOT EXISTS ng_patient_consent_history (id text PRIMARY KEY, patient_id text NOT NULL REFERENCES ng_users(id) ON DELETE CASCADE, permission_key varchar(40) NOT NULL, granted boolean NOT NULL, changed_at timestamptz NOT NULL DEFAULT NOW())",
+        "CREATE INDEX IF NOT EXISTS ng_patient_consent_history_idx ON ng_patient_consent_history (patient_id, changed_at DESC)",
+        "CREATE TABLE IF NOT EXISTS ng_patient_documents (id text PRIMARY KEY, patient_id text NOT NULL REFERENCES ng_users(id) ON DELETE CASCADE, document_type varchar(32) NOT NULL, file_name varchar(180) NOT NULL, mime_type varchar(80) NOT NULL, byte_size integer NOT NULL, file_data text NOT NULL, created_at timestamptz NOT NULL DEFAULT NOW())",
+        "CREATE INDEX IF NOT EXISTS ng_patient_documents_patient_idx ON ng_patient_documents (patient_id, created_at DESC)",
+        "CREATE TABLE IF NOT EXISTS ng_patient_feedback (id text PRIMARY KEY, patient_id text NOT NULL REFERENCES ng_users(id) ON DELETE CASCADE, rating smallint NOT NULL CHECK (rating BETWEEN 1 AND 5), comment varchar(1200) NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT NOW())",
+        "CREATE INDEX IF NOT EXISTS ng_patient_feedback_patient_idx ON ng_patient_feedback (patient_id, created_at DESC)",
       ];
       for (const statement of statements) await sql.query(statement, []);
     })();
@@ -77,7 +86,7 @@ async function readBody(req) {
   if (!raw && typeof req[Symbol.asyncIterator] === "function") {
     for await (const chunk of req) {
       raw += chunk.toString();
-      if (raw.length > 1024 * 1024) throw new Error("Request body is too large.");
+      if (raw.length > 4200000) throw new Error("Request body is too large.");
     }
   }
   if (!raw) return {};
@@ -118,6 +127,43 @@ function publicUser(user) {
 
 function cleanText(value, maxLength) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
+}
+
+function validDateOnly(value) {
+  if (value === "") return true;
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00.000Z");
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function patientProfileFromRow(row) {
+  if (!row) return {
+    dateOfBirth: "", preferredLanguage: "en", amputationCause: "", amputationDate: "",
+    affectedHand: "", amputationLevel: "", medicalNotes: "", deviceName: "", deviceModel: "",
+    deviceSerialNumber: "", deviceAssignmentDate: "", deviceStatus: "inactive",
+    currentDifficulties: "", usageGoals: "", previousExperience: false, preferredActivities: "",
+    assignedDoctorId: "", preferredContactMethod: "email", emergencyContactName: "",
+    emergencyContactPhone: "", emergencyContactRelationship: "", followUpNotes: "",
+    consents: { doctorAccess: false, developerAccess: false, medicalDataConsent: false, usageDataConsent: false },
+  };
+  const dateValue = (value) => value ? String(value).slice(0, 10) : "";
+  return {
+    dateOfBirth: dateValue(row.date_of_birth), preferredLanguage: row.preferred_language || "en",
+    amputationCause: row.amputation_cause || "", amputationDate: dateValue(row.amputation_date),
+    affectedHand: row.affected_hand || "", amputationLevel: row.amputation_level || "",
+    medicalNotes: row.medical_notes || "", deviceName: row.device_name || "", deviceModel: row.device_model || "",
+    deviceSerialNumber: row.device_serial_number || "", deviceAssignmentDate: dateValue(row.device_assignment_date),
+    deviceStatus: row.device_status || "inactive", currentDifficulties: row.current_difficulties || "",
+    usageGoals: row.usage_goals || "", previousExperience: row.previous_experience === true,
+    preferredActivities: row.preferred_activities || "", assignedDoctorId: row.assigned_doctor_id || "",
+    preferredContactMethod: row.preferred_contact_method || "email",
+    emergencyContactName: row.emergency_contact_name || "", emergencyContactPhone: row.emergency_contact_phone || "",
+    emergencyContactRelationship: row.emergency_contact_relationship || "", followUpNotes: row.follow_up_notes || "",
+    consents: {
+      doctorAccess: row.doctor_access === true, developerAccess: row.developer_access === true,
+      medicalDataConsent: row.medical_data_consent === true, usageDataConsent: row.usage_data_consent === true,
+    },
+  };
 }
 
 function secureEqual(left, right) {
@@ -845,6 +891,236 @@ async function handleRequest(req, res) {
     const requiredRole = workspaceMatch[1];
     if (user.role !== requiredRole) return sendJson(res, 403, { error: "Your account cannot access this workspace." });
     return sendJson(res, 200, { role: user.role, user: publicUser(user), sections: workspaceMap[user.role] });
+  }
+
+  if (pathname === "/api/patient/profile" && method === "GET") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    if (user.role !== "patient") return sendJson(res, 403, { error: "Patient access required." });
+    const rows = await sql.query("SELECT * FROM ng_patient_profiles WHERE user_id = $1 LIMIT 1", [user.id]);
+    const [history, documents, feedback] = await Promise.all([
+      sql.query("SELECT id, permission_key, granted, changed_at FROM ng_patient_consent_history WHERE patient_id = $1 ORDER BY changed_at DESC LIMIT 50", [user.id]),
+      sql.query("SELECT id, document_type, file_name, mime_type, byte_size, created_at FROM ng_patient_documents WHERE patient_id = $1 ORDER BY created_at DESC", [user.id]),
+      sql.query("SELECT id, rating, comment, created_at FROM ng_patient_feedback WHERE patient_id = $1 ORDER BY created_at DESC LIMIT 1", [user.id]),
+    ]);
+    return sendJson(res, 200, {
+      profile: patientProfileFromRow(rows[0]),
+      consentHistory: history.map((item) => ({ id: item.id, permissionKey: item.permission_key, granted: item.granted, changedAt: new Date(item.changed_at).toISOString() })),
+      documents: documents.map((item) => ({ id: item.id, documentType: item.document_type, fileName: item.file_name, mimeType: item.mime_type, byteSize: item.byte_size, createdAt: new Date(item.created_at).toISOString() })),
+      latestFeedback: feedback[0] ? { id: feedback[0].id, rating: feedback[0].rating, comment: feedback[0].comment, createdAt: new Date(feedback[0].created_at).toISOString() } : null,
+    });
+  }
+
+  if (pathname === "/api/patient/doctors" && method === "GET") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    if (user.role !== "patient") return sendJson(res, 403, { error: "Patient access required." });
+    const doctors = await sql.query("SELECT id, name FROM ng_users WHERE role = 'doctor' ORDER BY name ASC", []);
+    return sendJson(res, 200, { doctors: doctors.map((doctor) => ({ id: doctor.id, name: doctor.name })) });
+  }
+
+  if (pathname === "/api/patient/profile" && method === "PATCH") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    if (user.role !== "patient") return sendJson(res, 403, { error: "Patient access required." });
+    const body = await readBody(req);
+    const dateOfBirth = cleanText(body.dateOfBirth, 10);
+    const amputationDate = cleanText(body.amputationDate, 10);
+    const deviceAssignmentDate = cleanText(body.deviceAssignmentDate, 10);
+    if (![dateOfBirth, amputationDate, deviceAssignmentDate].every(validDateOnly)) return sendJson(res, 400, { code: "invalid_date" });
+    const preferredLanguage = body.preferredLanguage === "ar" ? "ar" : "en";
+    const affectedHand = ["right", "left", "both", ""].includes(body.affectedHand) ? body.affectedHand : null;
+    const deviceStatus = ["active", "maintenance", "inactive"].includes(body.deviceStatus) ? body.deviceStatus : null;
+    const preferredContactMethod = ["email", "phone", "whatsapp"].includes(body.preferredContactMethod) ? body.preferredContactMethod : null;
+    if (!affectedHand || !deviceStatus || !preferredContactMethod) return sendJson(res, 400, { code: "invalid_profile_option" });
+    const assignedDoctorId = cleanText(body.assignedDoctorId, 120);
+    if (assignedDoctorId) {
+      const doctor = await sql.query("SELECT id FROM ng_users WHERE id = $1 AND role = 'doctor' LIMIT 1", [assignedDoctorId]);
+      if (!doctor.length) return sendJson(res, 400, { code: "invalid_assigned_doctor" });
+    }
+    const values = [
+      user.id, dateOfBirth || null, preferredLanguage, cleanText(body.amputationCause, 180),
+      amputationDate || null, affectedHand, cleanText(body.amputationLevel, 120),
+      cleanText(body.medicalNotes, 4000), cleanText(body.deviceName, 120), cleanText(body.deviceModel, 120),
+      cleanText(body.deviceSerialNumber, 120), deviceAssignmentDate || null, deviceStatus,
+      cleanText(body.currentDifficulties, 3000), cleanText(body.usageGoals, 3000),
+      body.previousExperience === true, cleanText(body.preferredActivities, 3000),
+      assignedDoctorId || null, preferredContactMethod, cleanText(body.emergencyContactName, 120),
+      cleanText(body.emergencyContactPhone, 30), cleanText(body.emergencyContactRelationship, 80),
+      cleanText(body.followUpNotes, 4000),
+    ];
+    try {
+      await sql.query(
+        "INSERT INTO ng_patient_profiles (user_id, date_of_birth, preferred_language, amputation_cause, amputation_date, affected_hand, amputation_level, medical_notes, device_name, device_model, device_serial_number, device_assignment_date, device_status, current_difficulties, usage_goals, previous_experience, preferred_activities, assigned_doctor_id, preferred_contact_method, emergency_contact_name, emergency_contact_phone, emergency_contact_relationship, follow_up_notes) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23) ON CONFLICT (user_id) DO UPDATE SET date_of_birth=EXCLUDED.date_of_birth, preferred_language=EXCLUDED.preferred_language, amputation_cause=EXCLUDED.amputation_cause, amputation_date=EXCLUDED.amputation_date, affected_hand=EXCLUDED.affected_hand, amputation_level=EXCLUDED.amputation_level, medical_notes=EXCLUDED.medical_notes, device_name=EXCLUDED.device_name, device_model=EXCLUDED.device_model, device_serial_number=EXCLUDED.device_serial_number, device_assignment_date=EXCLUDED.device_assignment_date, device_status=EXCLUDED.device_status, current_difficulties=EXCLUDED.current_difficulties, usage_goals=EXCLUDED.usage_goals, previous_experience=EXCLUDED.previous_experience, preferred_activities=EXCLUDED.preferred_activities, assigned_doctor_id=EXCLUDED.assigned_doctor_id, preferred_contact_method=EXCLUDED.preferred_contact_method, emergency_contact_name=EXCLUDED.emergency_contact_name, emergency_contact_phone=EXCLUDED.emergency_contact_phone, emergency_contact_relationship=EXCLUDED.emergency_contact_relationship, follow_up_notes=EXCLUDED.follow_up_notes, updated_at=NOW()",
+        values
+      );
+    } catch (error) {
+      if (error && error.code === "23505") return sendJson(res, 409, { code: "duplicate_device_serial" });
+      throw error;
+    }
+    const updated = await sql.query("SELECT * FROM ng_patient_profiles WHERE user_id = $1 LIMIT 1", [user.id]);
+    return sendJson(res, 200, { ok: true, profile: patientProfileFromRow(updated[0]) });
+  }
+
+  if (pathname === "/api/patient/consents" && method === "PATCH") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    if (user.role !== "patient") return sendJson(res, 403, { error: "Patient access required." });
+    const body = await readBody(req);
+    const supplied = body.consents && typeof body.consents === "object" ? body.consents : {};
+    const permissionMap = {
+      doctorAccess: "doctor_access", developerAccess: "developer_access",
+      medicalDataConsent: "medical_data_consent", usageDataConsent: "usage_data_consent",
+    };
+    await sql.query("INSERT INTO ng_patient_profiles (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING", [user.id]);
+    const currentRows = await sql.query("SELECT doctor_access, developer_access, medical_data_consent, usage_data_consent FROM ng_patient_profiles WHERE user_id = $1 LIMIT 1", [user.id]);
+    const current = currentRows[0] || {};
+    const next = {};
+    for (const [key, column] of Object.entries(permissionMap)) next[key] = typeof supplied[key] === "boolean" ? supplied[key] : current[column] === true;
+    for (const [key, column] of Object.entries(permissionMap)) {
+      if (next[key] !== (current[column] === true)) {
+        await sql.query("INSERT INTO ng_patient_consent_history (id, patient_id, permission_key, granted) VALUES ($1,$2,$3,$4)", [randomUUID(), user.id, key, next[key]]);
+      }
+    }
+    await sql.query(
+      "UPDATE ng_patient_profiles SET doctor_access=$1, developer_access=$2, medical_data_consent=$3, usage_data_consent=$4, updated_at=NOW() WHERE user_id=$5",
+      [next.doctorAccess, next.developerAccess, next.medicalDataConsent, next.usageDataConsent, user.id]
+    );
+    const history = await sql.query("SELECT id, permission_key, granted, changed_at FROM ng_patient_consent_history WHERE patient_id = $1 ORDER BY changed_at DESC LIMIT 50", [user.id]);
+    return sendJson(res, 200, {
+      consents: next,
+      consentHistory: history.map((item) => ({ id: item.id, permissionKey: item.permission_key, granted: item.granted, changedAt: new Date(item.changed_at).toISOString() })),
+    });
+  }
+
+  if (pathname === "/api/patient/documents" && method === "POST") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    if (user.role !== "patient") return sendJson(res, 403, { error: "Patient access required." });
+    const body = await readBody(req);
+    const documentType = ["medical_report", "rehabilitation_report", "prescription"].includes(body.documentType) ? body.documentType : "";
+    const fileName = cleanText(body.fileName, 180).replace(/[\\/\\r\\n]/g, "_");
+    const mimeType = ["application/pdf", "image/jpeg", "image/png"].includes(body.mimeType) ? body.mimeType : "";
+    const fileData = typeof body.fileData === "string" ? body.fileData : "";
+    if (!documentType || !fileName || !mimeType || !/^[A-Za-z0-9+/]+={0,2}$/.test(fileData)) return sendJson(res, 400, { code: "invalid_document" });
+    const bytes = Buffer.from(fileData, "base64");
+    if (!bytes.length || bytes.length > 2500000 || bytes.toString("base64") !== fileData) return sendJson(res, 413, { code: "document_too_large" });
+    const signatureValid = mimeType === "application/pdf" ? bytes.subarray(0, 5).toString() === "%PDF-" :
+      mimeType === "image/jpeg" ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff :
+      bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+    if (!signatureValid) return sendJson(res, 400, { code: "invalid_document" });
+    const count = await sql.query("SELECT COUNT(*)::int AS count FROM ng_patient_documents WHERE patient_id = $1", [user.id]);
+    if (Number(count[0]?.count || 0) >= 20) return sendJson(res, 409, { code: "document_limit" });
+    const id = "doc-" + randomUUID();
+    const rows = await sql.query(
+      "INSERT INTO ng_patient_documents (id, patient_id, document_type, file_name, mime_type, byte_size, file_data) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id, document_type, file_name, mime_type, byte_size, created_at",
+      [id, user.id, documentType, fileName, mimeType, bytes.length, fileData]
+    );
+    const item = rows[0];
+    return sendJson(res, 201, { document: { id: item.id, documentType: item.document_type, fileName: item.file_name, mimeType: item.mime_type, byteSize: item.byte_size, createdAt: new Date(item.created_at).toISOString() } });
+  }
+
+  if (pathname === "/api/patient/documents" && method === "GET") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    if (user.role !== "patient") return sendJson(res, 403, { error: "Patient access required." });
+    const documents = await sql.query("SELECT id, document_type, file_name, mime_type, byte_size, created_at FROM ng_patient_documents WHERE patient_id = $1 ORDER BY created_at DESC", [user.id]);
+    return sendJson(res, 200, { documents: documents.map((item) => ({ id: item.id, documentType: item.document_type, fileName: item.file_name, mimeType: item.mime_type, byteSize: item.byte_size, createdAt: new Date(item.created_at).toISOString() })) });
+  }
+
+  const patientDocumentMatch = pathname.match(/^\\/api\\/patient\\/documents\\/([^/]+)$/);
+  if (patientDocumentMatch && method === "DELETE") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    if (user.role !== "patient") return sendJson(res, 403, { error: "Patient access required." });
+    const deleted = await sql.query("DELETE FROM ng_patient_documents WHERE id = $1 AND patient_id = $2 RETURNING id", [patientDocumentMatch[1], user.id]);
+    return deleted.length ? sendJson(res, 200, { ok: true }) : sendJson(res, 404, { error: "Document not found." });
+  }
+
+  if (pathname === "/api/patient/feedback" && method === "POST") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    if (user.role !== "patient") return sendJson(res, 403, { error: "Patient access required." });
+    const body = await readBody(req);
+    const rating = Number(body.rating);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) return sendJson(res, 400, { code: "invalid_rating" });
+    const comment = cleanText(body.comment, 1200);
+    const rows = await sql.query("INSERT INTO ng_patient_feedback (id, patient_id, rating, comment) VALUES ($1,$2,$3,$4) RETURNING id, rating, comment, created_at", ["feedback-" + randomUUID(), user.id, rating, comment]);
+    const item = rows[0];
+    return sendJson(res, 201, { feedback: { id: item.id, rating: item.rating, comment: item.comment, createdAt: new Date(item.created_at).toISOString() } });
+  }
+
+  if (pathname === "/api/doctor/patients" && method === "GET") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    if (user.role !== "doctor") return sendJson(res, 403, { error: "Doctor access required." });
+    const rows = await sql.query(
+      "SELECT u.id AS patient_id, u.name, u.email, u.profile_phone, u.preferred_hand, p.*, (SELECT COUNT(*)::int FROM ng_patient_documents d WHERE d.patient_id = u.id) AS document_count, (SELECT rating FROM ng_patient_feedback f WHERE f.patient_id = u.id ORDER BY created_at DESC LIMIT 1) AS satisfaction_rating FROM ng_patient_profiles p JOIN ng_users u ON u.id = p.user_id WHERE u.role = 'patient' AND p.assigned_doctor_id = $1 AND p.doctor_access = TRUE AND p.medical_data_consent = TRUE ORDER BY u.name ASC",
+      [user.id]
+    );
+    return sendJson(res, 200, { patients: rows.map((row) => ({
+      id: row.patient_id, fullName: row.name, email: row.email, phone: row.profile_phone || "",
+      dateOfBirth: row.date_of_birth ? String(row.date_of_birth).slice(0, 10) : "",
+      preferredLanguage: row.preferred_language, preferredHand: row.preferred_hand || "right",
+      amputationCause: row.amputation_cause, amputationDate: row.amputation_date ? String(row.amputation_date).slice(0, 10) : "",
+      affectedHand: row.affected_hand, amputationLevel: row.amputation_level, medicalNotes: row.medical_notes,
+      deviceName: row.device_name, deviceModel: row.device_model, deviceSerialNumber: row.device_serial_number,
+      deviceAssignmentDate: row.device_assignment_date ? String(row.device_assignment_date).slice(0, 10) : "", deviceStatus: row.device_status,
+      currentDifficulties: row.current_difficulties, usageGoals: row.usage_goals, previousExperience: row.previous_experience,
+      preferredActivities: row.preferred_activities, preferredContactMethod: row.preferred_contact_method,
+      emergencyContactName: row.emergency_contact_name, emergencyContactPhone: row.emergency_contact_phone,
+      emergencyContactRelationship: row.emergency_contact_relationship, followUpNotes: row.follow_up_notes,
+      documentCount: row.document_count || 0, satisfactionRating: row.satisfaction_rating || null,
+    })) });
+  }
+
+  const doctorDocumentsMatch = pathname.match(/^\\/api\\/doctor\\/patients\\/([^/]+)\\/documents$/);
+  if (doctorDocumentsMatch && method === "GET") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    if (user.role !== "doctor") return sendJson(res, 403, { error: "Doctor access required." });
+    const patientId = doctorDocumentsMatch[1];
+    const access = await sql.query("SELECT user_id FROM ng_patient_profiles WHERE user_id=$1 AND assigned_doctor_id=$2 AND doctor_access=TRUE AND medical_data_consent=TRUE", [patientId, user.id]);
+    if (!access.length) return sendJson(res, 403, { error: "The patient has not shared medical information with this doctor." });
+    const documents = await sql.query("SELECT id, document_type, file_name, mime_type, byte_size, created_at FROM ng_patient_documents WHERE patient_id=$1 ORDER BY created_at DESC", [patientId]);
+    return sendJson(res, 200, { documents: documents.map((item) => ({ id: item.id, documentType: item.document_type, fileName: item.file_name, mimeType: item.mime_type, byteSize: item.byte_size, createdAt: new Date(item.created_at).toISOString() })) });
+  }
+
+  const documentDownloadMatch = pathname.match(/^\\/api\\/(patient|doctor)\\/documents\\/([^/]+)\\/download$/);
+  if (documentDownloadMatch && method === "GET") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    const requestedRole = documentDownloadMatch[1];
+    if ((requestedRole === "patient" && user.role !== "patient") || (requestedRole === "doctor" && user.role !== "doctor")) return sendJson(res, 403, { error: "Document access denied." });
+    const rows = await sql.query(
+      "SELECT d.file_name, d.mime_type, d.file_data, d.patient_id FROM ng_patient_documents d JOIN ng_patient_profiles p ON p.user_id = d.patient_id WHERE d.id=$1 AND (($2='patient' AND d.patient_id=$3) OR ($2='doctor' AND p.assigned_doctor_id=$3 AND p.doctor_access=TRUE AND p.medical_data_consent=TRUE)) LIMIT 1",
+      [documentDownloadMatch[2], requestedRole, user.id]
+    );
+    if (!rows.length) return sendJson(res, 404, { error: "Document not found or access revoked." });
+    const item = rows[0];
+    const safeName = String(item.file_name || "medical-document").replace(/[\\r\\n"]/g, "_");
+    res.statusCode = 200;
+    res.setHeader("Content-Type", item.mime_type);
+    res.setHeader("Content-Disposition", "attachment; filename*=UTF-8''" + encodeURIComponent(safeName));
+    res.setHeader("Cache-Control", "private, no-store");
+    res.end(Buffer.from(item.file_data, "base64"));
+    return;
+  }
+
+  if (pathname === "/api/developer/devices" && method === "GET") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    if (user.role !== "developer") return sendJson(res, 403, { error: "Developer access required." });
+    const rows = await sql.query(
+      "SELECT device_name, device_model, device_serial_number, device_assignment_date, device_status FROM ng_patient_profiles WHERE developer_access=TRUE AND device_serial_number <> '' ORDER BY updated_at DESC",
+      []
+    );
+    return sendJson(res, 200, { devices: rows.map((row, index) => ({
+      reference: "DEVICE-" + String(index + 1).padStart(3, "0"), deviceName: row.device_name,
+      deviceModel: row.device_model, serialNumber: row.device_serial_number,
+      assignmentDate: row.device_assignment_date ? String(row.device_assignment_date).slice(0, 10) : "",
+      status: row.device_status,
+    })) });
   }
 
   if (pathname === "/api/notifications" && method === "GET") {
