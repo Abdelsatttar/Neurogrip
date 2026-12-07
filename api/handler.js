@@ -1028,7 +1028,7 @@ async function handleRequest(req, res) {
     return sendJson(res, 200, { documents: documents.map((item) => ({ id: item.id, documentType: item.document_type, fileName: item.file_name, mimeType: item.mime_type, byteSize: item.byte_size, createdAt: new Date(item.created_at).toISOString() })) });
   }
 
-  const patientDocumentMatch = pathname.match(/^\\/api\\/patient\\/documents\\/([^/]+)$/);
+  const patientDocumentMatch = pathname.match(/^\/api\/patient\/documents\/([^/]+)$/);
   if (patientDocumentMatch && method === "DELETE") {
     const user = await sessionUser(req);
     if (!user) return sendJson(res, 401, { error: "Sign in required." });
@@ -1055,11 +1055,11 @@ async function handleRequest(req, res) {
     if (!user) return sendJson(res, 401, { error: "Sign in required." });
     if (user.role !== "doctor") return sendJson(res, 403, { error: "Doctor access required." });
     const rows = await sql.query(
-      "SELECT u.id AS patient_id, u.name, u.email, u.profile_phone, u.preferred_hand, p.*, (SELECT COUNT(*)::int FROM ng_patient_documents d WHERE d.patient_id = u.id) AS document_count, (SELECT rating FROM ng_patient_feedback f WHERE f.patient_id = u.id ORDER BY created_at DESC LIMIT 1) AS satisfaction_rating FROM ng_patient_profiles p JOIN ng_users u ON u.id = p.user_id WHERE u.role = 'patient' AND p.assigned_doctor_id = $1 AND p.doctor_access = TRUE AND p.medical_data_consent = TRUE ORDER BY u.name ASC",
+      "SELECT u.id AS patient_id, u.name, u.email, u.profile_phone, u.preferred_hand, u.profile_avatar_data, p.*, (SELECT COUNT(*)::int FROM ng_patient_documents d WHERE d.patient_id = u.id) AS document_count, (SELECT rating FROM ng_patient_feedback f WHERE f.patient_id = u.id ORDER BY created_at DESC LIMIT 1) AS satisfaction_rating FROM ng_patient_profiles p JOIN ng_users u ON u.id = p.user_id WHERE u.role = 'patient' AND p.assigned_doctor_id = $1 AND p.doctor_access = TRUE AND p.medical_data_consent = TRUE ORDER BY u.name ASC",
       [user.id]
     );
     return sendJson(res, 200, { patients: rows.map((row) => ({
-      id: row.patient_id, fullName: row.name, email: row.email, phone: row.profile_phone || "",
+      id: row.patient_id, fullName: row.name, email: row.email, phone: row.profile_phone || "", profilePicture: row.profile_avatar_data || "",
       dateOfBirth: row.date_of_birth ? String(row.date_of_birth).slice(0, 10) : "",
       preferredLanguage: row.preferred_language, preferredHand: row.preferred_hand || "right",
       amputationCause: row.amputation_cause, amputationDate: row.amputation_date ? String(row.amputation_date).slice(0, 10) : "",
@@ -1074,7 +1074,7 @@ async function handleRequest(req, res) {
     })) });
   }
 
-  const doctorDocumentsMatch = pathname.match(/^\\/api\\/doctor\\/patients\\/([^/]+)\\/documents$/);
+  const doctorDocumentsMatch = pathname.match(/^\/api\/doctor\/patients\/([^/]+)\/documents$/);
   if (doctorDocumentsMatch && method === "GET") {
     const user = await sessionUser(req);
     if (!user) return sendJson(res, 401, { error: "Sign in required." });
@@ -1086,7 +1086,7 @@ async function handleRequest(req, res) {
     return sendJson(res, 200, { documents: documents.map((item) => ({ id: item.id, documentType: item.document_type, fileName: item.file_name, mimeType: item.mime_type, byteSize: item.byte_size, createdAt: new Date(item.created_at).toISOString() })) });
   }
 
-  const documentDownloadMatch = pathname.match(/^\\/api\\/(patient|doctor)\\/documents\\/([^/]+)\\/download$/);
+  const documentDownloadMatch = pathname.match(/^\/api\/(patient|doctor)\/documents\/([^/]+)\/download$/);
   if (documentDownloadMatch && method === "GET") {
     const user = await sessionUser(req);
     if (!user) return sendJson(res, 401, { error: "Sign in required." });
