@@ -48,10 +48,14 @@ const dictionary: Record<Language, Record<string, string>> = {
   en: {
     dashboard: 'Dashboard', learning: 'How to Use', specialist: 'Specialist Portal', supportCenter: 'Support & Communication', profile: 'My Profile', settings: 'Settings',
     welcome: 'Welcome to NEUROGRIP', subtitle: 'Your smart prosthetic hand companion — here to help you learn, practice, and feel confident.',
-    watchDemo: 'Open How to Use', device: 'Hand connection', notConnected: 'Not connected',
+    watchDemo: 'Open How to Use', device: 'Hand connection', connected: 'Connected', notConnected: 'Not connected', connectionPending: 'Waiting for device status',
     batteryTitle: 'Hand battery', batteryDemo: 'Example reading', batteryLive: 'From connected hand', batteryGood: 'Battery level is healthy', batteryLow: 'Low battery — please recharge', charging: 'Charging', notCharging: 'Not charging', adjustBattery: 'Change example level', batteryDemoNotice: 'This is an example only, not the real battery level of your hand.', batteryLiveNotice: 'This reading comes from your connected hand.', batteryDetails: 'Battery details',
-    connectHint: 'Your hand is not connected yet. Ask your support team for help.', learnHow: 'Contact support',
-    assignedDevice: 'Assigned prosthetic', noAssignedDevice: 'No device has been assigned yet.', assignedDoctor: 'Assigned clinician', noAssignedDoctor: 'Not assigned', activeDevice: 'Active', maintenanceDevice: 'Maintenance', inactiveDevice: 'Inactive', deviceDetails: 'Device details',
+    connectHint: 'No connection signal has been received. Connect the device bridge or contact your support team.',
+    connectedHint: 'A connection signal was received from the device bridge.',
+    pendingHint: 'Connection status will appear after the device bridge sends telemetry.',
+    learnHow: 'Contact support', manageDevice: 'Manage device', addDeviceDetails: 'Add device details',
+    devicePending: 'Device details have not been added yet.', deviceLoading: 'Loading device details…',
+    assignedDevice: 'Assigned prosthetic', noAssignedDevice: 'Not assigned yet.', assignedDoctor: 'Assigned clinician', noAssignedDoctor: 'Not assigned', activeDevice: 'Active', maintenanceDevice: 'Maintenance', inactiveDevice: 'Inactive', deviceDetails: 'Device details',
     dashboardEyebrow: 'YOUR PATIENT SPACE', welcomeBack: 'Welcome back', dashboardIntro: 'Your hand, helpful guidance, and support — all in one place.', careReminder: 'Use during supervised sessions',
     dashboardHeroTitle: 'Get to know your NeuroGrip hand', dashboardHeroDesc: 'Start with the short walkthrough, then explore the basic movements and practice safely with your care team.', quickAccess: 'Quick access', quickAccessDesc: 'The things you may need most, just one click away.', howToUseCard: 'How to Use', howToUseCardDesc: 'Watch the walkthrough and learn the basics of your hand.', supportCard: 'Contact support', supportCardDesc: 'Reach your care team whenever you need guidance.', profileCard: 'My profile', profileCardDesc: 'Review your details and preferred hand.', sessionPrep: 'Before your practice session', sessionPrepDesc: 'A few simple checks can help make supervised practice more comfortable.', prepComfortTitle: 'Check comfort', prepComfortDesc: 'Make sure the hand feels comfortable. Tell your care team if something feels wrong.', prepSpaceTitle: 'Prepare your space', prepSpaceDesc: 'Sit at a stable table and use only light, safe objects approved for practice.', prepGuidanceTitle: 'Follow your plan', prepGuidanceDesc: 'Practice with your care team. Stop if you feel pain or notice an unexpected movement.', movementExamples: 'Basic hand movements', movementExamplesDesc: 'The current prototype demonstrates two simple movements.', movementNote: 'These are movement examples only. They do not send live commands to your hand.',
     startPracticing: 'Explore movements', viewAll: 'View all', helpful: 'A little guidance goes a long way',
@@ -122,10 +126,14 @@ noMedicalAdvice: 'NeuroGrip is a prototype. Use it only during supervised sessio
     dashboard: 'لوحة التحكم', learning: 'طريقة الاستخدام', specialist: 'بوابة المختصين', supportCenter: 'مركز الدعم والتواصل',
     profile: 'ملفي الشخصي', settings: 'الإعدادات',
     welcome: 'أهلاً بك في NEUROGRIP', subtitle: 'رفيقك الذكي لليد الصناعية — يساعدك على التعلم والتدريب واستخدامها بثقة.',
-    watchDemo: 'افتح طريقة الاستخدام', device: 'اتصال اليد', notConnected: 'غير متصل',
+    watchDemo: 'افتح طريقة الاستخدام', device: 'اتصال اليد', connected: 'متصل', notConnected: 'غير متصل', connectionPending: 'في انتظار حالة الجهاز',
     batteryTitle: 'بطارية اليد', batteryDemo: 'قراءة توضيحية', batteryLive: 'من اليد المتصلة', batteryGood: 'مستوى البطارية جيد', batteryLow: 'البطارية منخفضة — يُرجى إعادة الشحن', charging: 'جارٍ الشحن', notCharging: 'لا يتم الشحن', adjustBattery: 'تغيير النسبة التوضيحية', batteryDemoNotice: 'هذه نسبة توضيحية فقط وليست مستوى البطارية الحقيقي ليدك.', batteryLiveNotice: 'هذه القراءة قادمة من اليد المتصلة.', batteryDetails: 'تفاصيل البطارية',
-    connectHint: 'اليد غير متصلة حاليًا. اطلب المساعدة من فريق الدعم.', learnHow: 'تواصل مع الدعم',
-    assignedDevice: 'الطرف الصناعي المعيّن', noAssignedDevice: 'لم يتم تعيين جهاز لك حتى الآن.', assignedDoctor: 'الدكتور المسؤول', noAssignedDoctor: 'غير محدد', activeDevice: 'نشط', maintenanceDevice: 'قيد الصيانة', inactiveDevice: 'غير نشط', deviceDetails: 'بيانات الجهاز',
+    connectHint: 'لم تصل إشارة اتصال حتى الآن. تأكد من تشغيل جسر الجهاز أو تواصل مع فريق الدعم.',
+    connectedHint: 'تم استقبال إشارة اتصال من جسر الجهاز.',
+    pendingHint: 'ستظهر حالة الاتصال بعد وصول بيانات من جسر الجهاز.',
+    learnHow: 'تواصل مع الدعم', manageDevice: 'إدارة الجهاز', addDeviceDetails: 'إضافة بيانات الجهاز',
+    devicePending: 'لم تتم إضافة بيانات الجهاز إلى ملفك بعد.', deviceLoading: 'جارٍ تحميل بيانات الجهاز…',
+    assignedDevice: 'الطرف الصناعي المعيّن', noAssignedDevice: 'غير معيّن حتى الآن.', assignedDoctor: 'الدكتور المسؤول', noAssignedDoctor: 'غير محدد', activeDevice: 'نشط', maintenanceDevice: 'قيد الصيانة', inactiveDevice: 'غير نشط', deviceDetails: 'بيانات الجهاز',
     dashboardEyebrow: 'مساحة المريض', welcomeBack: 'أهلًا بعودتك', dashboardIntro: 'كل ما تحتاجه للتعرّف على يدك والتدريب بأمان وطلب المساعدة في مكان واحد.', careReminder: 'الاستخدام أثناء جلسات تحت الإشراف',
     dashboardHeroTitle: 'ابدأ التعرّف على يد NeuroGrip', dashboardHeroDesc: 'شاهد شرح الاستخدام أولًا، ثم تعرّف على الحركات الأساسية وكيفية التدريب بأمان مع فريق الإشراف.', quickAccess: 'وصول سريع', quickAccessDesc: 'الأقسام التي قد تحتاج إليها موجودة هنا بضغطة واحدة.', howToUseCard: 'طريقة الاستخدام', howToUseCardDesc: 'شاهد الشرح وتعرّف على أساسيات استخدام اليد.', supportCard: 'تواصل مع الدعم', supportCardDesc: 'اطلب المساعدة أو الإرشاد من فريقك عند الحاجة.', profileCard: 'ملفي الشخصي', profileCardDesc: 'راجع بياناتك واليد المفضّلة لديك.', sessionPrep: 'قبل جلسة التدريب', sessionPrepDesc: 'خطوات بسيطة تساعدك على بدء جلسة التدريب براحة وأمان.', prepComfortTitle: 'تأكد من الراحة', prepComfortDesc: 'تأكد أن اليد مريحة، وأخبر المختص إذا شعرت بأي مشكلة.', prepSpaceTitle: 'جهّز مكان التدريب', prepSpaceDesc: 'اجلس أمام سطح ثابت واستخدم أغراضًا خفيفة وآمنة وافق عليها فريقك.', prepGuidanceTitle: 'اتبع خطة التدريب', prepGuidanceDesc: 'تدرّب مع فريق الإشراف، وتوقف عند الشعور بألم أو ملاحظة حركة غير متوقعة.', movementExamples: 'حركات اليد الأساسية', movementExamplesDesc: 'النموذج الحالي يوضح حركتين أساسيتين بسيطتين.', movementNote: 'دي أمثلة توضيحية للحركة، وليست أوامر مباشرة لليد.',
     startPracticing: 'استكشف الحركات', viewAll: 'عرض الكل', helpful: 'خطوة صغيرة تصنع فرقاً',
@@ -1321,6 +1329,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
   const [passwordError, setPasswordError] = useState('')
   const [passwordNotice, setPasswordNotice] = useState('')
   const [details, setDetails] = useState<PatientProfileData>(() => ({ ...emptyPatientProfileData, preferredLanguage: language }))
+  const [savedAssignedDoctorId, setSavedAssignedDoctorId] = useState('')
   const [consentHistory, setConsentHistory] = useState<ConsentHistoryItem[]>([])
   const [documents, setDocuments] = useState<PatientDocument[]>([])
   const [doctors, setDoctors] = useState<DoctorOption[]>([])
@@ -1375,6 +1384,10 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     privacyNote: 'يرى الدكتور البيانات الأساسية بعد موافقة الوصول فقط. تحتاج المعلومات الطبية والمستندات إلى موافقة طبية منفصلة. ولا يرى المطوّر إلا بيانات الجهاز التقنية.',
     doctorRequired: 'اختر الدكتور المسؤول قبل تفعيل صلاحية وصول الدكتور.',
     assignedDoctorRequired: 'يجب تعيين دكتور مسؤول قبل تفعيل هذه الصلاحية.',
+    selectDoctorForAccess: 'اختر الدكتور المسؤول واحفظ الاختيار قبل مشاركة البيانات معه.',
+    enableDoctorFirst: 'فعّل صلاحية وصول الدكتور أولًا. تظل موافقتا البيانات الطبية والاستخدام منفصلتين ومتوقفتين حتى ذلك الوقت.',
+    doctorChanged: 'تم تغيير الدكتور المسؤول وسحب صلاحيات الدكتور السابق. فعّل صلاحية الوصول مرة أخرى للدكتور الجديد.',
+    deviceSerialRequired: 'أضف الرقم التسلسلي للجهاز واحفظه قبل تفعيل وصول المطوّر.',
     prototypePrivacy: 'NEUROGRIP نموذج لمشروع تخرج وليس نظام سجلات طبية معتمدًا. استخدم بيانات وهمية للاختبار فقط، ولا ترفع بيانات مرضى حقيقية أو معلومات طبية حساسة.',
     unknownError: 'تعذّر تنفيذ الطلب. حاول مرة أخرى.',
   } : {
@@ -1412,6 +1425,10 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     privacyNote: 'Doctors see basic profile details only after Doctor Access. Medical records and documents need separate Medical Data Consent. Developers can see technical device information only.',
     doctorRequired: 'Choose an assigned doctor before enabling doctor access.',
     assignedDoctorRequired: 'A doctor must be assigned before this permission can be enabled.',
+    selectDoctorForAccess: 'Choose and save an assigned doctor before sharing information with the doctor.',
+    enableDoctorFirst: 'Enable Doctor Access first. Medical and usage permissions are separate and remain off until then.',
+    doctorChanged: 'Your assigned doctor changed. Previous doctor permissions were revoked; enable Doctor Access again for the new doctor.',
+    deviceSerialRequired: 'Add and save the device serial number before enabling developer access.',
     prototypePrivacy: 'NEUROGRIP is a graduation-project prototype, not a certified medical-record system. Use fictional test data only; do not upload real patient or sensitive medical information.',
     unknownError: 'Something went wrong. Please try again.',
   }
@@ -1436,6 +1453,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       .then((data) => {
         if (!active) return
         setDetails({ ...emptyPatientProfileData, ...data.profile, consents: { ...emptyPatientProfileData.consents, ...(data.profile?.consents || {}) } })
+        setSavedAssignedDoctorId(data.profile?.assignedDoctorId || '')
         setConsentHistory(data.consentHistory || [])
         setDocuments(data.documents || [])
         setLatestFeedback(data.latestFeedback || null)
@@ -1466,6 +1484,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
         return false
       }
       setDetails({ ...emptyPatientProfileData, ...data.profile, consents: { ...emptyPatientProfileData.consents, ...data.profile.consents } })
+      setSavedAssignedDoctorId(data.profile.assignedDoctorId || '')
       if (data.consentHistory) setConsentHistory(data.consentHistory)
       onLanguageChange(data.profile.preferredLanguage)
       setDetailsNotice(words.detailSaved)
@@ -1486,13 +1505,27 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
   }
 
   const updateConsent = async (key: keyof PatientProfileData['consents'], value: boolean) => {
-    if (key === 'doctorAccess' && value && !details.assignedDoctorId) {
+    const isDoctorPermission = key === 'doctorAccess' || key === 'medicalDataConsent' || key === 'usageDataConsent'
+    if (value && isDoctorPermission && !details.assignedDoctorId) {
       setDetailsError(words.doctorRequired)
       return
     }
-    if (key === 'doctorAccess' && value) {
+    if (value && (key === 'doctorAccess' || key === 'developerAccess')) {
       const profileSaved = await savePatientDetails()
       if (!profileSaved) return
+    } else if (value && isDoctorPermission && details.assignedDoctorId !== savedAssignedDoctorId) {
+      const profileSaved = await savePatientDetails()
+      if (!profileSaved) return
+      setDetailsError(words.doctorChanged)
+      return
+    }
+    if (value && (key === 'medicalDataConsent' || key === 'usageDataConsent') && !details.consents.doctorAccess) {
+      setDetailsError(words.enableDoctorFirst)
+      return
+    }
+    if (value && key === 'developerAccess' && !details.deviceSerialNumber.trim()) {
+      setDetailsError(words.deviceSerialRequired)
+      return
     }
     const next = { ...details.consents, [key]: value }
     setConsentBusy(true)
@@ -1501,7 +1534,11 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       const response = await fetch('/api/patient/consents', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ consents: next }) })
       const data = await response.json() as { consents?: PatientProfileData['consents']; consentHistory?: ConsentHistoryItem[] }
       if (!response.ok || !data.consents) {
-        setDetailsError((data as { code?: string }).code === 'assigned_doctor_required' ? words.assignedDoctorRequired : words.unknownError)
+        const code = (data as { code?: string }).code
+        setDetailsError(code === 'assigned_doctor_required' ? words.assignedDoctorRequired
+          : code === 'doctor_access_required' ? words.enableDoctorFirst
+            : code === 'device_serial_required' ? words.deviceSerialRequired
+              : words.unknownError)
         return
       }
       setDetails((current) => ({ ...current, consents: data.consents! }))
@@ -1856,10 +1893,28 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
             ] as const).map(([key, title, description]) => (
               <label className="profile-consent-row" key={key}>
                 <span className="profile-consent-copy"><strong>{title}</strong><small>{description}</small></span>
-                <input type="checkbox" checked={details.consents[key]} disabled={consentBusy || detailsLoading} onChange={(event) => void updateConsent(key, event.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={details.consents[key]}
+                  disabled={
+                    consentBusy || detailsBusy || detailsLoading ||
+                    (key === 'doctorAccess' && !details.assignedDoctorId && !details.consents.doctorAccess) ||
+                    (key === 'developerAccess' && !details.deviceSerialNumber.trim() && !details.consents.developerAccess) ||
+                    ((key === 'medicalDataConsent' || key === 'usageDataConsent') &&
+                      (!details.assignedDoctorId || !details.consents.doctorAccess || details.assignedDoctorId !== savedAssignedDoctorId) &&
+                      !details.consents[key])
+                  }
+                  onChange={(event) => void updateConsent(key, event.target.checked)}
+                />
                 <i className="profile-consent-switch" aria-hidden="true"><b /></i>
               </label>
             ))}
+          </div>
+          <div className="profile-consent-hints">
+            {!details.assignedDoctorId && <p>{words.selectDoctorForAccess}</p>}
+            {details.assignedDoctorId && details.assignedDoctorId !== savedAssignedDoctorId && <p>{words.doctorChanged}</p>}
+            {details.assignedDoctorId && details.assignedDoctorId === savedAssignedDoctorId && !details.consents.doctorAccess && <p>{words.enableDoctorFirst}</p>}
+            {!details.deviceSerialNumber.trim() && <p>{words.deviceSerialRequired}</p>}
           </div>
           <div className="profile-history">
             <h3>{words.consentHistory}</h3>
