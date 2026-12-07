@@ -961,11 +961,11 @@ async function handleRequest(req, res) {
       body.previousExperience === true, cleanText(body.preferredActivities, 3000),
       assignedDoctorId || null, preferredContactMethod, cleanText(body.emergencyContactName, 120),
       emergencyPhone, cleanText(body.emergencyContactRelationship, 80),
-      cleanText(body.followUpNotes, 4000),
+      cleanText(body.followUpNotes, 4000), assignedDoctorChanged, deviceSerialChanged,
     ];
     try {
       await sql.query(
-        "INSERT INTO ng_patient_profiles (user_id, date_of_birth, preferred_language, amputation_cause, amputation_date, affected_hand, amputation_level, medical_notes, device_name, device_model, device_serial_number, device_assignment_date, device_status, current_difficulties, usage_goals, previous_experience, preferred_activities, assigned_doctor_id, preferred_contact_method, emergency_contact_name, emergency_contact_phone, emergency_contact_relationship, follow_up_notes) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23) ON CONFLICT (user_id) DO UPDATE SET date_of_birth=EXCLUDED.date_of_birth, preferred_language=EXCLUDED.preferred_language, amputation_cause=EXCLUDED.amputation_cause, amputation_date=EXCLUDED.amputation_date, affected_hand=EXCLUDED.affected_hand, amputation_level=EXCLUDED.amputation_level, medical_notes=EXCLUDED.medical_notes, device_name=EXCLUDED.device_name, device_model=EXCLUDED.device_model, device_serial_number=EXCLUDED.device_serial_number, device_assignment_date=EXCLUDED.device_assignment_date, device_status=EXCLUDED.device_status, current_difficulties=EXCLUDED.current_difficulties, usage_goals=EXCLUDED.usage_goals, previous_experience=EXCLUDED.previous_experience, preferred_activities=EXCLUDED.preferred_activities, assigned_doctor_id=EXCLUDED.assigned_doctor_id, preferred_contact_method=EXCLUDED.preferred_contact_method, emergency_contact_name=EXCLUDED.emergency_contact_name, emergency_contact_phone=EXCLUDED.emergency_contact_phone, emergency_contact_relationship=EXCLUDED.emergency_contact_relationship, follow_up_notes=EXCLUDED.follow_up_notes, updated_at=NOW()",
+        "INSERT INTO ng_patient_profiles (user_id, date_of_birth, preferred_language, amputation_cause, amputation_date, affected_hand, amputation_level, medical_notes, device_name, device_model, device_serial_number, device_assignment_date, device_status, current_difficulties, usage_goals, previous_experience, preferred_activities, assigned_doctor_id, preferred_contact_method, emergency_contact_name, emergency_contact_phone, emergency_contact_relationship, follow_up_notes) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23) ON CONFLICT (user_id) DO UPDATE SET date_of_birth=EXCLUDED.date_of_birth, preferred_language=EXCLUDED.preferred_language, amputation_cause=EXCLUDED.amputation_cause, amputation_date=EXCLUDED.amputation_date, affected_hand=EXCLUDED.affected_hand, amputation_level=EXCLUDED.amputation_level, medical_notes=EXCLUDED.medical_notes, device_name=EXCLUDED.device_name, device_model=EXCLUDED.device_model, device_serial_number=EXCLUDED.device_serial_number, device_assignment_date=EXCLUDED.device_assignment_date, device_status=EXCLUDED.device_status, current_difficulties=EXCLUDED.current_difficulties, usage_goals=EXCLUDED.usage_goals, previous_experience=EXCLUDED.previous_experience, preferred_activities=EXCLUDED.preferred_activities, assigned_doctor_id=EXCLUDED.assigned_doctor_id, preferred_contact_method=EXCLUDED.preferred_contact_method, emergency_contact_name=EXCLUDED.emergency_contact_name, emergency_contact_phone=EXCLUDED.emergency_contact_phone, emergency_contact_relationship=EXCLUDED.emergency_contact_relationship, follow_up_notes=EXCLUDED.follow_up_notes, doctor_access=CASE WHEN $24 THEN FALSE ELSE ng_patient_profiles.doctor_access END, medical_data_consent=CASE WHEN $24 THEN FALSE ELSE ng_patient_profiles.medical_data_consent END, usage_data_consent=CASE WHEN $24 THEN FALSE ELSE ng_patient_profiles.usage_data_consent END, developer_access=CASE WHEN $25 THEN FALSE ELSE ng_patient_profiles.developer_access END, updated_at=NOW()",
         values
       );
     } catch (error) {
@@ -986,19 +986,11 @@ async function handleRequest(req, res) {
           );
         }
       }
-      await sql.query(
-        "UPDATE ng_patient_profiles SET doctor_access=FALSE, medical_data_consent=FALSE, usage_data_consent=FALSE, updated_at=NOW() WHERE user_id=$1",
-        [user.id]
-      );
     }
     if (deviceSerialChanged && previousProfile.developer_access === true) {
       await sql.query(
         "INSERT INTO ng_patient_consent_history (id, patient_id, permission_key, granted) VALUES ($1,$2,'developerAccess',FALSE)",
         [randomUUID(), user.id]
-      );
-      await sql.query(
-        "UPDATE ng_patient_profiles SET developer_access=FALSE, updated_at=NOW() WHERE user_id=$1",
-        [user.id]
       );
     }
     const [updated, consentRows] = await Promise.all([
