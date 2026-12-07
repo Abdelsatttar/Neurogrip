@@ -23,6 +23,13 @@ function db() {
   return sqlClient;
 }
 
+async function recordActivity(sql, userId, actorRole, actionKey) {
+  await sql.query(
+    "INSERT INTO ng_user_activity_history (id, user_id, actor_role, action_key) VALUES ($1,$2,$3,$4)",
+    ["activity-" + randomUUID(), userId, actorRole, String(actionKey).slice(0, 100)]
+  );
+}
+
 async function ensureSchema() {
   if (!schemaPromise) {
     schemaPromise = (async () => {
@@ -54,6 +61,8 @@ async function ensureSchema() {
         "CREATE INDEX IF NOT EXISTS ng_patient_assigned_doctor_idx ON ng_patient_profiles (assigned_doctor_id) WHERE assigned_doctor_id IS NOT NULL",
         "CREATE TABLE IF NOT EXISTS ng_patient_consent_history (id text PRIMARY KEY, patient_id text NOT NULL REFERENCES ng_users(id) ON DELETE CASCADE, permission_key varchar(40) NOT NULL, granted boolean NOT NULL, changed_at timestamptz NOT NULL DEFAULT NOW())",
         "CREATE INDEX IF NOT EXISTS ng_patient_consent_history_idx ON ng_patient_consent_history (patient_id, changed_at DESC)",
+        "CREATE TABLE IF NOT EXISTS ng_user_activity_history (id text PRIMARY KEY, user_id text NOT NULL REFERENCES ng_users(id) ON DELETE CASCADE, actor_role varchar(16) NOT NULL, action_key varchar(100) NOT NULL, created_at timestamptz NOT NULL DEFAULT NOW())",
+        "CREATE INDEX IF NOT EXISTS ng_user_activity_history_user_created_idx ON ng_user_activity_history (user_id, created_at DESC)",
         "CREATE TABLE IF NOT EXISTS ng_patient_documents (id text PRIMARY KEY, patient_id text NOT NULL REFERENCES ng_users(id) ON DELETE CASCADE, document_type varchar(32) NOT NULL, file_name varchar(180) NOT NULL, mime_type varchar(80) NOT NULL, byte_size integer NOT NULL, file_data text NOT NULL, created_at timestamptz NOT NULL DEFAULT NOW())",
         "CREATE INDEX IF NOT EXISTS ng_patient_documents_patient_idx ON ng_patient_documents (patient_id, created_at DESC)",
         "CREATE TABLE IF NOT EXISTS ng_patient_feedback (id text PRIMARY KEY, patient_id text NOT NULL REFERENCES ng_users(id) ON DELETE CASCADE, rating smallint NOT NULL CHECK (rating BETWEEN 1 AND 5), comment varchar(1200) NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT NOW())",
@@ -141,7 +150,6 @@ function patientProfileFromRow(row) {
     dateOfBirth: "", preferredLanguage: "en", amputationCause: "", amputationDate: "",
     affectedHand: "", amputationLevel: "", medicalNotes: "", deviceName: "", deviceModel: "",
     deviceSerialNumber: "", deviceAssignmentDate: "", deviceStatus: "inactive",
-    currentDifficulties: "", usageGoals: "", previousExperience: false, preferredActivities: "",
     assignedDoctorId: "", preferredContactMethod: "email", emergencyContactName: "",
     emergencyContactPhone: "", emergencyContactRelationship: "", followUpNotes: "",
     consents: { doctorAccess: false, developerAccess: false, medicalDataConsent: false, usageDataConsent: false },
@@ -153,9 +161,7 @@ function patientProfileFromRow(row) {
     affectedHand: row.affected_hand || "", amputationLevel: row.amputation_level || "",
     medicalNotes: row.medical_notes || "", deviceName: row.device_name || "", deviceModel: row.device_model || "",
     deviceSerialNumber: row.device_serial_number || "", deviceAssignmentDate: dateValue(row.device_assignment_date),
-    deviceStatus: row.device_status || "inactive", currentDifficulties: row.current_difficulties || "",
-    usageGoals: row.usage_goals || "", previousExperience: row.previous_experience === true,
-    preferredActivities: row.preferred_activities || "", assignedDoctorId: row.assigned_doctor_id || "",
+    deviceStatus: row.device_status || "inactive", assignedDoctorId: row.assigned_doctor_id || "",
     preferredContactMethod: row.preferred_contact_method || "email",
     emergencyContactName: row.emergency_contact_name || "", emergencyContactPhone: row.emergency_contact_phone || "",
     emergencyContactRelationship: row.emergency_contact_relationship || "", followUpNotes: row.follow_up_notes || "",
@@ -734,6 +740,7 @@ async function handleRequest(req, res) {
       return sendJson(res, 401, { error: "Invalid email, password, or account role." });
     }
     const token = await createSession(account.id);
+    await recordActivity(sql, account.id, account.role, "signed_in");
     return sendJson(res, 200, { user: publicUser(account) }, { "Set-Cookie": cookieHeader(token, SESSION_TTL_SECONDS) });
   }
 
@@ -765,6 +772,7 @@ async function handleRequest(req, res) {
       throw error;
     }
     const token = await createSession(account.id);
+    await recordActivity(sql, account.id, account.role, "account_created");
     await notifyUsers([account], { type: "welcome" });
     return sendJson(res, 201, { user: publicUser(account) }, { "Set-Cookie": cookieHeader(token, SESSION_TTL_SECONDS) });
   }
@@ -783,6 +791,7 @@ async function handleRequest(req, res) {
       "UPDATE ng_users SET name = $1, profile_phone = $2, preferred_hand = $3 WHERE id = $4 RETURNING id, role, name, email, profile_phone, preferred_hand",
       [name, phone || null, preferredHand, user.id]
     );
+    await recordActivity(sql, user.id, user.role, "account_details_updated");
     return sendJson(res, 200, { user: publicUser(rows[0]) });
   }
 
@@ -821,6 +830,7 @@ async function handleRequest(req, res) {
       "UPDATE ng_users SET profile_avatar_data = $1 WHERE id = $2",
       [avatar, user.id]
     );
+    await recordActivity(sql, user.id, user.role, "profile_photo_updated");
     return sendJson(res, 200, { ok: true, avatar });
   }
 
@@ -828,6 +838,7 @@ async function handleRequest(req, res) {
     const user = await sessionUser(req);
     if (!user) return sendJson(res, 401, { error: "Sign in required." });
     await sql.query("UPDATE ng_users SET profile_avatar_data = NULL WHERE id = $1", [user.id]);
+    await recordActivity(sql, user.id, user.role, "profile_photo_removed");
     return sendJson(res, 200, { ok: true });
   }
 
@@ -863,6 +874,7 @@ async function handleRequest(req, res) {
       [nextRecord.salt, nextRecord.hash, user.id, hashToken(sessionToken)]
     );
     if (!updated.length) return sendJson(res, 500, { code: "password_update_failed" });
+    await recordActivity(sql, user.id, user.role, "password_changed");
     return sendJson(res, 200, { ok: true }, { "Set-Cookie": cookieHeader(sessionToken, SESSION_TTL_SECONDS) });
   }
 
@@ -875,6 +887,8 @@ async function handleRequest(req, res) {
 
   if (pathname === "/api/auth/logout" && method === "POST") {
     const token = getCookie(req, COOKIE_NAME);
+    const user = token ? await sessionUser(req) : null;
+    if (user) await recordActivity(sql, user.id, user.role, "signed_out");
     if (token) await sql.query("DELETE FROM ng_sessions WHERE token_hash = $1", [hashToken(token)]);
     return sendJson(res, 200, { ok: true }, { "Set-Cookie": cookieHeader("", 0) });
   }
