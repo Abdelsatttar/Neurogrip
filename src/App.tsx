@@ -1530,7 +1530,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       return savedProfile
     } catch {
       setDetailsError(words.unknownError)
-      return false
+      return null
     } finally {
       setDetailsBusy(false)
     }
