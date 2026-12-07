@@ -1152,14 +1152,6 @@ function Dashboard({ t, goTo, fullName, battery, deviceConnected, onBatteryLevel
               </strong>
             </div>
             <p>{deviceConnected === true ? t('connectedHint') : deviceConnected === false ? t('connectHint') : t('pendingHint')}</p>
-            <div className="dashboard-profile-device">
-              <div>
-                <span>{t('assignedDevice')}</span>
-                <strong>{patientSummaryLoading ? t('deviceLoading') : hasDeviceDetails ? [patientSummary.deviceName, patientSummary.deviceModel].filter(Boolean).join(' · ') || patientSummary.deviceSerialNumber : hasDeviceInformation ? t('deviceIncomplete') : t('devicePending')}</strong>
-                {!patientSummaryLoading && !hasDeviceDetails && <small className="device-profile-hint">{t('deviceProfileHint')}</small>}
-              </div>
-              {!patientSummaryLoading && hasDeviceDetails && <span className={'dashboard-device-state ' + patientSummary.deviceStatus}>{patientSummary.deviceStatus === 'active' ? t('activeDevice') : patientSummary.deviceStatus === 'maintenance' ? t('maintenanceDevice') : t('inactiveDevice')}</span>}
-            </div>
             {doctorName && <div className="dashboard-profile-doctor"><Stethoscope size={14} /><span>{t('assignedDoctor')}: <strong>{doctorName}</strong></span></div>}
             <div className="device-card-actions">
               <button className="outline-button" onClick={() => goTo('profile')}><Smartphone size={15} />{hasDeviceDetails ? t('manageDevice') : t('addDeviceDetails')}</button>
