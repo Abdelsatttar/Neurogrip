@@ -1064,23 +1064,36 @@ async function handleRequest(req, res) {
     if (!user) return sendJson(res, 401, { error: "Sign in required." });
     if (user.role !== "doctor") return sendJson(res, 403, { error: "Doctor access required." });
     const rows = await sql.query(
-      "SELECT u.id AS patient_id, u.name, u.email, u.profile_phone, u.preferred_hand, u.profile_avatar_data, p.*, (SELECT COUNT(*)::int FROM ng_patient_documents d WHERE d.patient_id = u.id) AS document_count, (SELECT rating FROM ng_patient_feedback f WHERE f.patient_id = u.id ORDER BY created_at DESC LIMIT 1) AS satisfaction_rating FROM ng_patient_profiles p JOIN ng_users u ON u.id = p.user_id WHERE u.role = 'patient' AND p.assigned_doctor_id = $1 AND p.doctor_access = TRUE AND p.medical_data_consent = TRUE ORDER BY u.name ASC",
+      "SELECT u.id AS patient_id, u.name, u.email, u.profile_phone, u.preferred_hand, u.profile_avatar_data, p.*, (SELECT COUNT(*)::int FROM ng_patient_documents d WHERE d.patient_id = u.id) AS document_count, CASE WHEN p.usage_data_consent = TRUE THEN (SELECT rating FROM ng_patient_feedback f WHERE f.patient_id = u.id ORDER BY created_at DESC LIMIT 1) ELSE NULL END AS satisfaction_rating FROM ng_patient_profiles p JOIN ng_users u ON u.id = p.user_id WHERE u.role = 'patient' AND p.assigned_doctor_id = $1 AND p.doctor_access = TRUE ORDER BY u.name ASC",
       [user.id]
     );
-    return sendJson(res, 200, { patients: rows.map((row) => ({
-      id: row.patient_id, fullName: row.name, email: row.email, phone: row.profile_phone || "", profilePicture: row.profile_avatar_data || "",
-      dateOfBirth: row.date_of_birth ? String(row.date_of_birth).slice(0, 10) : "",
-      preferredLanguage: row.preferred_language, preferredHand: row.preferred_hand || "right",
-      amputationCause: row.amputation_cause, amputationDate: row.amputation_date ? String(row.amputation_date).slice(0, 10) : "",
-      affectedHand: row.affected_hand, amputationLevel: row.amputation_level, medicalNotes: row.medical_notes,
-      deviceName: row.device_name, deviceModel: row.device_model, deviceSerialNumber: row.device_serial_number,
-      deviceAssignmentDate: row.device_assignment_date ? String(row.device_assignment_date).slice(0, 10) : "", deviceStatus: row.device_status,
-      currentDifficulties: row.current_difficulties, usageGoals: row.usage_goals, previousExperience: row.previous_experience,
-      preferredActivities: row.preferred_activities, preferredContactMethod: row.preferred_contact_method,
-      emergencyContactName: row.emergency_contact_name, emergencyContactPhone: row.emergency_contact_phone,
-      emergencyContactRelationship: row.emergency_contact_relationship, followUpNotes: row.follow_up_notes,
-      documentCount: row.document_count || 0, satisfactionRating: row.satisfaction_rating || null,
-    })) });
+    return sendJson(res, 200, { patients: rows.map((row) => {
+      const medicalShared = row.medical_data_consent === true;
+      const usageShared = row.usage_data_consent === true;
+      return {
+        id: row.patient_id, fullName: row.name, email: row.email, phone: row.profile_phone || "",
+        profilePicture: row.profile_avatar_data || "", dateOfBirth: row.date_of_birth ? String(row.date_of_birth).slice(0, 10) : "",
+        preferredLanguage: row.preferred_language, preferredHand: row.preferred_hand || "right",
+        medicalDataConsent: medicalShared, usageDataConsent: usageShared,
+        amputationCause: medicalShared ? row.amputation_cause : "",
+        amputationDate: medicalShared && row.amputation_date ? String(row.amputation_date).slice(0, 10) : "",
+        affectedHand: medicalShared ? row.affected_hand : "", amputationLevel: medicalShared ? row.amputation_level : "",
+        medicalNotes: medicalShared ? row.medical_notes : "",
+        deviceName: row.device_name, deviceModel: row.device_model, deviceSerialNumber: row.device_serial_number,
+        deviceAssignmentDate: row.device_assignment_date ? String(row.device_assignment_date).slice(0, 10) : "",
+        deviceStatus: row.device_status,
+        currentDifficulties: medicalShared ? row.current_difficulties : "",
+        usageGoals: usageShared ? row.usage_goals : "",
+        previousExperience: medicalShared ? row.previous_experience : false,
+        preferredActivities: usageShared ? row.preferred_activities : "",
+        preferredContactMethod: row.preferred_contact_method,
+        emergencyContactName: row.emergency_contact_name, emergencyContactPhone: row.emergency_contact_phone,
+        emergencyContactRelationship: row.emergency_contact_relationship,
+        followUpNotes: medicalShared ? row.follow_up_notes : "",
+        documentCount: medicalShared ? (row.document_count || 0) : 0,
+        satisfactionRating: usageShared ? (row.satisfaction_rating || null) : null,
+      };
+    }) });
   }
 
   const doctorDocumentsMatch = pathname.match(/^\/api\/doctor\/patients\/([^/]+)\/documents$/);
