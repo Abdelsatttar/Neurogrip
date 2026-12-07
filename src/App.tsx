@@ -293,7 +293,7 @@ function App() {
     }
   }
 
-  const register = async (details: { role: UserRole; name: string; email: string; password: string; inviteCode: string; phone: string; preferredHand: 'right' | 'left'; acceptTerms: boolean }): Promise<string | null> => {
+  const register = async (details: { role: UserRole; name: string; email: string; password: string; phone: string; preferredHand?: 'right' | 'left'; acceptTerms: boolean }): Promise<string | null> => {
     try {
       const response = await fetch('/api/auth/register', {
         method: 'POST',
@@ -400,8 +400,8 @@ function LoginScreen({
   onThemeChange: (theme: 'light' | 'dark') => void
   onLogin: (role: UserRole, email: string, password: string) => Promise<boolean | null>
   onRegister: (details: {
-    role: UserRole; name: string; email: string; password: string; inviteCode: string;
-    phone: string; preferredHand: 'right' | 'left'; acceptTerms: boolean
+    role: UserRole; name: string; email: string; password: string;
+    phone: string; preferredHand?: 'right' | 'left'; acceptTerms: boolean
   }) => Promise<string | null>
   onForgotPassword: (email: string) => Promise<string | null>
   onResetPassword: (token: string, password: string) => Promise<string | null>
@@ -418,7 +418,6 @@ function LoginScreen({
   const [preferredHand, setPreferredHand] = useState<'right' | 'left'>('right')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [inviteCode, setInviteCode] = useState('')
   const [resetToken, setResetToken] = useState('')
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -435,7 +434,7 @@ function LoginScreen({
     developer: 'المطوّر', developerDesc: 'متابعة مشكلات اليد وصيانتها',
     name: 'الاسم بالكامل', email: 'البريد الإلكتروني', phone: 'رقم الهاتف (اختياري)',
     password: 'كلمة المرور', confirmPassword: 'تأكيد كلمة المرور',
-    inviteCode: 'كود دعوة الفريق', preferredHand: 'اليد المفضّلة',
+    preferredHand: 'اليد المفضّلة',
     rightHand: 'اليمنى', leftHand: 'اليسرى',
     login: 'تسجيل الدخول', register: 'إنشاء حساب', forgot: 'نسيت كلمة المرور؟',
     switchRegister: 'ليس لديك حساب؟ أنشئ حسابًا جديدًا',
@@ -445,12 +444,11 @@ function LoginScreen({
     newPassword: 'كلمة المرور الجديدة', savePassword: 'حفظ كلمة المرور الجديدة',
     back: 'العودة لتسجيل الدخول', google: 'المتابعة باستخدام Google',
     googleSetup: 'تسجيل Google لم يتم إعداده بعد.',
-    googleTeamOnly: 'حسابات الدكتور والمطوّر تستخدم كود الدعوة وتسجيل الدخول بالبريد وكلمة المرور.',
+    googleTeamOnly: 'حسابات الدكتور والمطوّر تستخدم البريد الإلكتروني وكلمة المرور.',
     loading: 'جارٍ التنفيذ...', show: 'إظهار', hide: 'إخفاء',
     language: 'English', themeLight: 'الوضع الفاتح', themeDark: 'الوضع الداكن',
     strength: 'قوة كلمة المرور', weak: 'ضعيفة', medium: 'متوسطة', strong: 'قوية',
     terms: 'أوافق على شروط استخدام NEUROGRIP وإشعار الخصوصية، وأفهم أن المنصة نموذج تخرّج وليست نظامًا طبيًا معتمدًا.',
-    inviteHint: 'كود الدعوة يمنح صلاحية إنشاء حساب فريق. لا تشاركه مع أي شخص غير مصرح له.',
     roleNote: 'اختار نوع حسابك للوصول إلى المساحة المناسبة.',
     brandPoints: ['حساب شخصي لكل مستخدم', 'جلسات دخول آمنة', 'مساحات منفصلة حسب الدور'],
     errors: {
@@ -460,8 +458,6 @@ function LoginScreen({
       invalid_phone: 'رقم الهاتف غير صحيح. استخدم أرقامًا دولية أو محلية.',
       weak_password: 'كلمة المرور يجب ألا تقل عن 8 أحرف.',
       email_exists: 'هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.',
-      invalid_invite: 'كود الدعوة غير صحيح لهذا الدور.',
-      invite_not_configured: 'تسجيل هذا النوع غير مفعّل بعد. تواصل مع مسؤول المشروع.',
       invalid_role: 'نوع الحساب غير صحيح.',
       invalid_registration: 'تعذّر إنشاء الحساب. راجع البيانات وحاول مرة أخرى.',
       registration_failed: 'تعذّر إكمال التسجيل. حاول مرة أخرى.',
@@ -497,7 +493,7 @@ function LoginScreen({
     developer: 'Developer', developerDesc: 'Hand maintenance and troubleshooting',
     name: 'Full name', email: 'Email address', phone: 'Phone number (optional)',
     password: 'Password', confirmPassword: 'Confirm password',
-    inviteCode: 'Team invitation code', preferredHand: 'Preferred hand',
+    preferredHand: 'Preferred hand',
     rightHand: 'Right', leftHand: 'Left',
     login: 'Sign in', register: 'Create account', forgot: 'Forgot password?',
     switchRegister: 'New to NEUROGRIP? Create an account',
@@ -507,12 +503,11 @@ function LoginScreen({
     newPassword: 'New password', savePassword: 'Save new password',
     back: 'Back to sign in', google: 'Continue with Google',
     googleSetup: 'Google sign-in has not been configured yet.',
-    googleTeamOnly: 'Doctor and Developer accounts use an invitation code and email/password sign-in.',
+    googleTeamOnly: 'Doctor and Developer accounts use email and password sign-in.',
     loading: 'Please wait...', show: 'Show', hide: 'Hide',
     language: 'العربية', themeLight: 'Light', themeDark: 'Dark',
     strength: 'Password strength', weak: 'Weak', medium: 'Medium', strong: 'Strong',
     terms: 'I agree to the NEUROGRIP Terms of Use and Privacy Notice, and understand this is a graduation-project prototype, not a certified medical system.',
-    inviteHint: 'The invitation code grants team-account access. Only use a code supplied by the project administrator.',
     roleNote: 'Choose your account type to open the correct workspace.',
     brandPoints: ['A personal account for every user', 'Secure, persistent sign-in sessions', 'Separate workspaces by role'],
     errors: {
@@ -522,8 +517,6 @@ function LoginScreen({
       invalid_phone: 'Enter a valid phone number.',
       weak_password: 'Password must be at least 8 characters.',
       email_exists: 'This email is already registered. Try signing in.',
-      invalid_invite: 'The invitation code is not valid for this role.',
-      invite_not_configured: 'Registration for this role is not configured yet. Contact the project administrator.',
       invalid_role: 'The selected account type is invalid.',
       invalid_registration: 'Could not create the account. Check the details and try again.',
       registration_failed: 'Registration could not be completed. Please try again.',
@@ -616,7 +609,7 @@ function LoginScreen({
           return
         }
         const result = await onRegister({
-          role, name, email, password, inviteCode, phone, preferredHand, acceptTerms: termsAccepted,
+          role, name, email, password, phone, ...(role === 'patient' ? { preferredHand } : {}), acceptTerms: termsAccepted,
         })
         if (result) setError(result)
       } else if (mode === 'forgot') {
@@ -729,7 +722,7 @@ function LoginScreen({
             {(mode === 'login' || mode === 'register' || mode === 'forgot') && (
               <label>{labels.email}<input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@example.com" /></label>
             )}
-            {mode === 'register' && (
+            {mode === 'register' && role === 'patient' && (
               <label>{labels.preferredHand}
                 <select value={preferredHand} onChange={(event) => setPreferredHand(event.target.value as 'right' | 'left')}>
                   <option value="right">{labels.rightHand}</option><option value="left">{labels.leftHand}</option>
@@ -757,10 +750,6 @@ function LoginScreen({
                 )}
               </>
             )}
-            {mode === 'register' && role !== 'patient' && (
-              <label>{labels.inviteCode}<input type="password" autoComplete="off" required value={inviteCode} onChange={(event) => setInviteCode(event.target.value)} /><small className="auth-field-hint">{labels.inviteHint}</small></label>
-            )}
-
             {mode === 'register' && (
               <label className="auth-terms-row">
                 <input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} />
