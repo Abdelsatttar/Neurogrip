@@ -55,7 +55,8 @@ const dictionary: Record<Language, Record<string, string>> = {
     pendingHint: 'Connection status will appear after the device bridge sends telemetry.',
     learnHow: 'Contact support', manageDevice: 'Manage device', addDeviceDetails: 'Add device details',
     devicePending: 'Device details have not been added yet.', deviceLoading: 'Loading device details…',
-    deviceProfileHint: 'Add the device details provided by your support team to your profile.',
+    deviceProfileHint: 'Only mark a prosthesis as assigned after your support team confirms its identifying details.',
+    deviceIncomplete: 'Device information is incomplete — a serial number is needed to confirm assignment.',
     assignedDevice: 'Assigned prosthetic', noAssignedDevice: 'Not assigned yet.', assignedDoctor: 'Assigned clinician', noAssignedDoctor: 'Not assigned', activeDevice: 'Active', maintenanceDevice: 'Maintenance', inactiveDevice: 'Inactive', deviceDetails: 'Device details',
     dashboardEyebrow: 'YOUR PATIENT SPACE', welcomeBack: 'Welcome back', dashboardIntro: 'Your hand, helpful guidance, and support — all in one place.', careReminder: 'Use during supervised sessions',
     dashboardHeroTitle: 'Get to know your NeuroGrip hand', dashboardHeroDesc: 'Start with the short walkthrough, then explore the basic movements and practice safely with your care team.', quickAccess: 'Quick access', quickAccessDesc: 'The things you may need most, just one click away.', howToUseCard: 'How to Use', howToUseCardDesc: 'Watch the walkthrough and learn the basics of your hand.', supportCard: 'Contact support', supportCardDesc: 'Reach your care team whenever you need guidance.', profileCard: 'My profile', profileCardDesc: 'Review your details and preferred hand.', sessionPrep: 'Before your practice session', sessionPrepDesc: 'A few simple checks can help make supervised practice more comfortable.', prepComfortTitle: 'Check comfort', prepComfortDesc: 'Make sure the hand feels comfortable. Tell your care team if something feels wrong.', prepSpaceTitle: 'Prepare your space', prepSpaceDesc: 'Sit at a stable table and use only light, safe objects approved for practice.', prepGuidanceTitle: 'Follow your plan', prepGuidanceDesc: 'Practice with your care team. Stop if you feel pain or notice an unexpected movement.', movementExamples: 'Basic hand movements', movementExamplesDesc: 'The current prototype demonstrates two simple movements.', movementNote: 'These are movement examples only. They do not send live commands to your hand.',
@@ -134,7 +135,8 @@ noMedicalAdvice: 'NeuroGrip is a prototype. Use it only during supervised sessio
     pendingHint: 'ستظهر حالة الاتصال بعد وصول بيانات من جسر الجهاز.',
     learnHow: 'تواصل مع الدعم', manageDevice: 'إدارة الجهاز', addDeviceDetails: 'إضافة بيانات الجهاز',
     devicePending: 'لم تتم إضافة بيانات الجهاز إلى ملفك بعد.', deviceLoading: 'جارٍ تحميل بيانات الجهاز…',
-    deviceProfileHint: 'أضف بيانات الجهاز التي يقدّمها لك فريق الدعم إلى ملفك الشخصي.',
+    deviceProfileHint: 'لا تعتبر الجهاز معيّنًا إلا بعد تأكيد بياناته التعريفية من فريق الدعم.',
+    deviceIncomplete: 'بيانات الجهاز غير مكتملة — يلزم الرقم التسلسلي لتأكيد التعيين.',
     assignedDevice: 'الطرف الصناعي المعيّن', noAssignedDevice: 'غير معيّن حتى الآن.', assignedDoctor: 'الدكتور المسؤول', noAssignedDoctor: 'غير محدد', activeDevice: 'نشط', maintenanceDevice: 'قيد الصيانة', inactiveDevice: 'غير نشط', deviceDetails: 'بيانات الجهاز',
     dashboardEyebrow: 'مساحة المريض', welcomeBack: 'أهلًا بعودتك', dashboardIntro: 'كل ما تحتاجه للتعرّف على يدك والتدريب بأمان وطلب المساعدة في مكان واحد.', careReminder: 'الاستخدام أثناء جلسات تحت الإشراف',
     dashboardHeroTitle: 'ابدأ التعرّف على يد NeuroGrip', dashboardHeroDesc: 'شاهد شرح الاستخدام أولًا، ثم تعرّف على الحركات الأساسية وكيفية التدريب بأمان مع فريق الإشراف.', quickAccess: 'وصول سريع', quickAccessDesc: 'الأقسام التي قد تحتاج إليها موجودة هنا بضغطة واحدة.', howToUseCard: 'طريقة الاستخدام', howToUseCardDesc: 'شاهد الشرح وتعرّف على أساسيات استخدام اليد.', supportCard: 'تواصل مع الدعم', supportCardDesc: 'اطلب المساعدة أو الإرشاد من فريقك عند الحاجة.', profileCard: 'ملفي الشخصي', profileCardDesc: 'راجع بياناتك واليد المفضّلة لديك.', sessionPrep: 'قبل جلسة التدريب', sessionPrepDesc: 'خطوات بسيطة تساعدك على بدء جلسة التدريب براحة وأمان.', prepComfortTitle: 'تأكد من الراحة', prepComfortDesc: 'تأكد أن اليد مريحة، وأخبر المختص إذا شعرت بأي مشكلة.', prepSpaceTitle: 'جهّز مكان التدريب', prepSpaceDesc: 'اجلس أمام سطح ثابت واستخدم أغراضًا خفيفة وآمنة وافق عليها فريقك.', prepGuidanceTitle: 'اتبع خطة التدريب', prepGuidanceDesc: 'تدرّب مع فريق الإشراف، وتوقف عند الشعور بألم أو ملاحظة حركة غير متوقعة.', movementExamples: 'حركات اليد الأساسية', movementExamplesDesc: 'النموذج الحالي يوضح حركتين أساسيتين بسيطتين.', movementNote: 'دي أمثلة توضيحية للحركة، وليست أوامر مباشرة لليد.',
@@ -1099,7 +1101,8 @@ function Dashboard({ t, goTo, fullName, battery, onBatteryLevelChange, onChargin
   const [doctorName, setDoctorName] = useState('')
   const [deviceConnected, setDeviceConnected] = useState<boolean | null>(null)
   const firstName = fullName.trim().split(/\s+/)[0]
-  const hasDeviceDetails = Boolean(patientSummary.deviceName || patientSummary.deviceModel || patientSummary.deviceSerialNumber)
+  const hasDeviceInformation = Boolean(patientSummary.deviceName || patientSummary.deviceModel || patientSummary.deviceSerialNumber)
+  const hasDeviceDetails = Boolean(patientSummary.deviceSerialNumber.trim())
   const connectionState = deviceConnected === true ? 'connected' : deviceConnected === false ? 'offline' : 'pending'
 
   useEffect(() => {
@@ -1164,7 +1167,7 @@ function Dashboard({ t, goTo, fullName, battery, onBatteryLevelChange, onChargin
             <div className="dashboard-profile-device">
               <div>
                 <span>{t('assignedDevice')}</span>
-                <strong>{patientSummaryLoading ? t('deviceLoading') : hasDeviceDetails ? [patientSummary.deviceName, patientSummary.deviceModel].filter(Boolean).join(' · ') || patientSummary.deviceSerialNumber : t('devicePending')}</strong>
+                <strong>{patientSummaryLoading ? t('deviceLoading') : hasDeviceDetails ? [patientSummary.deviceName, patientSummary.deviceModel].filter(Boolean).join(' · ') || patientSummary.deviceSerialNumber : hasDeviceInformation ? t('deviceIncomplete') : t('devicePending')}</strong>
                 {!patientSummaryLoading && !hasDeviceDetails && <small className="device-profile-hint">{t('deviceProfileHint')}</small>}
               </div>
               {!patientSummaryLoading && hasDeviceDetails && <span className={'dashboard-device-state ' + patientSummary.deviceStatus}>{patientSummary.deviceStatus === 'active' ? t('activeDevice') : patientSummary.deviceStatus === 'maintenance' ? t('maintenanceDevice') : t('inactiveDevice')}</span>}
