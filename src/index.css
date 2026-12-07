@@ -2589,3 +2589,218 @@ textarea:focus-visible {
     transition: none !important;
   }
 }
+
+
+/* Patient-first guide cards */
+.app-shell .patient-how-section { margin-top: 30px; }
+.app-shell .patient-how-heading { align-items: flex-end; gap: 20px; }
+.app-shell .patient-how-heading > div { min-width: 0; }
+.app-shell .patient-how-heading > div > p { max-width: 620px; margin: 7px 0 0; color: #78919a; font-size: 12px; line-height: 1.65; }
+.app-shell .patient-steps-preview,
+.app-shell .patient-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.app-shell .patient-step-preview-card,
+.app-shell .patient-guide-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #e0eaee;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(20, 57, 72, .045);
+  text-align: start;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.app-shell .patient-step-preview-card:hover,
+.app-shell .patient-guide-card:hover {
+  border-color: #b9dfdc;
+  box-shadow: 0 15px 30px rgba(20, 57, 72, .09);
+}
+.app-shell .patient-step-preview-image,
+.app-shell .patient-guide-card-image {
+  position: relative;
+  height: 180px;
+  overflow: hidden;
+  background: #e9f3f5;
+}
+.app-shell .patient-step-preview-image img,
+.app-shell .patient-guide-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .35s ease;
+}
+.app-shell .patient-step-preview-card:hover .patient-step-preview-image img { transform: scale(1.035); }
+.app-shell .patient-step-number,
+.app-shell .patient-guide-step-number {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 14px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  color: #087f7b;
+  border: 1px solid rgba(255,255,255,.75);
+  border-radius: 12px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 5px 16px rgba(17, 55, 65, .12);
+  font-size: 12px;
+  font-weight: 850;
+}
+.app-shell .patient-step-icon {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 11px;
+  background: rgba(12, 139, 136, .92);
+}
+.app-shell .patient-step-preview-copy,
+.app-shell .patient-guide-card-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 18px 19px 19px;
+  text-align: start;
+}
+.app-shell .patient-step-preview-copy > span:first-child,
+.app-shell .patient-guide-step-label {
+  color: #159c97;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .8px;
+}
+.app-shell .patient-step-preview-copy h3,
+.app-shell .patient-guide-card-copy h3 {
+  margin: 8px 0 7px;
+  color: #1d3c4a;
+  font-size: 15px;
+  font-weight: 850;
+  line-height: 1.35;
+}
+.app-shell .patient-step-preview-copy p,
+.app-shell .patient-guide-card-copy p {
+  margin: 0;
+  color: #78909a;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.app-shell .patient-step-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 15px;
+  color: #128d89;
+  font-size: 10px;
+  font-weight: 850;
+}
+.app-shell .patient-guide-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 18px;
+  padding: 22px 24px;
+  border: 1px solid #dcebea;
+  border-radius: 18px;
+  background: linear-gradient(110deg, #fff, #eff9f8);
+}
+.app-shell .patient-guide-intro-copy { min-width: 0; }
+.app-shell .patient-guide-intro-copy h2 {
+  margin: 5px 0 5px;
+  color: #1d3c4a;
+  font-size: 17px;
+  font-weight: 850;
+}
+.app-shell .patient-guide-intro-copy p {
+  max-width: 620px;
+  margin: 0;
+  color: #78909a;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.app-shell .patient-guide-progress { flex: 0 0 260px; min-width: 220px; }
+.app-shell .patient-guide-progress-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+.app-shell .patient-guide-progress-label strong { color: #138f8b; font-size: 18px; font-weight: 900; }
+.app-shell .patient-guide-progress-label span { color: #7b929b; font-size: 10px; }
+.app-shell .patient-guide-progress-label b { color: #168f8b; font-size: 11px; }
+.app-shell .patient-guide-card { min-height: 355px; }
+.app-shell .patient-guide-card.is-complete { border-color: #bfe3de; }
+.app-shell .patient-guide-done {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  color: #0b887f;
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 100px;
+  background: rgba(255,255,255,.95);
+  font-size: 9px;
+  font-weight: 850;
+}
+.app-shell .patient-guide-card-copy .complete-button { margin-top: auto; margin-inline-start: 0; }
+.app-shell .patient-safety-note { margin-top: 18px; padding: 16px 18px; }
+.app-shell .patient-safety-note p { font-size: 11px; line-height: 1.75; }
+
+.app-shell.theme-dark .patient-step-preview-card,
+.app-shell.theme-dark .patient-guide-card {
+  border-color: #2b4651;
+  background: #142630;
+  box-shadow: 0 8px 24px rgba(0,0,0,.16);
+}
+.app-shell.theme-dark .patient-guide-intro {
+  border-color: #2b4c53;
+  background: linear-gradient(110deg, #142630, #18353a);
+}
+.app-shell.theme-dark .patient-step-preview-copy h3,
+.app-shell.theme-dark .patient-guide-intro-copy h2,
+.app-shell.theme-dark .patient-guide-card-copy h3 { color: #e0edf0; }
+.app-shell.theme-dark .patient-step-preview-copy p,
+.app-shell.theme-dark .patient-guide-intro-copy p,
+.app-shell.theme-dark .patient-guide-progress-label span,
+.app-shell.theme-dark .patient-guide-card-copy p { color: #9bb0b8; }
+
+.app-shell.rtl .patient-step-icon { right: auto; left: 14px; }
+.app-shell.rtl .patient-guide-card-copy { align-items: flex-start; }
+
+@media (max-width: 1050px) {
+  .app-shell .patient-steps-preview,
+  .app-shell .patient-guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .app-shell .patient-how-heading { align-items: flex-start; }
+  .app-shell .patient-steps-preview,
+  .app-shell .patient-guide-grid { grid-template-columns: 1fr; }
+  .app-shell .patient-step-preview-image,
+  .app-shell .patient-guide-card-image { height: 205px; }
+  .app-shell .patient-guide-intro { align-items: stretch; flex-direction: column; gap: 16px; padding: 18px; }
+  .app-shell .patient-guide-progress { flex: 1 1 auto; min-width: 0; }
+  .app-shell .patient-guide-card { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .patient-step-preview-card,
+  .app-shell .patient-guide-card,
+  .app-shell .patient-step-preview-image img { transition: none !important; }
+}
