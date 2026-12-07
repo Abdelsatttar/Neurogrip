@@ -88,7 +88,7 @@ noMedicalAdvice: 'NeuroGrip is a prototype. Use it only during supervised sessio
     practiceAttempts: 'Recorded attempts', independentAttempts: 'Done independently', activitiesTried: 'Activities tried', activityOptions: 'activities to explore', practiceLogNote: 'These are notes you added yourself. They are saved in this browser and are not a medical assessment or a live reading from your hand.', deleteAttempt: 'Delete this attempt', noAttemptsRecorded: 'No attempts have been recorded yet.', resultIndependent: 'Done independently', resultAssisted: 'Completed with help', resultNotYet: 'Not yet',
     profileTitle: 'My patient profile', profileDesc: 'View and update your personal, medical, device, support, and privacy information in one secure place.',
     fullName: 'Full name', email: 'Email address', phone: 'Phone number', preferredHand: 'Preferred hand', rightHand: 'Right hand', leftHand: 'Left hand', saveChanges: 'Save changes', saved: 'Account details saved',
-    profilePrivacy: 'Your name, phone number, and preferred hand are saved with your account. Please do not add private medical information here.',
+    profilePrivacy: 'Your profile information is stored separately from device diagnostics. Doctors can view shared records only with your active consent; developers receive technical device details only.',
     profilePhoto: 'Profile photo', profilePhotoHint: 'Choose a photo or take one with your camera. JPG, PNG, or WebP, up to 5 MB.',
     uploadPhoto: 'Upload photo', takePhoto: 'Take a photo', removePhoto: 'Remove photo', savePhoto: 'Save photo',
     cameraTitle: 'Take a profile photo', capturePhoto: 'Capture photo', cameraCancel: 'Cancel',
@@ -161,7 +161,7 @@ noMedicalAdvice: 'ما زالت NeuroGrip نموذجًا تجريبيًا. اس�
     practiceAttempts: 'عدد المحاولات المسجلة', independentAttempts: 'تمت بدون مساعدة', activitiesTried: 'الأنشطة التي جربتها', activityOptions: 'أنشطة متاحة', practiceLogNote: 'دي ملاحظات بتسجلها بنفسك وبتتحفظ على المتصفح ده فقط. مش قراءة مباشرة من اليد ولا تقييم طبي.', deleteAttempt: 'حذف المحاولة', noAttemptsRecorded: 'لم يتم تسجيل أي محاولات حتى الآن.', resultIndependent: 'تمت بدون مساعدة', resultAssisted: 'تمت بمساعدة', resultNotYet: 'لم تتم بعد',
     profileTitle: 'ملفي الشخصي', profileDesc: 'اعرض وحدّث بياناتك الشخصية والطبية وبيانات الجهاز والدعم وصلاحيات مشاركة المعلومات من مكان واحد.',
     fullName: 'الاسم بالكامل', email: 'البريد الإلكتروني', phone: 'رقم الهاتف', preferredHand: 'اليد المفضلة', rightHand: 'اليد اليمنى', leftHand: 'اليد اليسرى', saveChanges: 'حفظ التغييرات', saved: 'تم حفظ بيانات الحساب',
-    profilePrivacy: 'يتم حفظ الاسم ورقم الهاتف واليد المفضلة مع حسابك. يُرجى عدم إضافة معلوماتك الطبية الخاصة هنا.',
+    profilePrivacy: 'يتم فصل بيانات ملفك الطبي عن بيانات تشخيص الجهاز. لا يرى الدكتور السجلات إلا بموافقتك، ويطّلع المطوّر على بيانات الجهاز التقنية فقط.',
     profilePhoto: 'الصورة الشخصية', profilePhotoHint: 'ارفع صورة أو التقط واحدة بالكاميرا. JPG أو PNG أو WebP، بحد أقصى 5 ميجابايت.',
     uploadPhoto: 'رفع صورة', takePhoto: 'التقاط صورة', removePhoto: 'حذف الصورة', savePhoto: 'حفظ الصورة',
     cameraTitle: 'التقاط صورة شخصية', capturePhoto: 'التقاط', cameraCancel: 'إلغاء',
@@ -1452,6 +1452,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
 
   const submitProfile = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (detailsLoading || detailsBusy) return
     const accountSaved = await onSave()
     if (accountSaved) await savePatientDetails()
   }
@@ -1460,6 +1461,10 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     if (key === 'doctorAccess' && value && !details.assignedDoctorId) {
       setDetailsError(words.doctorRequired)
       return
+    }
+    if (key === 'doctorAccess' && value) {
+      const profileSaved = await savePatientDetails()
+      if (!profileSaved) return
     }
     const next = { ...details.consents, [key]: value }
     setConsentBusy(true)
@@ -1756,7 +1761,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
             <label>{words.preferredLanguage}<select value={details.preferredLanguage} onChange={(event) => updateDetail('preferredLanguage', event.target.value as Language)}><option value="en">English</option><option value="ar">العربية</option></select></label>
             <label>{t('preferredHand')}<select value={profile.preferredHand} onChange={(event) => setProfile((current) => ({ ...current, preferredHand: event.target.value }))}><option value="right">{t('rightHand')}</option><option value="left">{t('leftHand')}</option></select></label>
             {error && <div className="auth-error" role="alert">{error}</div>}
-            <div className="profile-form-footer"><button className="primary-button" type="submit" disabled={detailsBusy}><Check size={16} />{detailsBusy ? words.saving : words.saveAll}</button>{saved && <span className="saved-message"><CheckCircle2 size={15} />{t('saved')}</span>}</div>
+            <div className="profile-form-footer"><button className="primary-button" type="submit" disabled={detailsBusy || detailsLoading}><Check size={16} />{detailsBusy || detailsLoading ? words.saving : words.saveAll}</button>{saved && <span className="saved-message"><CheckCircle2 size={15} />{t('saved')}</span>}</div>
             {detailsLoading && <div className="profile-inline-status">{words.saving}</div>}
             {detailsError && <div className="auth-error" role="alert">{detailsError}</div>}
             {detailsNotice && <div className="profile-status-success"><CheckCircle2 size={15} />{detailsNotice}</div>}
@@ -1827,7 +1832,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
           <div className="profile-history">
             <h3>{words.consentHistory}</h3>
             {consentHistory.length ? consentHistory.map((item) => (
-              <div className="profile-history-row" key={item.id}><span className={item.granted ? 'history-dot granted' : 'history-dot revoked'} /><span>{words[item.permissionKey as keyof typeof words] || item.permissionKey}</span><strong>{item.granted ? words.granted : words.revoked}</strong><time>{new Date(item.changedAt).toLocaleString(language === 'ar' ? 'ar-EG' : 'en-GB')}</time></div>
+              <div className="profile-history-row" key={item.id}><span className={item.granted ? 'history-dot granted' : 'history-dot revoked'} /><span>{(item.permissionKey === 'doctorAccess' ? words.doctorAccess : item.permissionKey === 'developerAccess' ? words.developerAccess : item.permissionKey === 'medicalDataConsent' ? words.medicalConsent : item.permissionKey === 'usageDataConsent' ? words.usageConsent : item.permissionKey)}</span><strong>{item.granted ? words.granted : words.revoked}</strong><time>{new Date(item.changedAt).toLocaleString(language === 'ar' ? 'ar-EG' : 'en-GB')}</time></div>
             )) : <p className="profile-muted-copy">{words.noConsentHistory}</p>}
           </div>
         </section>
