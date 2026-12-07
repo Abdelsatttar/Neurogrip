@@ -7,7 +7,7 @@ import {
   Wifi, WifiOff, MonitorPlay, Video,
   Stethoscope, Code2, LockKeyhole, LogOut, MessageCircle,
   Eye, EyeOff, Mail, ArrowLeft, Camera, Upload, Trash2, X, KeyRound,
-  HeartPulse, FileText, Shield, Star, Smartphone, Stethoscope, CalendarDays, ClipboardList,
+  HeartPulse, FileText, Shield, Star, Smartphone, ClipboardList,
 } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import SpecialistPortal from './SpecialistPortal'
