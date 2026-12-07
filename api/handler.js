@@ -1001,8 +1001,11 @@ async function handleRequest(req, res) {
       medicalDataConsent: "medical_data_consent", usageDataConsent: "usage_data_consent",
     };
     await sql.query("INSERT INTO ng_patient_profiles (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING", [user.id]);
-    const currentRows = await sql.query("SELECT doctor_access, developer_access, medical_data_consent, usage_data_consent FROM ng_patient_profiles WHERE user_id = $1 LIMIT 1", [user.id]);
+    const currentRows = await sql.query("SELECT doctor_access, developer_access, medical_data_consent, usage_data_consent, assigned_doctor_id FROM ng_patient_profiles WHERE user_id = $1 LIMIT 1", [user.id]);
     const current = currentRows[0] || {};
+    if (supplied.doctorAccess === true && !current.assigned_doctor_id) {
+      return sendJson(res, 400, { code: "assigned_doctor_required" });
+    }
     const next = {};
     for (const [key, column] of Object.entries(permissionMap)) next[key] = typeof supplied[key] === "boolean" ? supplied[key] : current[column] === true;
     for (const [key, column] of Object.entries(permissionMap)) {
