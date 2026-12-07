@@ -418,6 +418,72 @@ export default function SpecialistPortal({ role, userId, language, batteryLevel,
   )
 }
 
+function SharedPatientsPanel({ patients, loading, error, sharedDocs, onDocuments, onDownload, t, language }: {
+  patients: SharedPatient[]
+  loading: boolean
+  error: string
+  sharedDocs: { patientId: string; patientName: string; documents: SharedDocument[] } | null
+  onDocuments: (patient: SharedPatient) => void
+  onDownload: (document: SharedDocument) => void
+  t: (key: string) => string
+  language: Language
+}) {
+  const dateLabel = (value: string) => formatDate(value, language, '—')
+  const statusLabel = (status: string) => status === 'active' ? (language === 'ar' ? 'نشط' : 'Active')
+    : status === 'maintenance' ? (language === 'ar' ? 'صيانة' : 'Maintenance')
+    : (language === 'ar' ? 'غير نشط' : 'Inactive')
+  const handLabel = (hand: string) => hand === 'right' ? t('right') : hand === 'left' ? t('left') : hand === 'both' ? (language === 'ar' ? 'كلتا اليدين' : 'Both hands') : '—'
+  const documentLabel = (kind: string) => kind === 'medical_report' ? (language === 'ar' ? 'تقرير طبي' : 'Medical report')
+    : kind === 'rehabilitation_report' ? (language === 'ar' ? 'تقرير تأهيل' : 'Rehabilitation report')
+    : (language === 'ar' ? 'وصفة طبية' : 'Prescription')
+
+  return (
+    <section className="specialist-panel shared-patients-panel">
+      <div className="specialist-panel-heading">
+        <div><h2>{t('sharedPatientRecords')}</h2><p>{t('consentRequired')}</p></div>
+        <span className="specialist-sample-tag">{patients.length}</span>
+      </div>
+      {error && <p className="specialist-error-note">{error}</p>}
+      {loading && <p className="shared-loading-note">{t('waiting')}</p>}
+      {!loading && !patients.length && <div className="specialist-empty"><ShieldCheck size={25} /><strong>{t('noSharedPatients')}</strong><span>{t('consentRequired')}</span></div>}
+      <div className="shared-patient-list">
+        {patients.map((patient) => (
+          <article className="shared-patient-card" key={patient.id}>
+            <div className="shared-patient-top">
+              <div className="shared-patient-avatar">{patient.fullName.trim().split(/\\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || <UserRound size={18} />}</div>
+              <div className="shared-patient-identity"><h3>{patient.fullName}</h3><span>{dateLabel(patient.dateOfBirth)} · {handLabel(patient.affectedHand)}</span></div>
+              <span className={'shared-device-status ' + patient.deviceStatus}>{statusLabel(patient.deviceStatus)}</span>
+            </div>
+            <div className="shared-patient-facts">
+              <div><Mail size={14} /><span>{patient.email || '—'}</span></div>
+              <div><Phone size={14} /><span>{patient.phone || '—'}</span></div>
+              <div><HeartPulse size={14} /><span>{patient.amputationLevel || patient.amputationCause || '—'}</span></div>
+            </div>
+            <div className="shared-patient-content-grid">
+              <div><small>{t('medicalSummary')}</small><p>{patient.medicalNotes || patient.amputationCause || '—'}</p></div>
+              <div><small>{t('patientGoals')}</small><p>{patient.usageGoals || patient.preferredActivities || '—'}</p></div>
+              <div><small>{t('deviceOverview')}</small><p>{[patient.deviceName, patient.deviceModel].filter(Boolean).join(' · ') || '—'}{patient.deviceSerialNumber ? <><br /><span>{patient.deviceSerialNumber}</span></> : null}</p></div>
+              <div><small>{language === 'ar' ? 'الصعوبات الحالية' : 'Current difficulties'}</small><p>{patient.currentDifficulties || '—'}</p></div>
+            </div>
+            <div className="shared-patient-footer">
+              <span><FileText size={14} />{t('documentsCount')}: {patient.documentCount}</span>
+              <button type="button" className="specialist-ghost-button" onClick={() => onDocuments(patient)}><FileText size={14} />{t('openDocuments')}</button>
+            </div>
+            {sharedDocs?.patientId === patient.id && (
+              <div className="shared-document-panel">
+                <div className="shared-document-heading"><strong>{sharedDocs.patientName}</strong><span>{sharedDocs.documents.length}</span></div>
+                {sharedDocs.documents.length ? sharedDocs.documents.map((document) => (
+                  <div className="shared-document-row" key={document.id}><span><FileText size={15} />{document.fileName}<small>{documentLabel(document.documentType)}</small></span><button type="button" className="specialist-ghost-button" onClick={() => onDownload(document)}><Download size={14} />{t('exportCsv') === 'Export CSV' ? 'Download' : 'تحميل'}</button></div>
+                )) : <p className="shared-loading-note">{language === 'ar' ? 'لا توجد مستندات لهذا المريض.' : 'No documents have been uploaded for this patient.'}</p>}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function StatCard({ icon, label, value, caption, tone = 'normal' }: { icon: ReactNode; label: string; value: string | number; caption?: string; tone?: 'normal' | 'good' | 'muted' | 'bad' }) {
   return <article className={`specialist-stat-card ${tone}`}><div className="specialist-stat-icon">{icon}</div><span>{label}</span><strong>{value}</strong>{caption && <small>{caption}</small>}</article>
 }
