@@ -3467,3 +3467,53 @@ textarea:focus-visible {
 .app-shell.theme-dark .shared-consent-notice { color: #b5c9cf; border-color: #354d57; background: #192f39; }
 .app-shell.theme-dark .shared-consent-notice svg { color: #8dbdc9; }
 .app-shell.theme-dark .shared-consent-required { color: #d7c29c; }
+
+
+/* Patient dashboard mirrors the assigned device and care-team profile fields */
+.app-shell .dashboard-profile-device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 3px 0 7px;
+  padding: 10px 11px;
+  border: 1px solid rgba(191, 222, 229, .8);
+  border-radius: 11px;
+  background: rgba(245, 251, 252, .9);
+}
+.app-shell .dashboard-profile-device > div { display: grid; min-width: 0; gap: 3px; }
+.app-shell .dashboard-profile-device > div span { color: #8499a0; font-size: 8px; font-weight: 800; }
+.app-shell .dashboard-profile-device > div strong { overflow-wrap: anywhere; color: #345966; font-size: 10px; font-weight: 800; }
+.app-shell .dashboard-device-state {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  color: #778b91;
+  border: 1px solid #dce7e9;
+  border-radius: 99px;
+  background: #f3f7f8;
+  font-size: 8px;
+  font-weight: 850;
+}
+.app-shell .dashboard-device-state.active { color: #27836e; border-color: #d3ebe1; background: #eff9f4; }
+.app-shell .dashboard-device-state.maintenance { color: #a4772d; border-color: #f1e4c9; background: #fcf7ed; }
+.app-shell .dashboard-profile-doctor {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  color: #67818a;
+  font-size: 9px;
+}
+.app-shell .dashboard-profile-doctor svg { flex: 0 0 auto; color: #4c92a0; }
+.app-shell .dashboard-profile-doctor strong { color: #345966; font-weight: 850; }
+.app-shell.theme-dark .dashboard-profile-device { border-color: #38525c; background: rgba(25, 48, 58, .86); }
+.app-shell.theme-dark .dashboard-profile-device > div span,
+.app-shell.theme-dark .dashboard-profile-doctor { color: #9ab0b7; }
+.app-shell.theme-dark .dashboard-profile-device > div strong,
+.app-shell.theme-dark .dashboard-profile-doctor strong { color: #d8e7eb; }
+.app-shell.theme-dark .dashboard-device-state { color: #bdcbd0; border-color: #40545c; background: #263d47; }
+.app-shell.theme-dark .dashboard-device-state.active { color: #9bdfc9; border-color: #315c50; background: #1c3a35; }
+.app-shell.theme-dark .dashboard-device-state.maintenance { color: #e6c58d; border-color: #5c4b32; background: #3b3328; }
+@media (max-width: 520px) {
+  .app-shell .dashboard-profile-device { align-items: flex-start; flex-direction: column; }
+}
