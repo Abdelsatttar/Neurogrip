@@ -7,6 +7,7 @@ import {
   Wifi, WifiOff, MonitorPlay, Video,
   Stethoscope, Code2, LockKeyhole, LogOut, MessageCircle,
   Eye, EyeOff, Mail, ArrowLeft, Camera, Upload, Trash2, X, KeyRound,
+  HeartPulse, FileText, Shield, Star, Smartphone, Stethoscope, CalendarDays, ClipboardList,
 } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import SpecialistPortal from './SpecialistPortal'
@@ -18,6 +19,28 @@ type UserRole = 'patient' | 'doctor' | 'developer'
 type AuthSession = { userId: string; role: UserRole; name: string; email: string; phone?: string; preferredHand?: 'right' | 'left' }
 type AppNotification = { id: string; type: string; ticketId: string | null; subject: string; actorRole: UserRole | ''; createdAt: string; readAt: string | null }
 type Profile = { fullName: string; email: string; phone: string; preferredHand: string; language: Language }
+type PatientProfileData = {
+  dateOfBirth: string; preferredLanguage: Language; amputationCause: string; amputationDate: string;
+  affectedHand: '' | 'right' | 'left' | 'both'; amputationLevel: string; medicalNotes: string;
+  deviceName: string; deviceModel: string; deviceSerialNumber: string; deviceAssignmentDate: string;
+  deviceStatus: 'active' | 'maintenance' | 'inactive'; currentDifficulties: string; usageGoals: string;
+  previousExperience: boolean; preferredActivities: string; assignedDoctorId: string;
+  preferredContactMethod: 'email' | 'phone' | 'whatsapp'; emergencyContactName: string;
+  emergencyContactPhone: string; emergencyContactRelationship: string; followUpNotes: string;
+  consents: { doctorAccess: boolean; developerAccess: boolean; medicalDataConsent: boolean; usageDataConsent: boolean };
+}
+type ConsentHistoryItem = { id: string; permissionKey: string; granted: boolean; changedAt: string }
+type PatientDocument = { id: string; documentType: string; fileName: string; mimeType: string; byteSize: number; createdAt: string }
+type DoctorOption = { id: string; name: string }
+type PatientFeedback = { id: string; rating: number; comment: string; createdAt: string }
+const emptyPatientProfileData: PatientProfileData = {
+  dateOfBirth: '', preferredLanguage: 'en', amputationCause: '', amputationDate: '', affectedHand: '',
+  amputationLevel: '', medicalNotes: '', deviceName: '', deviceModel: '', deviceSerialNumber: '',
+  deviceAssignmentDate: '', deviceStatus: 'inactive', currentDifficulties: '', usageGoals: '',
+  previousExperience: false, preferredActivities: '', assignedDoctorId: '', preferredContactMethod: 'email',
+  emergencyContactName: '', emergencyContactPhone: '', emergencyContactRelationship: '', followUpNotes: '',
+  consents: { doctorAccess: false, developerAccess: false, medicalDataConsent: false, usageDataConsent: false },
+}
 type AuthProviders = { google: boolean; passwordReset: boolean }
 type BatteryState = { level: number; charging: boolean; source: 'demo' | 'device' }
 
@@ -63,7 +86,7 @@ noMedicalAdvice: 'NeuroGrip is a prototype. Use it only during supervised sessio
     sessionsTitle: 'My practice log', sessionsDesc: 'Review the attempts you chose to record during everyday activity practice.',
     noSessions: 'Your practice log is empty', noSessionsDesc: 'When you save an activity attempt, it will appear here so you can look back at your practice.',
     practiceAttempts: 'Recorded attempts', independentAttempts: 'Done independently', activitiesTried: 'Activities tried', activityOptions: 'activities to explore', practiceLogNote: 'These are notes you added yourself. They are saved in this browser and are not a medical assessment or a live reading from your hand.', deleteAttempt: 'Delete this attempt', noAttemptsRecorded: 'No attempts have been recorded yet.', resultIndependent: 'Done independently', resultAssisted: 'Completed with help', resultNotYet: 'Not yet',
-    profileTitle: 'Your profile', profileDesc: 'Keep your account details and preferred hand up to date. Core profile details are saved to your NEUROGRIP account.',
+    profileTitle: 'My patient profile', profileDesc: 'View and update your personal, medical, device, support, and privacy information in one secure place.',
     fullName: 'Full name', email: 'Email address', phone: 'Phone number', preferredHand: 'Preferred hand', rightHand: 'Right hand', leftHand: 'Left hand', saveChanges: 'Save changes', saved: 'Account details saved',
     profilePrivacy: 'Your name, phone number, and preferred hand are saved with your account. Please do not add private medical information here.',
     profilePhoto: 'Profile photo', profilePhotoHint: 'Choose a photo or take one with your camera. JPG, PNG, or WebP, up to 5 MB.',
@@ -136,7 +159,7 @@ noMedicalAdvice: 'ما زالت NeuroGrip نموذجًا تجريبيًا. اس�
     sessionsTitle: 'سجل تدريبي', sessionsDesc: 'راجع المحاولات التي سجلتها أثناء التدريب على أنشطة الحياة اليومية.',
     noSessions: 'سجل التدريب فارغ', noSessionsDesc: 'لما تحفظ نتيجة نشاط، هتظهر هنا عشان تقدر تراجع محاولاتك السابقة.',
     practiceAttempts: 'عدد المحاولات المسجلة', independentAttempts: 'تمت بدون مساعدة', activitiesTried: 'الأنشطة التي جربتها', activityOptions: 'أنشطة متاحة', practiceLogNote: 'دي ملاحظات بتسجلها بنفسك وبتتحفظ على المتصفح ده فقط. مش قراءة مباشرة من اليد ولا تقييم طبي.', deleteAttempt: 'حذف المحاولة', noAttemptsRecorded: 'لم يتم تسجيل أي محاولات حتى الآن.', resultIndependent: 'تمت بدون مساعدة', resultAssisted: 'تمت بمساعدة', resultNotYet: 'لم تتم بعد',
-    profileTitle: 'ملفك الشخصي', profileDesc: 'حدّث بيانات حسابك واليد المفضلة. يتم حفظ بيانات الملف الأساسية مع حسابك على NEUROGRIP.',
+    profileTitle: 'ملفي الشخصي', profileDesc: 'اعرض وحدّث بياناتك الشخصية والطبية وبيانات الجهاز والدعم وصلاحيات مشاركة المعلومات من مكان واحد.',
     fullName: 'الاسم بالكامل', email: 'البريد الإلكتروني', phone: 'رقم الهاتف', preferredHand: 'اليد المفضلة', rightHand: 'اليد اليمنى', leftHand: 'اليد اليسرى', saveChanges: 'حفظ التغييرات', saved: 'تم حفظ بيانات الحساب',
     profilePrivacy: 'يتم حفظ الاسم ورقم الهاتف واليد المفضلة مع حسابك. يُرجى عدم إضافة معلوماتك الطبية الخاصة هنا.',
     profilePhoto: 'الصورة الشخصية', profilePhotoHint: 'ارفع صورة أو التقط واحدة بالكاميرا. JPG أو PNG أو WebP، بحد أقصى 5 ميجابايت.',
@@ -871,7 +894,7 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
     }
   }
 
-  const saveProfile = async () => {
+  const saveProfile = async (): Promise<boolean> => {
     setProfileError('')
     setSaved(false)
     try {
@@ -882,7 +905,7 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
       })
       if (!response.ok) {
         setProfileError(language === 'ar' ? 'تعذّر حفظ بيانات الحساب. راجع الاسم ورقم الهاتف وحاول مرة أخرى.' : 'Could not save your account details. Check your name and phone number, then try again.')
-        return
+        return false
       }
       const data = await response.json() as { user?: AuthSession }
       if (data.user) {
@@ -893,8 +916,10 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
       }
       setSaved(true)
       window.setTimeout(() => setSaved(false), 2600)
+      return true
     } catch {
       setProfileError(language === 'ar' ? 'تعذّر الاتصال بخدمة الحسابات.' : 'Could not reach the account service.')
+      return false
     }
   }
 
@@ -1040,7 +1065,7 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
               {activePage === 'learning' && <LearningCenter t={t} />}
               {activePage === 'specialist' && session.role !== 'patient' && <SpecialistPortal role={session.role} userId={session.userId} language={language} batteryLevel={battery.level} batterySource={battery.source} />}
               {activePage === 'support' && <SupportCenter role={session.role} userId={session.userId} language={language} initialTicketId={activeSupportTicketId} />}
-              {activePage === 'profile' && <ProfilePage t={t} profile={profile} setProfile={setProfile} saved={saved} error={profileError} onSave={saveProfile} onChangePassword={changeAccountPassword} />}
+              {activePage === 'profile' && <ProfilePage t={t} profile={profile} setProfile={setProfile} saved={saved} error={profileError} onSave={saveProfile} onChangePassword={changeAccountPassword} language={language} onLanguageChange={setLanguage} />}
               {activePage === 'settings' && <SettingsPage t={t} language={language} setLanguage={setLanguage} theme={theme} setTheme={setTheme} motionEnabled={motionEnabled} setMotionEnabled={setMotionEnabled} />}
             </motion.div>
           </AnimatePresence>
@@ -1249,14 +1274,16 @@ async function optimizeCameraCanvas(canvas: HTMLCanvasElement): Promise<string> 
   throw new Error('avatar_too_large')
 }
 
-function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePassword }: {
+function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePassword, language, onLanguageChange }: {
   t: (key: string) => string
   profile: Profile
   setProfile: Dispatch<SetStateAction<Profile>>
   saved: boolean
   error: string
-  onSave: () => void
+  onSave: () => Promise<boolean>
   onChangePassword: (currentPassword: string, newPassword: string) => Promise<string | null>
+  language: Language
+  onLanguageChange: (value: Language) => void
 }) {
   const [avatar, setAvatar] = useState('')
   const [avatarBusy, setAvatarBusy] = useState(false)
@@ -1270,11 +1297,268 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
   const [passwordBusy, setPasswordBusy] = useState(false)
   const [passwordError, setPasswordError] = useState('')
   const [passwordNotice, setPasswordNotice] = useState('')
+  const [details, setDetails] = useState<PatientProfileData>(() => ({ ...emptyPatientProfileData, preferredLanguage: language }))
+  const [consentHistory, setConsentHistory] = useState<ConsentHistoryItem[]>([])
+  const [documents, setDocuments] = useState<PatientDocument[]>([])
+  const [doctors, setDoctors] = useState<DoctorOption[]>([])
+  const [latestFeedback, setLatestFeedback] = useState<PatientFeedback | null>(null)
+  const [detailsLoading, setDetailsLoading] = useState(true)
+  const [detailsBusy, setDetailsBusy] = useState(false)
+  const [detailsError, setDetailsError] = useState('')
+  const [detailsNotice, setDetailsNotice] = useState('')
+  const [consentBusy, setConsentBusy] = useState(false)
+  const [documentBusy, setDocumentBusy] = useState(false)
+  const [documentType, setDocumentType] = useState('medical_report')
+  const [feedbackRating, setFeedbackRating] = useState(5)
+  const [feedbackComment, setFeedbackComment] = useState('')
+  const [feedbackBusy, setFeedbackBusy] = useState(false)
+  const [feedbackNotice, setFeedbackNotice] = useState('')
+  const documentRef = useRef<HTMLInputElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const initials = profile.fullName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('')
+  const words = language === 'ar' ? {
+    birth: 'تاريخ الميلاد', age: 'العمر', years: 'سنة', preferredLanguage: 'اللغة المفضلة',
+    personalSection: 'البيانات الشخصية', medicalSection: 'البيانات الطبية', medicalIntro: 'معلومات اختيارية تساعد الطبيب على فهم الحالة ومتابعتها.',
+    cause: 'سبب البتر', causeHint: 'حادث، حالة مرضية، أو سبب آخر', amputationDate: 'تاريخ البتر',
+    affectedHand: 'اليد المصابة', right: 'اليمنى', left: 'اليسرى', both: 'كلتا اليدين',
+    amputationLevel: 'مستوى البتر', amputationLevelHint: 'مثل: أسفل الكوع أو أعلى الكوع',
+    medicalNotes: 'ملاحظات طبية', deviceSection: 'بيانات الجهاز الصناعي', deviceIntro: 'اربط ملفك بالجهاز المخصص لك لتسهيل التعرف عليه والصيانة.',
+    deviceName: 'اسم الجهاز', deviceModel: 'موديل الجهاز', serial: 'الرقم التسلسلي', assignmentDate: 'تاريخ استلام الجهاز',
+    deviceStatus: 'حالة الجهاز', active: 'نشط', maintenance: 'صيانة', inactive: 'غير نشط',
+    needsSection: 'احتياجات وأهداف المريض', difficulties: 'الصعوبات الحالية', goals: 'أهداف الاستخدام',
+    previousExperience: 'هل استخدمت طرفًا صناعيًا من قبل؟', yes: 'نعم', no: 'لا', preferredActivities: 'الأنشطة التي تود ممارستها',
+    supportSection: 'المتابعة والدعم الطبي', assignedDoctor: 'الدكتور المسؤول', chooseDoctor: 'اختر الدكتور المسؤول',
+    noDoctors: 'لا يوجد أطباء مسجلون متاحون حاليًا', contactMethod: 'وسيلة التواصل المفضلة',
+    emailMethod: 'البريد الإلكتروني', phoneMethod: 'الهاتف', whatsappMethod: 'واتساب',
+    emergencyName: 'اسم شخص للطوارئ', emergencyPhone: 'رقم هاتف الطوارئ', emergencyRelation: 'صلة القرابة',
+    followUpNotes: 'ملاحظات المتابعة', privacySection: 'الخصوصية وصلاحيات مشاركة البيانات',
+    privacyIntro: 'أنت المتحكم في مشاركة بياناتك. يمكن سحب أي موافقة في أي وقت، ويُطبّق المنع على الطلبات التالية فورًا.',
+    doctorAccess: 'السماح للدكتور المسؤول بالوصول', doctorAccessDesc: 'يسمح للدكتور الذي اخترته بالاطلاع على بيانات ملفك بعد موافقتك الطبية.',
+    developerAccess: 'مشاركة بيانات الجهاز مع المطوّر', developerAccessDesc: 'يسمح للمطوّر برؤية بيانات الجهاز التقنية اللازمة للتشخيص والصيانة فقط، دون بياناتك الشخصية أو الطبية.',
+    medicalConsent: 'الموافقة على مشاركة البيانات الطبية', medicalConsentDesc: 'موافقة مستقلة لمشاركة المعلومات الطبية والملاحظات والمستندات مع الدكتور المسؤول.',
+    usageConsent: 'الموافقة على مشاركة بيانات الاستخدام', usageConsentDesc: 'تحدد ما إذا كان يمكن استخدام بيانات الاستخدام لتحسين تجربة النظام عند توفرها.',
+    consentHistory: 'سجل الموافقات', noConsentHistory: 'لم يتم تغيير أي صلاحية بعد. ستظهر التغييرات هنا بالتاريخ والوقت.',
+    granted: 'تمت الموافقة', revoked: 'تم سحب الموافقة', documentsSection: 'المستندات الطبية',
+    documentsIntro: 'ارفع التقارير الطبية وتقارير التأهيل والوصفات في مكان خاص. الوصول إليها منفصل عن بيانات الملف.',
+    documentType: 'نوع المستند', medicalReport: 'تقرير طبي', rehabReport: 'تقرير تأهيل', prescription: 'روشتة / وصفة طبية',
+    chooseFile: 'اختيار ملف', uploadDocument: 'رفع المستند', noDocuments: 'لم يتم رفع مستندات بعد.',
+    download: 'تحميل', delete: 'حذف', maxFile: 'PDF أو JPG أو PNG — حتى 2.5 ميجابايت لكل ملف.',
+    feedbackSection: 'تقييم المريض', satisfaction: 'مدى رضاك عن تجربة استخدام الجهاز؟',
+    feedbackComment: 'ملاحظات أو اقتراحات (اختياري)', sendFeedback: 'إرسال التقييم', lastFeedback: 'آخر تقييم',
+    saveAll: 'حفظ بيانات الملف', saving: 'جارٍ الحفظ...', detailSaved: 'تم حفظ بيانات الملف بنجاح.',
+    consentSaved: 'تم تحديث صلاحيات المشاركة.', documentSaved: 'تم رفع المستند بنجاح.', documentDeleted: 'تم حذف المستند.',
+    feedbackSaved: 'شكرًا لك، تم حفظ تقييمك.', ratingLow: 'غير راضٍ', ratingHigh: 'راضٍ جدًا',
+    privacyNote: 'المطور لا يرى اسمك أو بريدك أو بياناتك الطبية. مشاركة بيانات الجهاز تحتاج موافقتك بشكل منفصل.',
+    doctorRequired: 'اختر الدكتور المسؤول قبل تفعيل صلاحية وصول الدكتور.',
+    unknownError: 'تعذّر تنفيذ الطلب. حاول مرة أخرى.',
+  } : {
+    birth: 'Date of birth', age: 'Age', years: 'years', preferredLanguage: 'Preferred language',
+    personalSection: 'Personal information', medicalSection: 'Medical information', medicalIntro: 'Optional details that help your clinician understand and follow your case.',
+    cause: 'Amputation cause', causeHint: 'Accident, medical condition, or another cause', amputationDate: 'Amputation date',
+    affectedHand: 'Affected hand', right: 'Right', left: 'Left', both: 'Both hands',
+    amputationLevel: 'Amputation level', amputationLevelHint: 'For example: below elbow or above elbow',
+    medicalNotes: 'Medical notes', deviceSection: 'Prosthetic device', deviceIntro: 'Link your profile to your assigned device for clear identification and maintenance.',
+    deviceName: 'Device name', deviceModel: 'Device model', serial: 'Serial number', assignmentDate: 'Assignment date',
+    deviceStatus: 'Device status', active: 'Active', maintenance: 'Maintenance', inactive: 'Inactive',
+    needsSection: 'Patient needs & goals', difficulties: 'Current difficulties', goals: 'Usage goals',
+    previousExperience: 'Have you used a prosthesis before?', yes: 'Yes', no: 'No', preferredActivities: 'Preferred activities',
+    supportSection: 'Medical support', assignedDoctor: 'Assigned doctor', chooseDoctor: 'Choose your assigned doctor',
+    noDoctors: 'No registered doctors are available yet', contactMethod: 'Preferred contact method',
+    emailMethod: 'Email', phoneMethod: 'Phone', whatsappMethod: 'WhatsApp',
+    emergencyName: 'Emergency contact name', emergencyPhone: 'Emergency contact phone', emergencyRelation: 'Relationship',
+    followUpNotes: 'Follow-up notes', privacySection: 'Privacy & data permissions',
+    privacyIntro: 'You control how your information is shared. You can revoke any permission at any time; future access is blocked immediately.',
+    doctorAccess: 'Allow assigned doctor access', doctorAccessDesc: 'Allows the doctor you selected to view your profile after your medical-data consent.',
+    developerAccess: 'Share device data with developer', developerAccessDesc: 'Allows the developer to see technical device details needed for diagnostics and maintenance only — never your personal or medical information.',
+    medicalConsent: 'Medical data consent', medicalConsentDesc: 'A separate permission for your assigned doctor to view medical information, notes, and documents.',
+    usageConsent: 'Usage data consent', usageConsentDesc: 'Controls whether usage information may be used to improve the system when such data becomes available.',
+    consentHistory: 'Consent history', noConsentHistory: 'No permissions have changed yet. Updates will appear here with their date and time.',
+    granted: 'Granted', revoked: 'Revoked', documentsSection: 'Medical documents',
+    documentsIntro: 'Keep medical reports, rehabilitation reports, and prescriptions in one private place. Document access is separate from profile access.',
+    documentType: 'Document type', medicalReport: 'Medical report', rehabReport: 'Rehabilitation report', prescription: 'Prescription',
+    chooseFile: 'Choose file', uploadDocument: 'Upload document', noDocuments: 'No documents uploaded yet.',
+    download: 'Download', delete: 'Delete', maxFile: 'PDF, JPG, or PNG — up to 2.5 MB per file.',
+    feedbackSection: 'Patient feedback', satisfaction: 'How satisfied are you with your device experience?',
+    feedbackComment: 'Comments or suggestions (optional)', sendFeedback: 'Submit feedback', lastFeedback: 'Latest feedback',
+    saveAll: 'Save profile details', saving: 'Saving...', detailSaved: 'Your profile details have been saved.',
+    consentSaved: 'Sharing permissions updated.', documentSaved: 'Document uploaded successfully.', documentDeleted: 'Document deleted.',
+    feedbackSaved: 'Thank you. Your feedback has been saved.', ratingLow: 'Not satisfied', ratingHigh: 'Very satisfied',
+    privacyNote: 'Developers cannot see your name, email, or medical details. Device sharing requires your separate permission.',
+    doctorRequired: 'Choose an assigned doctor before enabling doctor access.',
+    unknownError: 'Something went wrong. Please try again.',
+  }
+  const updateDetail = <K extends keyof PatientProfileData>(key: K, value: PatientProfileData[K]) => setDetails((current) => ({ ...current, [key]: value }))
+  const calculateAge = (value: string) => {
+    if (!value) return ''
+    const birth = new Date(value + 'T00:00:00')
+    if (Number.isNaN(birth.getTime())) return ''
+    const now = new Date()
+    let age = now.getFullYear() - birth.getFullYear()
+    if (now.getMonth() < birth.getMonth() || (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())) age--
+    return age >= 0 ? String(age) : ''
+  }
 
   useEffect(() => {
+    let active = true
+    fetch('/api/patient/profile', { cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('profile_load_failed')
+        return await response.json() as { profile?: Partial<PatientProfileData>; consentHistory?: ConsentHistoryItem[]; documents?: PatientDocument[]; latestFeedback?: PatientFeedback | null }
+      })
+      .then((data) => {
+        if (!active) return
+        setDetails({ ...emptyPatientProfileData, ...data.profile, consents: { ...emptyPatientProfileData.consents, ...(data.profile?.consents || {}) } })
+        setConsentHistory(data.consentHistory || [])
+        setDocuments(data.documents || [])
+        setLatestFeedback(data.latestFeedback || null)
+      })
+      .catch(() => { if (active) setDetailsError(words.unknownError) })
+      .finally(() => { if (active) setDetailsLoading(false) })
+    fetch('/api/patient/doctors', { cache: 'no-store' })
+      .then(async (response) => response.ok ? await response.json() as { doctors?: DoctorOption[] } : null)
+      .then((data) => { if (active && data) setDoctors(data.doctors || []) })
+      .catch(() => undefined)
+    return () => { active = false }
+  }, [])
+
+  const savePatientDetails = async () => {
+    setDetailsBusy(true)
+    setDetailsError('')
+    setDetailsNotice('')
+    try {
+      const response = await fetch('/api/patient/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(details) })
+      const data = await response.json() as { profile?: PatientProfileData; code?: string }
+      if (!response.ok || !data.profile) {
+        const message = data.code === 'duplicate_device_serial'
+          ? (language === 'ar' ? 'الرقم التسلسلي مستخدم بالفعل على جهاز آخر.' : 'This serial number is already assigned to another device.')
+          : data.code === 'invalid_assigned_doctor'
+            ? words.doctorRequired
+            : words.unknownError
+        setDetailsError(message)
+        return false
+      }
+      setDetails({ ...emptyPatientProfileData, ...data.profile, consents: { ...emptyPatientProfileData.consents, ...data.profile.consents } })
+      onLanguageChange(data.profile.preferredLanguage)
+      setDetailsNotice(words.detailSaved)
+      return true
+    } catch {
+      setDetailsError(words.unknownError)
+      return false
+    } finally {
+      setDetailsBusy(false)
+    }
+  }
+
+  const submitProfile = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const accountSaved = await onSave()
+    if (accountSaved) await savePatientDetails()
+  }
+
+  const updateConsent = async (key: keyof PatientProfileData['consents'], value: boolean) => {
+    if (key === 'doctorAccess' && value && !details.assignedDoctorId) {
+      setDetailsError(words.doctorRequired)
+      return
+    }
+    const next = { ...details.consents, [key]: value }
+    setConsentBusy(true)
+    setDetailsError('')
+    try {
+      const response = await fetch('/api/patient/consents', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ consents: next }) })
+      const data = await response.json() as { consents?: PatientProfileData['consents']; consentHistory?: ConsentHistoryItem[] }
+      if (!response.ok || !data.consents) throw new Error('consent_update_failed')
+      setDetails((current) => ({ ...current, consents: data.consents! }))
+      setConsentHistory(data.consentHistory || [])
+      setDetailsNotice(words.consentSaved)
+    } catch {
+      setDetailsError(words.unknownError)
+    } finally {
+      setConsentBusy(false)
+    }
+  }
+
+  const uploadDocument = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type) || file.size > 2500000) {
+      setDetailsError(words.maxFile)
+      return
+    }
+    setDocumentBusy(true)
+    setDetailsError('')
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('file_read_failed'))
+        reader.onerror = () => reject(new Error('file_read_failed'))
+        reader.readAsDataURL(file)
+      })
+      const response = await fetch('/api/patient/documents', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ documentType, fileName: file.name, mimeType: file.type, fileData: dataUrl.split(',')[1] }),
+      })
+      const data = await response.json() as { document?: PatientDocument; code?: string }
+      if (!response.ok || !data.document) throw new Error('document_upload_failed')
+      setDocuments((current) => [data.document!, ...current])
+      setDetailsNotice(words.documentSaved)
+    } catch {
+      setDetailsError(words.unknownError)
+    } finally {
+      setDocumentBusy(false)
+    }
+  }
+
+  const downloadDocument = async (document: PatientDocument) => {
+    try {
+      const response = await fetch('/api/patient/documents/' + encodeURIComponent(document.id) + '/download')
+      if (!response.ok) throw new Error('download_failed')
+      const blob = await response.blob()
+      const url = URL.createObjectURL(blob)
+      const anchor = window.document.createElement('a')
+      anchor.href = url
+      anchor.download = document.fileName
+      anchor.click()
+      URL.revokeObjectURL(url)
+    } catch {
+      setDetailsError(words.unknownError)
+    }
+  }
+
+  const deleteDocument = async (document: PatientDocument) => {
+    setDocumentBusy(true)
+    try {
+      const response = await fetch('/api/patient/documents/' + encodeURIComponent(document.id), { method: 'DELETE' })
+      if (!response.ok) throw new Error('delete_failed')
+      setDocuments((current) => current.filter((item) => item.id !== document.id))
+      setDetailsNotice(words.documentDeleted)
+    } catch {
+      setDetailsError(words.unknownError)
+    } finally {
+      setDocumentBusy(false)
+    }
+  }
+
+  const submitFeedback = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setFeedbackBusy(true)
+    setFeedbackNotice('')
+    try {
+      const response = await fetch('/api/patient/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rating: feedbackRating, comment: feedbackComment }) })
+      const data = await response.json() as { feedback?: PatientFeedback }
+      if (!response.ok || !data.feedback) throw new Error('feedback_failed')
+      setLatestFeedback(data.feedback)
+      setFeedbackComment('')
+      setFeedbackNotice(words.feedbackSaved)
+    } catch {
+      setFeedbackNotice(words.unknownError)
+    } finally {
+      setFeedbackBusy(false)
+    }
+  }
+
+  const videoRef
     let active = true
     fetch('/api/auth/avatar', { cache: 'no-store' })
       .then(async (response) => response.ok ? await response.json() as { avatar?: string } : null)
@@ -1436,7 +1720,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
 
   return <>
     <PageHeading title={t('profileTitle')} desc={t('profileDesc')} t={t} />
-    <div className="profile-layout">
+    <div className="profile-layout profile-layout-expanded">
       <div className="profile-main-column">
         <section className="profile-card">
           <div className="profile-card-heading profile-card-heading-photo">
@@ -1464,14 +1748,115 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
             {avatarError && <div className="auth-error" role="alert">{avatarError}</div>}
             {avatarNotice && <div className="profile-status-success"><CheckCircle2 size={15} />{avatarNotice}</div>}
           </section>
-          <form onSubmit={(event) => { event.preventDefault(); onSave() }} className="profile-form">
+          <form onSubmit={submitProfile} className="profile-form">
             <label>{t('fullName')}<input required minLength={2} maxLength={80} value={profile.fullName} onChange={(event) => setProfile((current) => ({ ...current, fullName: event.target.value }))} placeholder={t('fullName')} /></label>
             <label>{t('email')}<input type="email" value={profile.email} disabled readOnly title={t('email')} /></label>
             <label>{t('phone')}<input type="tel" maxLength={30} value={profile.phone} onChange={(event) => setProfile((current) => ({ ...current, phone: event.target.value }))} placeholder="+20 1xx xxx xxxx" /></label>
+            <label>{words.birth}<input type="date" value={details.dateOfBirth} max={new Date().toISOString().slice(0, 10)} onChange={(event) => updateDetail('dateOfBirth', event.target.value)} />{calculateAge(details.dateOfBirth) && <small className="profile-field-hint">{words.age}: {calculateAge(details.dateOfBirth)} {words.years}</small>}</label>
+            <label>{words.preferredLanguage}<select value={details.preferredLanguage} onChange={(event) => updateDetail('preferredLanguage', event.target.value as Language)}><option value="en">English</option><option value="ar">العربية</option></select></label>
             <label>{t('preferredHand')}<select value={profile.preferredHand} onChange={(event) => setProfile((current) => ({ ...current, preferredHand: event.target.value }))}><option value="right">{t('rightHand')}</option><option value="left">{t('leftHand')}</option></select></label>
             {error && <div className="auth-error" role="alert">{error}</div>}
-            <div className="profile-form-footer"><button className="primary-button" type="submit"><Check size={16} />{t('saveChanges')}</button>{saved && <span className="saved-message"><CheckCircle2 size={15} />{t('saved')}</span>}</div>
+            <div className="profile-form-footer"><button className="primary-button" type="submit" disabled={detailsBusy}><Check size={16} />{detailsBusy ? words.saving : words.saveAll}</button>{saved && <span className="saved-message"><CheckCircle2 size={15} />{t('saved')}</span>}</div>
+            {detailsLoading && <div className="profile-inline-status">{words.saving}</div>}
+            {detailsError && <div className="auth-error" role="alert">{detailsError}</div>}
+            {detailsNotice && <div className="profile-status-success"><CheckCircle2 size={15} />{detailsNotice}</div>}
           </form>
+        </section>
+
+        <section className="profile-card patient-profile-section">
+          <div className="profile-section-heading"><span className="profile-section-icon medical"><HeartPulse size={19} /></span><div><span className="section-kicker">02 / MEDICAL</span><h2>{words.medicalSection}</h2><p>{words.medicalIntro}</p></div></div>
+          <div className="profile-fields-grid">
+            <label>{words.cause}<input maxLength={180} value={details.amputationCause} onChange={(event) => updateDetail('amputationCause', event.target.value)} placeholder={words.causeHint} /></label>
+            <label>{words.amputationDate}<input type="date" value={details.amputationDate} max={new Date().toISOString().slice(0, 10)} onChange={(event) => updateDetail('amputationDate', event.target.value)} /></label>
+            <label>{words.affectedHand}<select value={details.affectedHand} onChange={(event) => updateDetail('affectedHand', event.target.value as PatientProfileData['affectedHand'])}><option value="">—</option><option value="right">{words.right}</option><option value="left">{words.left}</option><option value="both">{words.both}</option></select></label>
+            <label>{words.amputationLevel}<input maxLength={120} value={details.amputationLevel} onChange={(event) => updateDetail('amputationLevel', event.target.value)} placeholder={words.amputationLevelHint} /></label>
+            <label className="profile-field-full">{words.medicalNotes}<textarea rows={3} maxLength={4000} value={details.medicalNotes} onChange={(event) => updateDetail('medicalNotes', event.target.value)} /></label>
+          </div>
+        </section>
+
+        <section className="profile-card patient-profile-section">
+          <div className="profile-section-heading"><span className="profile-section-icon device"><Smartphone size={19} /></span><div><span className="section-kicker">03 / DEVICE</span><h2>{words.deviceSection}</h2><p>{words.deviceIntro}</p></div></div>
+          <div className="profile-fields-grid">
+            <label>{words.deviceName}<input maxLength={120} value={details.deviceName} onChange={(event) => updateDetail('deviceName', event.target.value)} /></label>
+            <label>{words.deviceModel}<input maxLength={120} value={details.deviceModel} onChange={(event) => updateDetail('deviceModel', event.target.value)} /></label>
+            <label>{words.serial}<input maxLength={120} value={details.deviceSerialNumber} onChange={(event) => updateDetail('deviceSerialNumber', event.target.value)} /></label>
+            <label>{words.assignmentDate}<input type="date" value={details.deviceAssignmentDate} onChange={(event) => updateDetail('deviceAssignmentDate', event.target.value)} /></label>
+            <label>{words.deviceStatus}<select value={details.deviceStatus} onChange={(event) => updateDetail('deviceStatus', event.target.value as PatientProfileData['deviceStatus'])}><option value="active">{words.active}</option><option value="maintenance">{words.maintenance}</option><option value="inactive">{words.inactive}</option></select></label>
+          </div>
+        </section>
+
+        <section className="profile-card patient-profile-section">
+          <div className="profile-section-heading"><span className="profile-section-icon goals"><ClipboardList size={19} /></span><div><span className="section-kicker">04 / GOALS</span><h2>{words.needsSection}</h2></div></div>
+          <div className="profile-fields-grid">
+            <label className="profile-field-full">{words.difficulties}<textarea rows={3} maxLength={3000} value={details.currentDifficulties} onChange={(event) => updateDetail('currentDifficulties', event.target.value)} /></label>
+            <label className="profile-field-full">{words.goals}<textarea rows={3} maxLength={3000} value={details.usageGoals} onChange={(event) => updateDetail('usageGoals', event.target.value)} /></label>
+            <label>{words.previousExperience}<select value={details.previousExperience ? 'yes' : 'no'} onChange={(event) => updateDetail('previousExperience', event.target.value === 'yes')}><option value="no">{words.no}</option><option value="yes">{words.yes}</option></select></label>
+            <label>{words.preferredActivities}<textarea rows={2} maxLength={3000} value={details.preferredActivities} onChange={(event) => updateDetail('preferredActivities', event.target.value)} /></label>
+          </div>
+        </section>
+
+        <section className="profile-card patient-profile-section">
+          <div className="profile-section-heading"><span className="profile-section-icon support"><Stethoscope size={19} /></span><div><span className="section-kicker">05 / CARE</span><h2>{words.supportSection}</h2></div></div>
+          <div className="profile-fields-grid">
+            <label>{words.assignedDoctor}<select value={details.assignedDoctorId} onChange={(event) => updateDetail('assignedDoctorId', event.target.value)}><option value="">{words.chooseDoctor}</option>{doctors.map((doctor) => <option value={doctor.id} key={doctor.id}>{doctor.name}</option>)}</select>{doctors.length === 0 && <small className="profile-field-hint">{words.noDoctors}</small>}</label>
+            <label>{words.contactMethod}<select value={details.preferredContactMethod} onChange={(event) => updateDetail('preferredContactMethod', event.target.value as PatientProfileData['preferredContactMethod'])}><option value="email">{words.emailMethod}</option><option value="phone">{words.phoneMethod}</option><option value="whatsapp">{words.whatsappMethod}</option></select></label>
+            <label>{words.emergencyName}<input maxLength={120} value={details.emergencyContactName} onChange={(event) => updateDetail('emergencyContactName', event.target.value)} /></label>
+            <label>{words.emergencyPhone}<input type="tel" maxLength={30} value={details.emergencyContactPhone} onChange={(event) => updateDetail('emergencyContactPhone', event.target.value)} /></label>
+            <label>{words.emergencyRelation}<input maxLength={80} value={details.emergencyContactRelationship} onChange={(event) => updateDetail('emergencyContactRelationship', event.target.value)} /></label>
+            <label className="profile-field-full">{words.followUpNotes}<textarea rows={3} maxLength={4000} value={details.followUpNotes} onChange={(event) => updateDetail('followUpNotes', event.target.value)} /></label>
+          </div>
+          <p className="profile-sensitive-hint"><Shield size={15} />{words.privacyNote}</p>
+        </section>
+
+        <section className="profile-card patient-profile-section">
+          <div className="profile-section-heading"><span className="profile-section-icon privacy"><ShieldCheck size={19} /></span><div><span className="section-kicker">06 / CONSENT</span><h2>{words.privacySection}</h2><p>{words.privacyIntro}</p></div></div>
+          <div className="profile-consent-list">
+            {([
+              ['doctorAccess', words.doctorAccess, words.doctorAccessDesc],
+              ['developerAccess', words.developerAccess, words.developerAccessDesc],
+              ['medicalDataConsent', words.medicalConsent, words.medicalConsentDesc],
+              ['usageDataConsent', words.usageConsent, words.usageConsentDesc],
+            ] as const).map(([key, title, description]) => (
+              <label className="profile-consent-row" key={key}>
+                <span className="profile-consent-copy"><strong>{title}</strong><small>{description}</small></span>
+                <input type="checkbox" checked={details.consents[key]} disabled={consentBusy} onChange={(event) => void updateConsent(key, event.target.checked)} />
+                <i className="profile-consent-switch" aria-hidden="true"><b /></i>
+              </label>
+            ))}
+          </div>
+          <div className="profile-history">
+            <h3>{words.consentHistory}</h3>
+            {consentHistory.length ? consentHistory.map((item) => (
+              <div className="profile-history-row" key={item.id}><span className={item.granted ? 'history-dot granted' : 'history-dot revoked'} /><span>{words[item.permissionKey as keyof typeof words] || item.permissionKey}</span><strong>{item.granted ? words.granted : words.revoked}</strong><time>{new Date(item.changedAt).toLocaleString(language === 'ar' ? 'ar-EG' : 'en-GB')}</time></div>
+            )) : <p className="profile-muted-copy">{words.noConsentHistory}</p>}
+          </div>
+        </section>
+
+        <section className="profile-card patient-profile-section">
+          <div className="profile-section-heading"><span className="profile-section-icon documents"><FileText size={19} /></span><div><span className="section-kicker">09 / RECORDS</span><h2>{words.documentsSection}</h2><p>{words.documentsIntro}</p></div></div>
+          <div className="profile-document-upload">
+            <label>{words.documentType}<select value={documentType} onChange={(event) => setDocumentType(event.target.value)}><option value="medical_report">{words.medicalReport}</option><option value="rehabilitation_report">{words.rehabReport}</option><option value="prescription">{words.prescription}</option></select></label>
+            <div><input ref={documentRef} type="file" accept="application/pdf,image/jpeg,image/png" onChange={(event) => void uploadDocument(event)} /><small>{words.maxFile}</small></div>
+            {documentBusy && <span className="profile-inline-status">{words.saving}</span>}
+          </div>
+          <div className="profile-document-list">
+            {documents.length ? documents.map((document) => (
+              <div className="profile-document-row" key={document.id}><span className="profile-document-icon"><FileText size={17} /></span><span className="profile-document-copy"><strong>{document.fileName}</strong><small>{document.documentType === 'medical_report' ? words.medicalReport : document.documentType === 'rehabilitation_report' ? words.rehabReport : words.prescription} · {(document.byteSize / 1024).toFixed(0)} KB</small></span><button type="button" onClick={() => void downloadDocument(document)}>{<Upload size={14} />}{words.download}</button><button type="button" className="profile-document-delete" disabled={documentBusy} onClick={() => void deleteDocument(document)}><Trash2 size={14} />{words.delete}</button></div>
+            )) : <p className="profile-muted-copy">{words.noDocuments}</p>}
+          </div>
+        </section>
+
+        <section className="profile-card patient-profile-section">
+          <div className="profile-section-heading"><span className="profile-section-icon feedback"><Star size={19} /></span><div><span className="section-kicker">08 / FEEDBACK</span><h2>{words.feedbackSection}</h2><p>{words.satisfaction}</p></div></div>
+          <form className="profile-feedback-form" onSubmit={submitFeedback}>
+            <div className="profile-rating-picker" role="radiogroup" aria-label={words.satisfaction}>
+              {[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" className={feedbackRating >= value ? 'selected' : ''} aria-pressed={feedbackRating === value} onClick={() => setFeedbackRating(value)}><Star size={20} fill={feedbackRating >= value ? 'currentColor' : 'none'} /></button>)}
+              <span>{feedbackRating}/5</span>
+            </div>
+            <label>{words.feedbackComment}<textarea rows={3} maxLength={1200} value={feedbackComment} onChange={(event) => setFeedbackComment(event.target.value)} /></label>
+            <div className="profile-form-footer"><button className="primary-button" type="submit" disabled={feedbackBusy}>{feedbackBusy ? words.saving : words.sendFeedback}</button>{feedbackNotice && <span className="saved-message">{feedbackNotice}</span>}</div>
+          </form>
+          {latestFeedback && <p className="profile-muted-copy">{words.lastFeedback}: {latestFeedback.rating}/5 · {new Date(latestFeedback.createdAt).toLocaleDateString(language === 'ar' ? 'ar-EG' : 'en-GB')}</p>}
         </section>
 
         <section className="profile-card profile-security-card">
@@ -1486,7 +1871,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
           </form>
         </section>
       </div>
-      <aside className="profile-side-note"><div className="note-icon"><ShieldCheck size={22} /></div><h3>{t('account')}</h3><p>{t('profilePrivacy')}</p><div className="profile-note-line"><span>{t('language')}</span><strong>{profile.language === 'ar' ? t('arabic') : t('english')}</strong></div></aside>
+      <aside className="profile-side-note"><div className="note-icon"><ShieldCheck size={22} /></div><h3>{t('account')}</h3><p>{t('profilePrivacy')}</p><div className="profile-note-line"><span>{t('language')}</span><strong>{profile.language === 'ar' ? t('arabic') : t('english')}</strong></div><div className="profile-note-line"><span>{words.assignedDoctor}</span><strong>{doctors.find((doctor) => doctor.id === details.assignedDoctorId)?.name || '—'}</strong></div></aside>
     </div>
   </>
 }
