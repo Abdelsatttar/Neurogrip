@@ -3678,6 +3678,39 @@ textarea:focus-visible {
   outline: 3px solid rgba(50, 139, 170, .22);
   outline-offset: 2px;
 }
+.app-shell .profile-consent-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+.app-shell .profile-consent-feedback svg { flex: 0 0 auto; margin-top: 1px; }
+.app-shell .profile-consent-feedback.success {
+  color: #176b5f;
+  border-color: #c4e6dd;
+  background: #eff9f5;
+}
+.app-shell .profile-consent-feedback.error {
+  color: #9b4545;
+  border-color: #f0d1cf;
+  background: #fff6f5;
+}
+.app-shell.theme-dark .profile-consent-feedback.success {
+  color: #a7ded0;
+  border-color: #315d53;
+  background: #1c3933;
+}
+.app-shell.theme-dark .profile-consent-feedback.error {
+  color: #f0b7ae;
+  border-color: #704646;
+  background: #402d30;
+}
 .app-shell.theme-dark .profile-consent-row:has(input:disabled),
 .app-shell.theme-dark .profile-consent-hints p,
 .app-shell.theme-dark .profile-consent-hint-action {
