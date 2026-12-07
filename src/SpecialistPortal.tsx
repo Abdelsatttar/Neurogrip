@@ -3,7 +3,7 @@ import type { FormEvent, ReactNode } from 'react'
 import {
   Activity, AlertTriangle, ArrowLeft, Battery, CalendarDays, CheckCircle2, ClipboardList,
   Code2, Cpu, Download, FileText, Plus, Printer, Search, ShieldAlert,
-  Users, Wifi, WifiOff, Wrench, Clock3, Save, UserRound, Zap,
+  Users, Wifi, WifiOff, Wrench, Clock3, Save, UserRound, Zap, Mail, Phone, FileText, ShieldCheck, RefreshCw,
 } from 'lucide-react'
 
 type Language = 'en' | 'ar'
@@ -31,6 +31,17 @@ type DeviceTelemetry = {
   errorMessage: string
 }
 type DiagnosticLog = { id: string; timestamp: string; message: string; level: 'info' | 'warning' | 'error' }
+type SharedPatient = {
+  id: string; fullName: string; email: string; phone: string; dateOfBirth: string;
+  preferredLanguage: string; preferredHand: string; amputationCause: string; amputationDate: string;
+  affectedHand: string; amputationLevel: string; medicalNotes: string; deviceName: string; deviceModel: string;
+  deviceSerialNumber: string; deviceAssignmentDate: string; deviceStatus: string; currentDifficulties: string;
+  usageGoals: string; previousExperience: boolean; preferredActivities: string; preferredContactMethod: string;
+  emergencyContactName: string; emergencyContactPhone: string; emergencyContactRelationship: string;
+  followUpNotes: string; documentCount: number; satisfactionRating: number | null;
+}
+type SharedDevice = { reference: string; deviceName: string; deviceModel: string; serialNumber: string; assignmentDate: string; status: string }
+type SharedDocument = { id: string; documentType: string; fileName: string; mimeType: string; byteSize: number; createdAt: string }
 
 const copy: Record<Language, Record<string, string>> = {
   en: {
@@ -51,6 +62,7 @@ const copy: Record<Language, Record<string, string>> = {
     trainingHistory: 'Training history', task: 'Activity', outcome: 'Outcome', date: 'Date', independent: 'Independent', assisted: 'Needed help', notYet: 'Not yet',
     selectCase: 'Select a patient case', reportTitle: 'Progress report', printReport: 'Print / Save PDF', exportCsv: 'Export CSV',
     reportDisclaimer: 'This report summarises locally stored prototype data. It is not a medical record or a validated clinical assessment.',
+    sharedPatientRecords: 'Patients who shared their records', noSharedPatients: 'No patient records have been shared with this account yet.', consentRequired: 'Patient consent and assigned-doctor selection are required before records appear here.', patientGoals: 'Patient goals', medicalSummary: 'Medical summary', openDocuments: 'View medical documents', documentsCount: 'Documents', sharedDevices: 'Devices shared for technical support', noSharedDevices: 'No devices have been shared with the developer yet.', deviceReference: 'Technical reference', serialNumber: 'Serial number', assignmentDate: 'Assignment date', deviceStatus: 'Device status', refresh: 'Refresh records', usagePrivacy: 'Only device details needed for technical support are shown. Personal and medical patient information is not sent to this workspace.',
     localOnly: 'Local preview only', diagnosticsIntro: 'Live values appear only after the device bridge sends a verified diagnostics event.',
     deviceConnection: 'ESP32 connection', battery: 'Hand battery', emgSensor: 'EMG sensor', motor: 'Motor status', firmware: 'Firmware version', lastTelemetry: 'Last telemetry',
     connected: 'Connected', disconnected: 'Disconnected', ready: 'Ready', noSignal: 'No signal', idle: 'Idle', error: 'Error', waiting: 'Waiting for device data',
@@ -78,6 +90,7 @@ const copy: Record<Language, Record<string, string>> = {
     trainingHistory: 'سجل التدريب', task: 'النشاط', outcome: 'النتيجة', date: 'التاريخ', independent: 'بدون مساعدة', assisted: 'احتاج مساعدة', notYet: 'لم يتم بعد',
     selectCase: 'اختار ملف حالة', reportTitle: 'تقرير التقدم', printReport: 'طباعة / حفظ PDF', exportCsv: 'تصدير CSV',
     reportDisclaimer: 'هذا التقرير يلخص بيانات النموذج المحفوظة محليًا. ليس ملفًا طبيًا ولا تقييمًا سريريًا معتمدًا.',
+    sharedPatientRecords: 'المرضى الذين شاركوا ملفاتهم', noSharedPatients: 'لم يشارك أي مريض ملفه مع هذا الحساب حتى الآن.', consentRequired: 'يجب أن يختارك المريض كدكتور مسؤول ويوافق على مشاركة البيانات قبل ظهور ملفه هنا.', patientGoals: 'أهداف المريض', medicalSummary: 'الملخص الطبي', openDocuments: 'عرض المستندات الطبية', documentsCount: 'المستندات', sharedDevices: 'الأجهزة المشاركة للدعم التقني', noSharedDevices: 'لم تتم مشاركة أي أجهزة مع المطوّر حتى الآن.', deviceReference: 'مرجع تقني', serialNumber: 'الرقم التسلسلي', assignmentDate: 'تاريخ التسليم', deviceStatus: 'حالة الجهاز', refresh: 'تحديث السجلات', usagePrivacy: 'تظهر هنا بيانات الجهاز اللازمة للدعم التقني فقط. لا يتم إرسال البيانات الشخصية أو الطبية للمريض إلى مساحة المطوّر.',
     localOnly: 'معاينة محلية فقط', diagnosticsIntro: 'لن تظهر بيانات فعلية إلا بعد أن يرسل جسر الجهاز حدث تشخيص موثوق.',
     deviceConnection: 'اتصال ESP32', battery: 'بطارية اليد', emgSensor: 'حساس EMG', motor: 'حالة الموتور', firmware: 'إصدار البرنامج', lastTelemetry: 'آخر قراءة',
     connected: 'متصل', disconnected: 'غير متصل', ready: 'جاهز', noSignal: 'لا توجد إشارة', idle: 'متوقف / انتظار', error: 'خطأ', waiting: 'في انتظار بيانات الجهاز',
@@ -176,6 +189,11 @@ export default function SpecialistPortal({ role, userId, language, batteryLevel,
     connected: false, emgStatus: 'no-signal', motorStatus: 'idle', firmwareVersion: '—', updatedAt: null, errorMessage: '',
   })
   const [logs, setLogs] = useState<DiagnosticLog[]>([])
+  const [sharedPatients, setSharedPatients] = useState<SharedPatient[]>([])
+  const [sharedDevices, setSharedDevices] = useState<SharedDevice[]>([])
+  const [sharedDocs, setSharedDocs] = useState<{ patientId: string; patientName: string; documents: SharedDocument[] } | null>(null)
+  const [sharedLoading, setSharedLoading] = useState(false)
+  const [sharedError, setSharedError] = useState('')
 
   const selectedCase = cases.find((item) => item.id === selectedId) ?? null
   const reportCase = cases.find((item) => item.id === reportId) ?? cases[0] ?? null
@@ -188,6 +206,63 @@ export default function SpecialistPortal({ role, userId, language, batteryLevel,
   useEffect(() => {
     if (role === 'doctor') localStorage.setItem(`neurogrip:${userId}:doctor-cases`, JSON.stringify(cases))
   }, [cases, role, userId])
+
+  useEffect(() => {
+    let active = true
+    const refreshSharedRecords = async () => {
+      setSharedLoading(true)
+      try {
+        if (role === 'doctor') {
+          const response = await fetch('/api/doctor/patients', { cache: 'no-store' })
+          if (!response.ok) throw new Error('shared_patients_unavailable')
+          const data = await response.json() as { patients?: SharedPatient[] }
+          if (active) setSharedPatients(data.patients || [])
+        } else {
+          const response = await fetch('/api/developer/devices', { cache: 'no-store' })
+          if (!response.ok) throw new Error('shared_devices_unavailable')
+          const data = await response.json() as { devices?: SharedDevice[] }
+          if (active) setSharedDevices(data.devices || [])
+        }
+        if (active) setSharedError('')
+      } catch {
+        if (active) setSharedError(t('waiting'))
+      } finally {
+        if (active) setSharedLoading(false)
+      }
+    }
+    void refreshSharedRecords()
+    const timer = window.setInterval(() => { void refreshSharedRecords() }, 15000)
+    return () => { active = false; window.clearInterval(timer) }
+  }, [role, userId])
+
+  const showPatientDocuments = async (patient: SharedPatient) => {
+    setSharedError('')
+    try {
+      const response = await fetch('/api/doctor/patients/' + encodeURIComponent(patient.id) + '/documents', { cache: 'no-store' })
+      if (!response.ok) throw new Error('document_access_revoked')
+      const data = await response.json() as { documents?: SharedDocument[] }
+      setSharedDocs({ patientId: patient.id, patientName: patient.fullName, documents: data.documents || [] })
+    } catch {
+      setSharedError(t('consentRequired'))
+      setSharedDocs(null)
+    }
+  }
+
+  const downloadSharedDocument = async (document: SharedDocument) => {
+    try {
+      const response = await fetch('/api/doctor/documents/' + encodeURIComponent(document.id) + '/download')
+      if (!response.ok) throw new Error('document_access_revoked')
+      const blob = await response.blob()
+      const url = URL.createObjectURL(blob)
+      const anchor = window.document.createElement('a')
+      anchor.href = url
+      anchor.download = document.fileName
+      anchor.click()
+      URL.revokeObjectURL(url)
+    } catch {
+      setSharedError(t('consentRequired'))
+    }
+  }
   useEffect(() => {
     setNotesDraft(selectedCase?.notes ?? '')
     setFollowUpDraft(selectedCase?.followUp ?? '')
@@ -258,11 +333,13 @@ export default function SpecialistPortal({ role, userId, language, batteryLevel,
           {role === 'doctor' && tab === 'overview' && (
             <>
               <div className="specialist-stats-grid">
+                <StatCard icon={<Users size={19} />} label={t('sharedPatientRecords')} value={sharedPatients.length} caption={t('consentRequired')} />
                 <StatCard icon={<Users size={19} />} label={t('activeCases')} value={cases.length} />
                 <StatCard icon={<CalendarDays size={19} />} label={t('followUps')} value={upcomingCount} />
                 <StatCard icon={<ClipboardList size={19} />} label={t('recordedAttempts')} value={totalAttempts} />
                 <StatCard icon={<Activity size={19} />} label={t('avgProgress')} value={`${averageProgress}%`} />
               </div>
+              <SharedPatientsPanel patients={sharedPatients} loading={sharedLoading} error={sharedError} sharedDocs={sharedDocs} onDocuments={showPatientDocuments} onDownload={downloadSharedDocument} t={t} language={language} />
               <section className="specialist-panel">
                 <div className="specialist-panel-heading"><div><h2>{t('recentCases')}</h2><p>{t('sampleLabel')}</p></div><button className="specialist-text-button" onClick={() => setTab('patients')}>{t('viewAll')} <ArrowLeft size={14} /></button></div>
                 <CaseList cases={cases.slice(0, 4)} onSelect={selectCase} t={t} dateOf={dateOf} />
@@ -286,12 +363,15 @@ export default function SpecialistPortal({ role, userId, language, batteryLevel,
                   <div className="specialist-disclaimer compact-disclaimer"><AlertTriangle size={17} /><p>{t('demoWarning')}</p></div>
                 </section>
               ) : (
+                <>
+                <SharedPatientsPanel patients={sharedPatients} loading={sharedLoading} error={sharedError} sharedDocs={sharedDocs} onDocuments={showPatientDocuments} onDownload={downloadSharedDocument} t={t} language={language} />
                 <section className="specialist-panel">
                   <div className="specialist-panel-heading"><div><h2>{t('patients')}</h2><p>{cases.length} · {t('sampleLabel')}</p></div><button className="specialist-primary-button" onClick={() => setShowAddCase((value) => !value)}><Plus size={16} />{t('addCase')}</button></div>
                   <div className="specialist-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('searchCases')} /></div>
                   {showAddCase && <form className="specialist-add-form" onSubmit={saveCase}><div className="specialist-form-grid"><label>{t('patientCode')}<input required value={newCode} onChange={(event) => setNewCode(event.target.value)} placeholder="NG-042" /></label><label>{t('deviceType')}<input value={newDevice} onChange={(event) => setNewDevice(event.target.value)} /></label><label>{t('limbSide')}<select value={newSide} onChange={(event) => setNewSide(event.target.value as 'left' | 'right')}><option value="left">{t('left')}</option><option value="right">{t('right')}</option></select></label></div><div className="specialist-form-footer"><button className="specialist-primary-button" type="submit"><Plus size={15} />{t('createCase')}</button><button className="specialist-ghost-button" type="button" onClick={() => setShowAddCase(false)}>{t('cancel')}</button></div></form>}
                   {filteredCases.length ? <CaseList cases={filteredCases} onSelect={selectCase} t={t} dateOf={dateOf} /> : <div className="specialist-empty"><Users size={25} /><strong>{t('noPatients')}</strong><span>{t('noPatientsDesc')}</span></div>}
                 </section>
+                </>
               )}
             </>
           )}
@@ -314,6 +394,7 @@ export default function SpecialistPortal({ role, userId, language, batteryLevel,
                 <StatCard icon={<Wrench size={19} />} label={t('motor')} value={statusLabel(telemetry.motorStatus)} tone={telemetry.motorStatus === 'ready' ? 'good' : telemetry.motorStatus === 'error' ? 'bad' : 'muted'} />
               </div>
               <div className="specialist-panel"><div className="specialist-panel-heading"><div><h2>{t('deviceOverview')}</h2><p>{t('diagnosticsIntro')}</p></div><span className="specialist-sample-tag">{t('demo')}</span></div><DeviceStatus telemetry={telemetry} t={t} /><div className="specialist-disclaimer"><AlertTriangle size={18} /><p>{t('eventNote')}</p></div></div>
+              <section className="specialist-panel shared-devices-panel"><div className="specialist-panel-heading"><div><h2>{t('sharedDevices')}</h2><p>{t('usagePrivacy')}</p></div><button className="specialist-ghost-button" type="button" onClick={() => void fetch('/api/developer/devices', { cache: 'no-store' }).then((response) => response.json()).then((data: { devices?: SharedDevice[] }) => setSharedDevices(data.devices || [])).catch(() => setSharedError(t('waiting')))}><RefreshCw size={14} />{t('refresh')}</button></div>{sharedError && <p className="specialist-error-note">{sharedError}</p>}{sharedDevices.length ? <div className="shared-device-grid">{sharedDevices.map((device) => <article className="shared-device-card" key={device.serialNumber}><span className="shared-device-reference">{device.reference}</span><h3>{device.deviceName || t('deviceOverview')}</h3><p>{device.deviceModel || '—'}</p><div><small>{t('serialNumber')}</small><strong>{device.serialNumber}</strong></div><div><small>{t('assignmentDate')}</small><strong>{dateOf(device.assignmentDate)}</strong></div><span className={'shared-device-status ' + device.status}>{t(device.status) === device.status ? device.status : t(device.status)}</span></article>)}</div> : <div className="specialist-empty"><ShieldCheck size={25} /><strong>{t('noSharedDevices')}</strong><span>{t('usagePrivacy')}</span></div>}</section>
             </>
           )}
 
