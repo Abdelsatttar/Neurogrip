@@ -3632,11 +3632,71 @@ textarea:focus-visible {
   font-weight: 650;
   line-height: 1.6;
 }
+.app-shell .profile-consent-hint-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px;
+  border: 1px solid #e1ebee;
+  border-radius: 11px;
+  background: #f7fafb;
+}
+.app-shell .profile-consent-hint-action p {
+  flex: 1 1 240px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.app-shell .profile-consent-save {
+  display: inline-flex;
+  min-height: 34px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 11px;
+  color: #176b70;
+  border: 1px solid #b9dcd9;
+  border-radius: 9px;
+  background: #eaf7f5;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.app-shell .profile-consent-save:hover:not(:disabled) {
+  border-color: #75bdb8;
+  background: #def1ee;
+  transform: translateY(-1px);
+}
+.app-shell .profile-consent-save:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+.app-shell .profile-consent-save:focus-visible {
+  outline: 3px solid rgba(50, 139, 170, .22);
+  outline-offset: 2px;
+}
 .app-shell.theme-dark .profile-consent-row:has(input:disabled),
-.app-shell.theme-dark .profile-consent-hints p {
+.app-shell.theme-dark .profile-consent-hints p,
+.app-shell.theme-dark .profile-consent-hint-action {
   color: #b6c8ce;
   border-color: #2a414d;
   background: #192e38;
+}
+.app-shell.theme-dark .profile-consent-hint-action p {
+  border: 0;
+  background: transparent;
+}
+.app-shell.theme-dark .profile-consent-save {
+  color: #a5e0da;
+  border-color: #356a6c;
+  background: #1b4244;
+}
+.app-shell.theme-dark .profile-consent-save:hover:not(:disabled) {
+  border-color: #4c9390;
+  background: #245456;
 }
 
 
