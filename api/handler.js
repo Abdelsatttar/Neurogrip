@@ -893,6 +893,47 @@ async function handleRequest(req, res) {
     return sendJson(res, 200, { ok: true }, { "Set-Cookie": cookieHeader("", 0) });
   }
 
+  if (pathname === "/api/activity/history" && method === "GET") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    const [events, legacyConsents] = await Promise.all([
+      sql.query(
+        "SELECT id, actor_role, action_key, created_at FROM ng_user_activity_history WHERE user_id=$1 ORDER BY created_at DESC LIMIT 120",
+        [user.id]
+      ),
+      user.role === "patient"
+        ? sql.query("SELECT id, permission_key, granted, changed_at FROM ng_patient_consent_history WHERE patient_id=$1 ORDER BY changed_at DESC LIMIT 50", [user.id])
+        : Promise.resolve([]),
+    ]);
+    const consentEvents = legacyConsents.map((item) => ({
+      id: item.id,
+      actionKey: "permission_" + item.permission_key + (item.granted ? "_granted" : "_revoked"),
+      actorRole: "patient",
+      createdAt: new Date(item.changed_at).toISOString(),
+    }));
+    const activity = [
+      ...events.map((item) => ({
+        id: item.id, actionKey: item.action_key, actorRole: item.actor_role,
+        createdAt: new Date(item.created_at).toISOString(),
+      })),
+      ...consentEvents,
+    ].sort((left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()).slice(0, 150);
+    return sendJson(res, 200, { activity });
+  }
+
+  if (pathname === "/api/activity" && method === "POST") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    const body = await readBody(req);
+    const page = cleanText(body.page, 24);
+    const allowedPages = user.role === "patient"
+      ? ["dashboard", "learning", "support", "profile", "settings"]
+      : ["specialist", "support", "settings"];
+    if (!allowedPages.includes(page)) return sendJson(res, 400, { code: "invalid_activity_page" });
+    await recordActivity(sql, user.id, user.role, "page_view_" + page);
+    return sendJson(res, 201, { ok: true });
+  }
+
   const workspaceMatch = pathname.match(/^\/api\/(patient|doctor|developer)\/workspace$/);
   if (workspaceMatch && method === "GET") {
     const user = await sessionUser(req);
@@ -907,14 +948,12 @@ async function handleRequest(req, res) {
     if (!user) return sendJson(res, 401, { error: "Sign in required." });
     if (user.role !== "patient") return sendJson(res, 403, { error: "Patient access required." });
     const rows = await sql.query("SELECT * FROM ng_patient_profiles WHERE user_id = $1 LIMIT 1", [user.id]);
-    const [history, documents, feedback] = await Promise.all([
-      sql.query("SELECT id, permission_key, granted, changed_at FROM ng_patient_consent_history WHERE patient_id = $1 ORDER BY changed_at DESC LIMIT 50", [user.id]),
+    const [documents, feedback] = await Promise.all([
       sql.query("SELECT id, document_type, file_name, mime_type, byte_size, created_at FROM ng_patient_documents WHERE patient_id = $1 ORDER BY created_at DESC", [user.id]),
       sql.query("SELECT id, rating, comment, created_at FROM ng_patient_feedback WHERE patient_id = $1 ORDER BY created_at DESC LIMIT 1", [user.id]),
     ]);
     return sendJson(res, 200, {
       profile: patientProfileFromRow(rows[0]),
-      consentHistory: history.map((item) => ({ id: item.id, permissionKey: item.permission_key, granted: item.granted, changedAt: new Date(item.changed_at).toISOString() })),
       documents: documents.map((item) => ({ id: item.id, documentType: item.document_type, fileName: item.file_name, mimeType: item.mime_type, byteSize: item.byte_size, createdAt: new Date(item.created_at).toISOString() })),
       latestFeedback: feedback[0] ? { id: feedback[0].id, rating: feedback[0].rating, comment: feedback[0].comment, createdAt: new Date(feedback[0].created_at).toISOString() } : null,
     });
@@ -1007,14 +1046,13 @@ async function handleRequest(req, res) {
         [randomUUID(), user.id]
       );
     }
-    const [updated, consentRows] = await Promise.all([
-      sql.query("SELECT * FROM ng_patient_profiles WHERE user_id = $1 LIMIT 1", [user.id]),
-      sql.query("SELECT id, permission_key, granted, changed_at FROM ng_patient_consent_history WHERE patient_id = $1 ORDER BY changed_at DESC LIMIT 50", [user.id]),
-    ]);
+    const updated = await sql.query("SELECT * FROM ng_patient_profiles WHERE user_id = $1 LIMIT 1", [user.id]);
+    await recordActivity(sql, user.id, user.role, "profile_updated");
+    if (assignedDoctorChanged) await recordActivity(sql, user.id, user.role, "doctor_assignment_changed");
+    if (deviceSerialChanged) await recordActivity(sql, user.id, user.role, "device_details_changed");
     return sendJson(res, 200, {
       ok: true,
       profile: patientProfileFromRow(updated[0]),
-      consentHistory: consentRows.map((item) => ({ id: item.id, permissionKey: item.permission_key, granted: item.granted, changedAt: new Date(item.changed_at).toISOString() })),
     });
   }
 
@@ -1058,17 +1096,14 @@ async function handleRequest(req, res) {
     for (const [key, column] of Object.entries(permissionMap)) {
       if (next[key] !== (current[column] === true)) {
         await sql.query("INSERT INTO ng_patient_consent_history (id, patient_id, permission_key, granted) VALUES ($1,$2,$3,$4)", [randomUUID(), user.id, key, next[key]]);
+        await recordActivity(sql, user.id, user.role, "permission_" + key + (next[key] ? "_granted" : "_revoked"));
       }
     }
     await sql.query(
       "UPDATE ng_patient_profiles SET doctor_access=$1, developer_access=$2, medical_data_consent=$3, usage_data_consent=$4, updated_at=NOW() WHERE user_id=$5",
       [next.doctorAccess, next.developerAccess, next.medicalDataConsent, next.usageDataConsent, user.id]
     );
-    const history = await sql.query("SELECT id, permission_key, granted, changed_at FROM ng_patient_consent_history WHERE patient_id = $1 ORDER BY changed_at DESC LIMIT 50", [user.id]);
-    return sendJson(res, 200, {
-      consents: next,
-      consentHistory: history.map((item) => ({ id: item.id, permissionKey: item.permission_key, granted: item.granted, changedAt: new Date(item.changed_at).toISOString() })),
-    });
+    return sendJson(res, 200, { consents: next });
   }
 
   if (pathname === "/api/patient/documents" && method === "POST") {
