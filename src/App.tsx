@@ -1409,11 +1409,12 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     assignedDoctorRequired: 'يجب تعيين دكتور مسؤول قبل تفعيل هذه الصلاحية.',
     selectDoctorForAccess: 'اختر الدكتور المسؤول واحفظ التعيين أولًا. لن يتمكن أي دكتور جديد من رؤية بياناتك قبل تشغيل صلاحية الوصول.',
     enableDoctorFirst: 'شغّل صلاحية وصول الدكتور أولًا. بعد ذلك يمكنك اختيار مشاركة البيانات الطبية وبيانات الاستخدام كلٌّ على حدة.',
-    doctorChanged: 'تغيير الدكتور لم يُحفظ بعد. احفظ التعيين لتُسحب صلاحيات الدكتور السابق، ثم فعّل الوصول للدكتور الجديد.',
+    doctorChanged: 'تغيير تعيين الدكتور لم يُحفظ بعد. احفظ التغيير لسحب صلاحيات الدكتور السابق. إذا اخترت دكتورًا جديدًا، يمكنك بعدها تفعيل الوصول له.',
     deviceSerialRequired: 'أدخل الرقم التسلسلي للجهاز واحفظ بياناته قبل تشغيل وصول المطوّر.',
     prototypePrivacy: 'NEUROGRIP نموذج لمشروع تخرج وليس نظام سجلات طبية معتمدًا. استخدم بيانات وهمية للاختبار فقط، ولا ترفع بيانات مرضى حقيقية أو معلومات طبية حساسة.',
     saveAssignedDoctor: 'حفظ تعيين الدكتور', saveDeviceSerial: 'حفظ بيانات الجهاز',
     doctorAssignmentSaved: 'تم حفظ الدكتور المسؤول. يمكنك الآن تشغيل صلاحية الوصول له. أي صلاحيات للدكتور السابق تم سحبها.',
+    doctorAssignmentCleared: 'تم إلغاء تعيين الدكتور المسؤول وسحب جميع صلاحيات الوصول التي كانت ممنوحة للدكتور السابق.',
     deviceSerialSaved: 'تم حفظ الرقم التسلسلي. يمكنك الآن تشغيل وصول المطوّر. تم سحب أي صلاحية مرتبطة بالرقم السابق.',
     deviceSerialChanged: 'تم تغيير الرقم التسلسلي ولم يُحفظ بعد. احفظ بيانات الجهاز أولًا؛ وسيتم إيقاف وصول المطوّر السابق.',
     unknownError: 'تعذّر تنفيذ الطلب. حاول مرة أخرى.',
@@ -1454,11 +1455,12 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     assignedDoctorRequired: 'A doctor must be assigned before this permission can be enabled.',
     selectDoctorForAccess: 'Choose and save an assigned doctor first. A newly selected doctor cannot view your information until Doctor Access is enabled.',
     enableDoctorFirst: 'Enable Doctor Access first. You can then choose separately whether to share medical information and usage information.',
-    doctorChanged: 'Your doctor selection has not been saved. Save the assignment to revoke the previous doctor’s access, then enable access for the new doctor.',
+    doctorChanged: 'Your doctor selection has changed but is not saved. Save this change to revoke the previous doctor’s access. If you selected a new doctor, you can then enable access for them.',
     deviceSerialRequired: 'Enter and save the device serial number before enabling Developer Access.',
     prototypePrivacy: 'NEUROGRIP is a graduation-project prototype, not a certified medical-record system. Use fictional test data only; do not upload real patient or sensitive medical information.',
     saveAssignedDoctor: 'Save assigned doctor', saveDeviceSerial: 'Save device details',
     doctorAssignmentSaved: 'Assigned doctor saved. You can now enable Doctor Access. Any access held by the previous doctor has been revoked.',
+    doctorAssignmentCleared: 'Doctor assignment cleared. All access previously granted to the former doctor has been revoked.',
     deviceSerialSaved: 'Device serial number saved. You can now enable Developer Access. Any permission tied to the previous serial number has been revoked.',
     deviceSerialChanged: 'The device serial number has changed but is not saved yet. Save the device details first; this will revoke the previous developer access.',
     unknownError: 'Something went wrong. Please try again.',
@@ -1538,13 +1540,11 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
   const saveConsentPrerequisite = async (kind: 'doctor' | 'device') => {
     setDetailsError('')
     setDetailsNotice('')
-    if (kind === 'doctor' && !details.assignedDoctorId) {
-      setDetailsError(words.doctorRequired)
-      return
-    }
     const savedProfile = await savePatientDetails()
     if (!savedProfile) return
-    setDetailsNotice(kind === 'doctor' ? words.doctorAssignmentSaved : words.deviceSerialSaved)
+    setDetailsNotice(kind === 'doctor'
+      ? (savedProfile.assignedDoctorId ? words.doctorAssignmentSaved : words.doctorAssignmentCleared)
+      : words.deviceSerialSaved)
   }
 
   const submitProfile = async (event: FormEvent<HTMLFormElement>) => {
@@ -1969,8 +1969,8 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
             ))}
           </div>
           <div className="profile-consent-hints">
-            {!details.assignedDoctorId && <p>{words.selectDoctorForAccess}</p>}
-            {details.assignedDoctorId && details.assignedDoctorId !== savedAssignedDoctorId && (
+            {!details.assignedDoctorId && details.assignedDoctorId === savedAssignedDoctorId && <p>{words.selectDoctorForAccess}</p>}
+            {details.assignedDoctorId !== savedAssignedDoctorId && (
               <div className="profile-consent-hint-action">
                 <p>{words.doctorChanged}</p>
                 <button className="profile-consent-save" type="button" disabled={detailsBusy || detailsLoading || consentBusy} onClick={() => void saveConsentPrerequisite('doctor')}><Check size={14} />{words.saveAssignedDoctor}</button>
@@ -1985,7 +1985,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
               </div>
             )}
           </div>
-          {([words.doctorAssignmentSaved, words.deviceSerialSaved, words.consentSaved] as string[]).includes(detailsNotice) && (
+          {([words.doctorAssignmentSaved, words.doctorAssignmentCleared, words.deviceSerialSaved, words.consentSaved] as string[]).includes(detailsNotice) && (
             <div className="profile-consent-feedback success"><CheckCircle2 size={15} />{detailsNotice}</div>
           )}
           {detailsError && (
