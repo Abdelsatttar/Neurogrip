@@ -882,6 +882,18 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
   }, [session.userId, activePage])
 
   useEffect(() => {
+    let active = true
+    fetch('/api/activity', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ page: activePage }),
+    }).then((response) => {
+      if (active && response.ok) window.dispatchEvent(new Event('neurogrip:activity-updated'))
+    }).catch(() => undefined)
+    return () => { active = false }
+  }, [session.userId, activePage])
+
+  useEffect(() => {
     // Device bridge contract: dispatch "neurogrip:battery" with { level, charging } when ESP32 telemetry is available.
     const receiveBatteryReading = (event: Event) => {
       const detail = (event as CustomEvent<{ level?: unknown; charging?: unknown }>).detail
@@ -1763,6 +1775,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       setAvatar(data.avatar || dataUrl)
       setAvatarNotice(t('avatarSaved'))
       setCameraOpen(false)
+      void refreshActivityHistory()
     } catch {
       setAvatarError(t('photoUploadFailed'))
     } finally {
@@ -1820,6 +1833,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       if (!response.ok) throw new Error('remove_failed')
       setAvatar('')
       setAvatarNotice(t('avatarRemoved'))
+      void refreshActivityHistory()
     } catch {
       setAvatarError(t('photoUploadFailed'))
     } finally {
@@ -1861,6 +1875,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     setNewPassword('')
     setConfirmNewPassword('')
     setPasswordNotice(t('passwordUpdated'))
+    void refreshActivityHistory()
   }
 
   return <>
