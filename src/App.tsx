@@ -5,7 +5,7 @@ import {
   ChevronDown, ChevronRight, CircleHelp, Globe2, Hand, Home, Info,
   Languages, Menu, Moon, Play, Plus, Settings, ShieldCheck, Sparkles, Sun, UserRound,
   Wifi, WifiOff, GraduationCap, MonitorPlay, Video,
-  Zap, BookMarked, Stethoscope, Code2, LockKeyhole, LogOut, MessageCircle,
+  Stethoscope, Code2, LockKeyhole, LogOut, MessageCircle,
   Eye, EyeOff, Mail, ArrowLeft, Camera, Upload, Trash2, X, KeyRound,
 } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
