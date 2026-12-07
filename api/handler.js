@@ -912,7 +912,7 @@ async function handleRequest(req, res) {
       createdAt: new Date(item.changed_at).toISOString(),
     }));
     const activity = [
-      ...events.map((item) => ({
+      ...events.filter((item) => !String(item.action_key).startsWith("permission_")).map((item) => ({
         id: item.id, actionKey: item.action_key, actorRole: item.actor_role,
         createdAt: new Date(item.created_at).toISOString(),
       })),
