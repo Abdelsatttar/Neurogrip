@@ -1563,7 +1563,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     }
   }
 
-  const videoRef
+  useEffect(() => {
     let active = true
     fetch('/api/auth/avatar', { cache: 'no-store' })
       .then(async (response) => response.ok ? await response.json() as { avatar?: string } : null)
