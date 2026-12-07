@@ -1352,6 +1352,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
   const [passwordNotice, setPasswordNotice] = useState('')
   const [details, setDetails] = useState<PatientProfileData>(() => ({ ...emptyPatientProfileData, preferredLanguage: language }))
   const [savedAssignedDoctorId, setSavedAssignedDoctorId] = useState('')
+  const [savedDeviceSerialNumber, setSavedDeviceSerialNumber] = useState('')
   const [consentHistory, setConsentHistory] = useState<ConsentHistoryItem[]>([])
   const [documents, setDocuments] = useState<PatientDocument[]>([])
   const [doctors, setDoctors] = useState<DoctorOption[]>([])
@@ -1387,11 +1388,11 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     emailMethod: 'البريد الإلكتروني', phoneMethod: 'الهاتف', whatsappMethod: 'واتساب',
     emergencyName: 'اسم شخص للطوارئ', emergencyPhone: 'رقم هاتف الطوارئ', emergencyRelation: 'صلة القرابة',
     followUpNotes: 'ملاحظات المتابعة', privacySection: 'الخصوصية وصلاحيات مشاركة البيانات',
-    privacyIntro: 'أنت المتحكم في مشاركة بياناتك. يمكن سحب أي موافقة في أي وقت، ويُطبّق المنع على الطلبات التالية فورًا.',
-    doctorAccess: 'السماح للدكتور المسؤول بالوصول', doctorAccessDesc: 'يسمح للدكتور الذي تختاره برؤية بياناتك الأساسية وبيانات الجهاز. تظل المعلومات الطبية مخفية حتى تمنح الموافقة الطبية المنفصلة.',
-    developerAccess: 'مشاركة بيانات الجهاز مع المطوّر', developerAccessDesc: 'يسمح للمطوّر برؤية بيانات الجهاز التقنية اللازمة للتشخيص والصيانة فقط، دون بياناتك الشخصية أو الطبية.',
-    medicalConsent: 'الموافقة على مشاركة البيانات الطبية', medicalConsentDesc: 'تسمح بشكل منفصل للدكتور المسؤول برؤية تفاصيل البتر والملاحظات الطبية وملاحظات المتابعة والمستندات الطبية.',
-    usageConsent: 'الموافقة على مشاركة بيانات الاستخدام', usageConsentDesc: 'تسمح للدكتور المسؤول برؤية أهداف الاستخدام والأنشطة المفضلة وتقييم رضاك عند توفرها.',
+    privacyIntro: 'أنت المتحكم في بياناتك. كل صلاحية مستقلة، ويمكنك إيقافها في أي وقت. عند تغيير الدكتور أو الجهاز، تُسحب صلاحية الطرف السابق قبل مشاركة البيانات الجديدة.',
+    doctorAccess: 'السماح للدكتور المسؤول بالوصول', doctorAccessDesc: 'يسمح للدكتور المحفوظ في ملفك برؤية بياناتك الأساسية وبيانات الطرف الصناعي المخصص لك. لا يشمل ذلك الملاحظات أو المستندات الطبية إلا بعد موافقة طبية منفصلة.',
+    developerAccess: 'مشاركة بيانات الجهاز مع المطوّر', developerAccessDesc: 'يسمح للمطوّر برؤية بيانات تعريف الجهاز ومعلوماته التقنية اللازمة للتشخيص والصيانة فقط. لا يمنحه الوصول إلى اسمك أو بيانات التواصل أو سجلك الطبي.',
+    medicalConsent: 'الموافقة على مشاركة البيانات الطبية', medicalConsentDesc: 'تسمح للدكتور المحفوظ في ملفك بالاطلاع على تفاصيل البتر والملاحظات الطبية ومعلومات المتابعة والمستندات الطبية. يجب تشغيل صلاحية وصول الدكتور أولًا.',
+    usageConsent: 'الموافقة على مشاركة بيانات الاستخدام', usageConsentDesc: 'تسمح للدكتور المحفوظ في ملفك برؤية أهداف استخدام الجهاز والأنشطة المفضلة وآخر تقييم لرضاك عند توفره. يجب تشغيل صلاحية وصول الدكتور أولًا.',
     consentHistory: 'سجل الموافقات', noConsentHistory: 'لم يتم تغيير أي صلاحية بعد. ستظهر التغييرات هنا بالتاريخ والوقت.',
     granted: 'تمت الموافقة', revoked: 'تم سحب الموافقة', documentsSection: 'المستندات الطبية',
     documentsIntro: 'ارفع التقارير الطبية وتقارير التأهيل والوصفات في مكان خاص. الوصول إليها منفصل عن بيانات الملف.',
@@ -1406,11 +1407,15 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     privacyNote: 'يرى الدكتور البيانات الأساسية بعد موافقة الوصول فقط. تحتاج المعلومات الطبية والمستندات إلى موافقة طبية منفصلة. ولا يرى المطوّر إلا بيانات الجهاز التقنية.',
     doctorRequired: 'اختر الدكتور المسؤول قبل تفعيل صلاحية وصول الدكتور.',
     assignedDoctorRequired: 'يجب تعيين دكتور مسؤول قبل تفعيل هذه الصلاحية.',
-    selectDoctorForAccess: 'اختر الدكتور المسؤول واحفظ الاختيار قبل مشاركة البيانات معه.',
-    enableDoctorFirst: 'فعّل صلاحية وصول الدكتور أولًا. تظل موافقتا البيانات الطبية والاستخدام منفصلتين ومتوقفتين حتى ذلك الوقت.',
-    doctorChanged: 'تم تغيير الدكتور المسؤول وسحب صلاحيات الدكتور السابق. فعّل صلاحية الوصول مرة أخرى للدكتور الجديد.',
-    deviceSerialRequired: 'أضف الرقم التسلسلي للجهاز واحفظه قبل تفعيل وصول المطوّر.',
+    selectDoctorForAccess: 'اختر الدكتور المسؤول واحفظ التعيين أولًا. لن يتمكن أي دكتور جديد من رؤية بياناتك قبل تشغيل صلاحية الوصول.',
+    enableDoctorFirst: 'شغّل صلاحية وصول الدكتور أولًا. بعد ذلك يمكنك اختيار مشاركة البيانات الطبية وبيانات الاستخدام كلٌّ على حدة.',
+    doctorChanged: 'تغيير الدكتور لم يُحفظ بعد. احفظ التعيين لتُسحب صلاحيات الدكتور السابق، ثم فعّل الوصول للدكتور الجديد.',
+    deviceSerialRequired: 'أدخل الرقم التسلسلي للجهاز واحفظ بياناته قبل تشغيل وصول المطوّر.',
     prototypePrivacy: 'NEUROGRIP نموذج لمشروع تخرج وليس نظام سجلات طبية معتمدًا. استخدم بيانات وهمية للاختبار فقط، ولا ترفع بيانات مرضى حقيقية أو معلومات طبية حساسة.',
+    saveAssignedDoctor: 'حفظ تعيين الدكتور', saveDeviceSerial: 'حفظ بيانات الجهاز',
+    doctorAssignmentSaved: 'تم حفظ الدكتور المسؤول. يمكنك الآن تشغيل صلاحية الوصول له. أي صلاحيات للدكتور السابق تم سحبها.',
+    deviceSerialSaved: 'تم حفظ الرقم التسلسلي. يمكنك الآن تشغيل وصول المطوّر. تم سحب أي صلاحية مرتبطة بالرقم السابق.',
+    deviceSerialChanged: 'تم تغيير الرقم التسلسلي ولم يُحفظ بعد. احفظ بيانات الجهاز أولًا؛ وسيتم إيقاف وصول المطوّر السابق.',
     unknownError: 'تعذّر تنفيذ الطلب. حاول مرة أخرى.',
   } : {
     birth: 'Date of birth', age: 'Age', years: 'years', preferredLanguage: 'Preferred language',
@@ -1428,11 +1433,11 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     emailMethod: 'Email', phoneMethod: 'Phone', whatsappMethod: 'WhatsApp',
     emergencyName: 'Emergency contact name', emergencyPhone: 'Emergency contact phone', emergencyRelation: 'Relationship',
     followUpNotes: 'Follow-up notes', privacySection: 'Privacy & data permissions',
-    privacyIntro: 'You control how your information is shared. You can revoke any permission at any time; future access is blocked immediately.',
-    doctorAccess: 'Allow assigned doctor access', doctorAccessDesc: 'Allows your selected doctor to view your basic profile and assigned device details. Medical information stays hidden until you grant the separate medical-data permission.',
-    developerAccess: 'Share device data with developer', developerAccessDesc: 'Allows the developer to see technical device details needed for diagnostics and maintenance only — never your personal or medical information.',
-    medicalConsent: 'Medical data consent', medicalConsentDesc: 'Separately allows your assigned doctor to view amputation details, medical notes, follow-up information, and medical documents.',
-    usageConsent: 'Usage data consent', usageConsentDesc: 'Allows your assigned doctor to view usage goals, preferred activities, and your satisfaction rating when available.',
+    privacyIntro: 'You control your information. Each permission is separate and can be turned off at any time. Changing the assigned doctor or device first revokes the previous recipient’s access.',
+    doctorAccess: 'Allow assigned doctor access', doctorAccessDesc: 'Allows the doctor saved in your profile to view your basic profile and assigned prosthetic details. Medical notes and documents stay hidden unless you separately enable Medical Data Consent.',
+    developerAccess: 'Share device data with developer', developerAccessDesc: 'Allows the developer to view device identification and technical diagnostics needed for troubleshooting and maintenance only. It does not provide access to your name, contact details, or medical records.',
+    medicalConsent: 'Medical data consent', medicalConsentDesc: 'Allows the doctor saved in your profile to view amputation details, medical notes, follow-up information, and uploaded medical documents. Doctor Access must be enabled first.',
+    usageConsent: 'Usage data consent', usageConsentDesc: 'Allows the doctor saved in your profile to view device-use goals, preferred activities, and your latest satisfaction rating when available. Doctor Access must be enabled first.',
     consentHistory: 'Consent history', noConsentHistory: 'No permissions have changed yet. Updates will appear here with their date and time.',
     granted: 'Granted', revoked: 'Revoked', documentsSection: 'Medical documents',
     documentsIntro: 'Keep medical reports, rehabilitation reports, and prescriptions in one private place. Document access is separate from profile access.',
@@ -1447,11 +1452,15 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     privacyNote: 'Doctors see basic profile details only after Doctor Access. Medical records and documents need separate Medical Data Consent. Developers can see technical device information only.',
     doctorRequired: 'Choose an assigned doctor before enabling doctor access.',
     assignedDoctorRequired: 'A doctor must be assigned before this permission can be enabled.',
-    selectDoctorForAccess: 'Choose and save an assigned doctor before sharing information with the doctor.',
-    enableDoctorFirst: 'Enable Doctor Access first. Medical and usage permissions are separate and remain off until then.',
-    doctorChanged: 'Your assigned doctor changed. Previous doctor permissions were revoked; enable Doctor Access again for the new doctor.',
-    deviceSerialRequired: 'Add and save the device serial number before enabling developer access.',
+    selectDoctorForAccess: 'Choose and save an assigned doctor first. A newly selected doctor cannot view your information until Doctor Access is enabled.',
+    enableDoctorFirst: 'Enable Doctor Access first. You can then choose separately whether to share medical information and usage information.',
+    doctorChanged: 'Your doctor selection has not been saved. Save the assignment to revoke the previous doctor’s access, then enable access for the new doctor.',
+    deviceSerialRequired: 'Enter and save the device serial number before enabling Developer Access.',
     prototypePrivacy: 'NEUROGRIP is a graduation-project prototype, not a certified medical-record system. Use fictional test data only; do not upload real patient or sensitive medical information.',
+    saveAssignedDoctor: 'Save assigned doctor', saveDeviceSerial: 'Save device details',
+    doctorAssignmentSaved: 'Assigned doctor saved. You can now enable Doctor Access. Any access held by the previous doctor has been revoked.',
+    deviceSerialSaved: 'Device serial number saved. You can now enable Developer Access. Any permission tied to the previous serial number has been revoked.',
+    deviceSerialChanged: 'The device serial number has changed but is not saved yet. Save the device details first; this will revoke the previous developer access.',
     unknownError: 'Something went wrong. Please try again.',
   }
   const updateDetail = <K extends keyof PatientProfileData>(key: K, value: PatientProfileData[K]) => setDetails((current) => ({ ...current, [key]: value }))
@@ -1476,6 +1485,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
         if (!active) return
         setDetails({ ...emptyPatientProfileData, ...data.profile, consents: { ...emptyPatientProfileData.consents, ...(data.profile?.consents || {}) } })
         setSavedAssignedDoctorId(data.profile?.assignedDoctorId || '')
+        setSavedDeviceSerialNumber(data.profile?.deviceSerialNumber || '')
         setConsentHistory(data.consentHistory || [])
         setDocuments(data.documents || [])
         setLatestFeedback(data.latestFeedback || null)
@@ -1512,6 +1522,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       }
       setDetails(savedProfile)
       setSavedAssignedDoctorId(savedProfile.assignedDoctorId || '')
+      setSavedDeviceSerialNumber(savedProfile.deviceSerialNumber || '')
       if (data.consentHistory) setConsentHistory(data.consentHistory)
       onLanguageChange(data.profile.preferredLanguage)
       setDetailsNotice(words.detailSaved)
@@ -1522,6 +1533,18 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     } finally {
       setDetailsBusy(false)
     }
+  }
+
+  const saveConsentPrerequisite = async (kind: 'doctor' | 'device') => {
+    setDetailsError('')
+    setDetailsNotice('')
+    if (kind === 'doctor' && !details.assignedDoctorId) {
+      setDetailsError(words.doctorRequired)
+      return
+    }
+    const savedProfile = await savePatientDetails()
+    if (!savedProfile) return
+    setDetailsNotice(kind === 'doctor' ? words.doctorAssignmentSaved : words.deviceSerialSaved)
   }
 
   const submitProfile = async (event: FormEvent<HTMLFormElement>) => {
@@ -1947,9 +1970,20 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
           </div>
           <div className="profile-consent-hints">
             {!details.assignedDoctorId && <p>{words.selectDoctorForAccess}</p>}
-            {details.assignedDoctorId && details.assignedDoctorId !== savedAssignedDoctorId && <p>{words.doctorChanged}</p>}
+            {details.assignedDoctorId && details.assignedDoctorId !== savedAssignedDoctorId && (
+              <div className="profile-consent-hint-action">
+                <p>{words.doctorChanged}</p>
+                <button className="profile-consent-save" type="button" disabled={detailsBusy || detailsLoading || consentBusy} onClick={() => void saveConsentPrerequisite('doctor')}><Check size={14} />{words.saveAssignedDoctor}</button>
+              </div>
+            )}
             {details.assignedDoctorId && details.assignedDoctorId === savedAssignedDoctorId && !details.consents.doctorAccess && <p>{words.enableDoctorFirst}</p>}
             {!details.deviceSerialNumber.trim() && <p>{words.deviceSerialRequired}</p>}
+            {details.deviceSerialNumber.trim() !== savedDeviceSerialNumber.trim() && (
+              <div className="profile-consent-hint-action">
+                <p>{words.deviceSerialChanged}</p>
+                <button className="profile-consent-save" type="button" disabled={detailsBusy || detailsLoading || consentBusy} onClick={() => void saveConsentPrerequisite('device')}><Check size={14} />{words.saveDeviceSerial}</button>
+              </div>
+            )}
           </div>
           <div className="profile-history">
             <h3>{words.consentHistory}</h3>
