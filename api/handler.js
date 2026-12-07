@@ -744,20 +744,15 @@ async function handleRequest(req, res) {
     const name = cleanText(body.name, 80);
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
-    const inviteCode = typeof body.inviteCode === "string" ? body.inviteCode.trim() : "";
     const phone = cleanText(body.phone, 30);
-    const preferredHand = body.preferredHand === "left" ? "left" : body.preferredHand === "right" ? "right" : "right";
+    // Preferred hand is collected only for patients. Team accounts use a neutral default.
+    const preferredHand = role === "patient" && body.preferredHand === "left" ? "left" : "right";
     if (!["patient", "doctor", "developer"].includes(role)) return sendJson(res, 400, { code: "invalid_role" });
     if (phone && !/^[+0-9().\s-]{7,30}$/.test(phone)) return sendJson(res, 400, { code: "invalid_phone" });
     if (body.acceptTerms !== true) return sendJson(res, 400, { code: "terms_required" });
     if (name.length < 2) return sendJson(res, 400, { code: "invalid_name" });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return sendJson(res, 400, { code: "invalid_email" });
     if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) return sendJson(res, 400, { code: "weak_password" });
-    if (role === "doctor" && !process.env.DOCTOR_INVITE_CODE) return sendJson(res, 403, { code: "invite_not_configured" });
-    if (role === "developer" && !process.env.DEVELOPER_INVITE_CODE) return sendJson(res, 403, { code: "invite_not_configured" });
-    if (role === "doctor" && !secureEqual(inviteCode, process.env.DOCTOR_INVITE_CODE)) return sendJson(res, 403, { code: "invalid_invite" });
-    if (role === "developer" && !secureEqual(inviteCode, process.env.DEVELOPER_INVITE_CODE)) return sendJson(res, 403, { code: "invalid_invite" });
-
     const passwordRecord = await makePasswordRecord(password);
     const account = { id: "user-" + randomUUID(), role, name, email, profile_phone: phone || null, preferred_hand: preferredHand };
     try {
