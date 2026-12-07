@@ -1094,29 +1094,8 @@ function PageHeading({ eyebrow, title, desc, t }: { eyebrow?: string; title: str
 }
 
 function Dashboard({ t, goTo, fullName, battery, deviceConnected, onBatteryLevelChange, onChargingChange }: { t: (key: string) => string; goTo: (page: Page) => void; fullName: string; battery: BatteryState; deviceConnected: boolean | null; onBatteryLevelChange: (level: number) => void; onChargingChange: (charging: boolean) => void }) {
-  const [patientSummary, setPatientSummary] = useState<PatientProfileData>(emptyPatientProfileData)
-  const [patientSummaryLoading, setPatientSummaryLoading] = useState(true)
-  const [doctorName, setDoctorName] = useState('')
   const firstName = fullName.trim().split(/\s+/)[0]
-  const hasDeviceInformation = Boolean(patientSummary.deviceName || patientSummary.deviceModel || patientSummary.deviceSerialNumber)
-  const hasDeviceDetails = Boolean(patientSummary.deviceSerialNumber.trim())
   const connectionState = deviceConnected === true ? 'connected' : deviceConnected === false ? 'offline' : 'pending'
-
-  useEffect(() => {
-    let active = true
-    Promise.all([
-      fetch('/api/patient/profile', { cache: 'no-store' }).then(async (response) => response.ok ? await response.json() as { profile?: PatientProfileData } : null).catch(() => null),
-      fetch('/api/patient/doctors', { cache: 'no-store' }).then(async (response) => response.ok ? await response.json() as { doctors?: DoctorOption[] } : null).catch(() => null),
-    ]).then(([profileData, doctorData]) => {
-      if (!active) return
-      const next = { ...emptyPatientProfileData, ...(profileData?.profile || {}) }
-      setPatientSummary(next)
-      setDoctorName(doctorData?.doctors?.find((doctor) => doctor.id === next.assignedDoctorId)?.name || '')
-    }).finally(() => {
-      if (active) setPatientSummaryLoading(false)
-    })
-    return () => { active = false }
-  }, [])
 
   return (
     <div className="patient-dashboard">
