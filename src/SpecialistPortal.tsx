@@ -9,18 +9,13 @@ import {
 type Language = 'en' | 'ar'
 type Role = 'doctor' | 'developer'
 type Tab = 'overview' | 'patients' | 'reports' | 'diagnostics' | 'logs'
-type Outcome = 'independent' | 'assisted' | 'notYet'
-type TrainingAttempt = { id: string; task: string; outcome: Outcome; date: string }
 type PatientCase = {
   id: string
   code: string
   deviceType: string
   side: 'left' | 'right'
-  progress: number
-  lastSession: string
   followUp: string
   notes: string
-  attempts: TrainingAttempt[]
 }
 type DeviceTelemetry = {
   connected: boolean
@@ -46,21 +41,20 @@ const copy: Record<Language, Record<string, string>> = {
   en: {
     title: 'Specialist Portal', subtitle: 'A dedicated workspace for the clinical and technical team supporting NEUROGRIP users.',
     chooseRole: 'Choose your workspace', chooseRoleDesc: 'Open the view that matches your responsibility. These are separate prototype views, not authenticated accounts yet.',
-    doctor: 'Doctor / Clinician', doctorDesc: 'Review patient progress, training history, follow-up dates, and clinical notes.',
+    doctor: 'Doctor / Clinician', doctorDesc: 'Review shared patient records, upcoming follow-ups, clinical notes, and medical documents.',
     developer: 'Developer / Engineer', developerDesc: 'Review device connectivity, sensor status, battery telemetry, and diagnostic events.',
     openDoctor: 'Open doctor workspace', openDeveloper: 'Open developer workspace', demo: 'Prototype preview', demoWarning: 'Demo environment: sample cases are fictional and are stored only in this browser. Do not enter real patient identifiers or sensitive clinical information. Secure accounts and shared records require a backend.',
     doctorWorkspace: 'Clinical workspace', developerWorkspace: 'Technical workspace', switchRole: 'Switch workspace', signOut: 'Exit portal',
     overview: 'Overview', patients: 'Patients', reports: 'Reports', diagnostics: 'Diagnostics', logs: 'Device logs',
     deviceOverview: 'Device status summary', doctorIntro: 'Review care activity and keep follow-up information organised.', developerIntro: 'Inspect the device bridge and review the latest telemetry received by this browser.',
-    activeCases: 'Cases in workspace', followUps: 'Upcoming follow-ups', recordedAttempts: 'Training records', avgProgress: 'Average progress',
+    activeCases: 'Cases in workspace', followUps: 'Upcoming follow-ups',
     recentCases: 'Recent cases', viewAll: 'View all patients', openCase: 'Open case', searchCases: 'Search by patient code', addCase: 'Add patient case',
     patientCode: 'Patient code', deviceType: 'Prosthesis / device type', limbSide: 'Affected side', left: 'Left', right: 'Right', createCase: 'Create case', cancel: 'Cancel',
     noPatients: 'No cases found', noPatientsDesc: 'Try another code or add a new case to this local prototype.',
-    caseDetails: 'Patient case', backToPatients: 'Back to patients', progress: 'Training progress', latestSession: 'Last recorded session', nextFollowUp: 'Next follow-up',
+    caseDetails: 'Patient case', backToPatients: 'Back to patients', nextFollowUp: 'Next follow-up',
     clinicalNotes: 'Clinical notes', notesHint: 'Add a follow-up note for this demo case…', saveNotes: 'Save case updates', savedLocal: 'Saved in this browser',
-    trainingHistory: 'Training history', task: 'Activity', outcome: 'Outcome', date: 'Date', independent: 'Independent', assisted: 'Needed help', notYet: 'Not yet',
-    selectCase: 'Select a patient case', reportTitle: 'Progress report', printReport: 'Print / Save PDF', exportCsv: 'Export CSV',
-    reportDisclaimer: 'This report summarises locally stored prototype data. It is not a medical record or a validated clinical assessment.',
+    selectCase: 'Select a patient case', reportTitle: 'Patient follow-up report', printReport: 'Print / Save PDF',
+    reportDisclaimer: 'This prototype summary includes device details, the next follow-up date, and clinical notes. It is not a medical record or a validated clinical assessment.',
     downloadDocument: 'Download',
     satisfaction: 'Patient satisfaction', amputationDetails: 'Amputation details', amputationDate: 'Amputation date', affectedHand: 'Affected hand', medicalNotShared: 'Medical information has not been shared.', usageNotShared: 'Usage information has not been shared.', medicalConsentNeeded: 'Medical data consent is required to view documents.',
     sharedPatientRecords: 'Patients who shared their records', noSharedPatients: 'No patient records have been shared with this account yet.', consentRequired: 'Patient consent and assigned-doctor selection are required before records appear here.', medicalSummary: 'Medical summary', openDocuments: 'View medical documents', documentsCount: 'Documents', sharedDevices: 'Devices shared for technical support', noSharedDevices: 'No devices have been shared with the developer yet.', deviceReference: 'Technical reference', serialNumber: 'Serial number', assignmentDate: 'Assignment date', deviceStatus: 'Device status', refresh: 'Refresh records', usagePrivacy: 'Only device details needed for technical support are shown. Personal and medical patient information is not sent to this workspace.',
@@ -75,22 +69,21 @@ const copy: Record<Language, Record<string, string>> = {
   ar: {
     title: 'بوابة المختصين', subtitle: 'مساحة مخصصة للفريق الطبي والفريق التقني المسؤول عن دعم مستخدمي NEUROGRIP.',
     chooseRole: 'اختار مساحة العمل', chooseRoleDesc: 'افتح الواجهة المناسبة لمسؤوليتك. دي واجهات منفصلة في النموذج الحالي وليست حسابات موثّقة بعد.',
-    doctor: 'الدكتور / الأخصائي', doctorDesc: 'راجع تقدم الحالة وسجل التدريب ومواعيد المتابعة والملاحظات الطبية.',
+    doctor: 'الدكتور / الأخصائي', doctorDesc: 'راجع ملفات المرضى ومواعيد المتابعة القادمة والملاحظات الطبية والمستندات المشتركة.',
     developer: 'المطوّر / المهندس', developerDesc: 'راجع اتصال الجهاز وحالة الحساسات والبطارية وأحداث التشخيص.',
     openDoctor: 'فتح مساحة الدكتور', openDeveloper: 'فتح مساحة المطوّر', demo: 'معاينة تجريبية',
     demoWarning: 'بيئة تجريبية: الحالات المعروضة افتراضية وتُحفظ داخل هذا المتصفح فقط. لا تدخل بيانات تعريفية حقيقية أو معلومات طبية حساسة. إنشاء حسابات آمنة ومشاركة السجلات يتطلب Backend.',
     doctorWorkspace: 'مساحة المتابعة الطبية', developerWorkspace: 'مساحة المتابعة التقنية', switchRole: 'تغيير مساحة العمل', signOut: 'الخروج من البوابة',
     overview: 'نظرة عامة', patients: 'الحالات', reports: 'التقارير', diagnostics: 'تشخيص الجهاز', logs: 'سجل الجهاز',
     deviceOverview: 'ملخص حالة الجهاز', doctorIntro: 'راجع نشاط المتابعة ونظّم معلومات الزيارات القادمة.', developerIntro: 'افحص جسر الاتصال وراجع آخر بيانات الجهاز التي وصلت لهذا المتصفح.',
-    activeCases: 'الحالات في النظام', followUps: 'المتابعات القادمة', recordedAttempts: 'سجلات التدريب', avgProgress: 'متوسط التقدم',
+    activeCases: 'الحالات في النظام', followUps: 'المتابعات القادمة',
     recentCases: 'أحدث الحالات', viewAll: 'عرض كل الحالات', openCase: 'فتح الملف', searchCases: 'ابحث بكود الحالة', addCase: 'إضافة حالة',
     patientCode: 'كود الحالة', deviceType: 'نوع الطرف / الجهاز', limbSide: 'الجانب', left: 'الأيسر', right: 'الأيمن', createCase: 'إنشاء الحالة', cancel: 'إلغاء',
     noPatients: 'لم يتم العثور على حالات', noPatientsDesc: 'جرّب كودًا آخر أو أضف حالة جديدة إلى النموذج المحلي.',
-    caseDetails: 'ملف الحالة', backToPatients: 'العودة للحالات', progress: 'تقدم التدريب', latestSession: 'آخر جلسة مسجلة', nextFollowUp: 'المتابعة القادمة',
+    caseDetails: 'ملف الحالة', backToPatients: 'العودة للحالات', nextFollowUp: 'المتابعة القادمة',
     clinicalNotes: 'ملاحظات المتابعة', notesHint: 'اكتب ملاحظة متابعة لهذه الحالة التجريبية…', saveNotes: 'حفظ تحديثات الحالة', savedLocal: 'تم الحفظ على هذا المتصفح',
-    trainingHistory: 'سجل التدريب', task: 'النشاط', outcome: 'النتيجة', date: 'التاريخ', independent: 'بدون مساعدة', assisted: 'احتاج مساعدة', notYet: 'لم يتم بعد',
-    selectCase: 'اختار ملف حالة', reportTitle: 'تقرير التقدم', printReport: 'طباعة / حفظ PDF', exportCsv: 'تصدير CSV',
-    reportDisclaimer: 'هذا التقرير يلخص بيانات النموذج المحفوظة محليًا. ليس ملفًا طبيًا ولا تقييمًا سريريًا معتمدًا.',
+    selectCase: 'اختار ملف حالة', reportTitle: 'تقرير متابعة الحالة', printReport: 'طباعة / حفظ PDF',
+    reportDisclaimer: 'يلخص هذا التقرير التجريبي بيانات الجهاز وموعد المتابعة القادم والملاحظات الطبية. ولا يُعد ملفًا طبيًا أو تقييمًا سريريًا معتمدًا.',
     downloadDocument: 'تحميل',
     satisfaction: 'رضا المريض', amputationDetails: 'تفاصيل البتر', amputationDate: 'تاريخ البتر', affectedHand: 'اليد المصابة', medicalNotShared: 'المعلومات الطبية لم تتم مشاركتها.', usageNotShared: 'بيانات الاستخدام لم تتم مشاركتها.', medicalConsentNeeded: 'تحتاج إلى موافقة مشاركة البيانات الطبية لعرض المستندات.',
     sharedPatientRecords: 'المرضى الذين شاركوا ملفاتهم', noSharedPatients: 'لم يشارك أي مريض ملفه مع هذا الحساب حتى الآن.', consentRequired: 'يجب أن يختارك المريض كدكتور مسؤول ويوافق على مشاركة البيانات قبل ظهور ملفه هنا.', medicalSummary: 'الملخص الطبي', openDocuments: 'عرض المستندات الطبية', documentsCount: 'المستندات', sharedDevices: 'الأجهزة المشاركة للدعم التقني', noSharedDevices: 'لم تتم مشاركة أي أجهزة مع المطوّر حتى الآن.', deviceReference: 'مرجع تقني', serialNumber: 'الرقم التسلسلي', assignmentDate: 'تاريخ التسليم', deviceStatus: 'حالة الجهاز', refresh: 'تحديث السجلات', usagePrivacy: 'تظهر هنا بيانات الجهاز اللازمة للدعم التقني فقط. لا يتم إرسال البيانات الشخصية أو الطبية للمريض إلى مساحة المطوّر.',
@@ -106,30 +99,16 @@ const copy: Record<Language, Record<string, string>> = {
 
 const demoCases: PatientCase[] = [
   {
-    id: 'case-ng-024', code: 'NG-024', deviceType: 'Myoelectric forearm hand', side: 'left', progress: 72,
-    lastSession: '2026-11-16', followUp: '2026-11-24', notes: 'Demo note: review comfortable grasp release and skin check at next visit.',
-    attempts: [
-      { id: 'a-024-1', task: 'Cup practice', outcome: 'independent', date: '2026-11-16' },
-      { id: 'a-024-2', task: 'Spoon practice', outcome: 'assisted', date: '2026-11-14' },
-      { id: 'a-024-3', task: 'Phone hold', outcome: 'independent', date: '2026-11-12' },
-    ],
+    id: 'case-ng-024', code: 'NG-024', deviceType: 'Myoelectric forearm hand', side: 'left',
+    followUp: '2026-11-24', notes: 'Demo note: review device comfort, fit, and skin condition at the next visit.',
   },
   {
-    id: 'case-ng-018', code: 'NG-018', deviceType: 'Myoelectric hand', side: 'right', progress: 54,
-    lastSession: '2026-11-15', followUp: '2026-11-21', notes: 'Demo note: continue short, supervised grasp practice with lightweight objects.',
-    attempts: [
-      { id: 'a-018-1', task: 'Soft object pickup', outcome: 'assisted', date: '2026-11-15' },
-      { id: 'a-018-2', task: 'Cup practice', outcome: 'notYet', date: '2026-11-13' },
-    ],
+    id: 'case-ng-018', code: 'NG-018', deviceType: 'Myoelectric hand', side: 'right',
+    followUp: '2026-11-21', notes: 'Demo note: review device fit and any concerns reported by the patient.',
   },
   {
-    id: 'case-ng-031', code: 'NG-031', deviceType: 'Myoelectric forearm hand', side: 'left', progress: 88,
-    lastSession: '2026-11-17', followUp: '2026-11-28', notes: 'Demo note: discuss progression to the next approved daily activity.',
-    attempts: [
-      { id: 'a-031-1', task: 'Phone hold', outcome: 'independent', date: '2026-11-17' },
-      { id: 'a-031-2', task: 'Cup practice', outcome: 'independent', date: '2026-11-15' },
-      { id: 'a-031-3', task: 'Spoon practice', outcome: 'independent', date: '2026-11-12' },
-    ],
+    id: 'case-ng-031', code: 'NG-031', deviceType: 'Myoelectric forearm hand', side: 'left',
+    followUp: '2026-11-28', notes: 'Demo note: check comfort, device condition, and patient questions at follow-up.',
   },
 ]
 
@@ -138,7 +117,22 @@ function readCases(userId: string): PatientCase[] {
     const raw = localStorage.getItem(`neurogrip:${userId}:doctor-cases`)
     if (!raw) return demoCases
     const parsed = JSON.parse(raw) as unknown
-    return Array.isArray(parsed) ? parsed as PatientCase[] : demoCases
+    if (!Array.isArray(parsed)) return demoCases
+
+    // Keep only clinical follow-up fields when migrating older browser-saved cases.
+    return parsed.flatMap((value): PatientCase[] => {
+      if (!value || typeof value !== 'object') return []
+      const item = value as Record<string, unknown>
+      if (typeof item.id !== 'string' || typeof item.code !== 'string') return []
+      return [{
+        id: item.id,
+        code: item.code,
+        deviceType: typeof item.deviceType === 'string' ? item.deviceType : 'Myoelectric hand',
+        side: item.side === 'left' ? 'left' : 'right',
+        followUp: typeof item.followUp === 'string' ? item.followUp : '',
+        notes: typeof item.notes === 'string' ? item.notes : '',
+      }]
+    })
   } catch {
     return demoCases
   }
@@ -149,23 +143,6 @@ function formatDate(value: string, language: Language, fallback: string): string
   const date = new Date(`${value}T12:00:00`)
   if (Number.isNaN(date.getTime())) return value
   return date.toLocaleDateString(language === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-}
-
-function exportCsv(patient: PatientCase) {
-  const rows = [
-    ['Patient code', 'Device type', 'Side', 'Progress', 'Activity', 'Outcome', 'Date'],
-    ...patient.attempts.map((attempt) => [patient.code, patient.deviceType, patient.side, `${patient.progress}%`, attempt.task, attempt.outcome, attempt.date]),
-  ]
-  const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\r\n')
-  const blob = new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `${patient.code.toLowerCase()}-progress-report.csv`
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  URL.revokeObjectURL(url)
 }
 
 export default function SpecialistPortal({ role, userId, language, batteryLevel, batterySource }: {
@@ -201,8 +178,6 @@ export default function SpecialistPortal({ role, userId, language, batteryLevel,
   const selectedCase = cases.find((item) => item.id === selectedId) ?? null
   const reportCase = cases.find((item) => item.id === reportId) ?? cases[0] ?? null
   const filteredCases = useMemo(() => cases.filter((item) => item.code.toLowerCase().includes(search.trim().toLowerCase())), [cases, search])
-  const totalAttempts = cases.reduce((sum, item) => sum + item.attempts.length, 0)
-  const averageProgress = cases.length ? Math.round(cases.reduce((sum, item) => sum + item.progress, 0) / cases.length) : 0
   const now = new Date()
   const upcomingCount = cases.filter((item) => item.followUp && new Date(`${item.followUp}T23:59:59`) >= now).length
 
@@ -320,7 +295,7 @@ export default function SpecialistPortal({ role, userId, language, batteryLevel,
     if (!code || cases.some((item) => item.code.toLowerCase() === code.toLowerCase())) return
     const newCase: PatientCase = {
       id: `case-${Date.now()}`, code, deviceType: newDevice.trim() || 'Myoelectric hand', side: newSide,
-      progress: 0, lastSession: '', followUp: '', notes: '', attempts: [],
+      followUp: '', notes: '',
     }
     setCases((current) => [newCase, ...current])
     setSelectedId(newCase.id)
@@ -355,12 +330,10 @@ export default function SpecialistPortal({ role, userId, language, batteryLevel,
 
           {role === 'doctor' && tab === 'overview' && (
             <>
-              <div className="specialist-stats-grid">
+              <div className="specialist-stats-grid doctor-stats">
                 <StatCard icon={<Users size={19} />} label={t('sharedPatientRecords')} value={sharedPatients.length} caption={t('consentRequired')} />
                 <StatCard icon={<Users size={19} />} label={t('activeCases')} value={cases.length} />
                 <StatCard icon={<CalendarDays size={19} />} label={t('followUps')} value={upcomingCount} />
-                <StatCard icon={<ClipboardList size={19} />} label={t('recordedAttempts')} value={totalAttempts} />
-                <StatCard icon={<Activity size={19} />} label={t('avgProgress')} value={`${averageProgress}%`} />
               </div>
               <SharedPatientsPanel patients={sharedPatients} loading={sharedLoading} error={sharedError} sharedDocs={sharedDocs} onDocuments={showPatientDocuments} onDownload={downloadSharedDocument} t={t} language={language} />
               <section className="specialist-panel">
@@ -375,14 +348,17 @@ export default function SpecialistPortal({ role, userId, language, batteryLevel,
               {selectedCase ? (
                 <section className="specialist-case-detail">
                   <div className="specialist-panel-heading case-detail-heading"><div><button className="specialist-back-button" onClick={() => setSelectedId(null)}><ArrowLeft size={14} />{t('backToPatients')}</button><h2>{t('caseDetails')} · {selectedCase.code}</h2></div><span className="specialist-sample-tag">{t('sampleLabel')}</span></div>
-                  <div className="specialist-case-facts"><Fact label={t('deviceType')} value={selectedCase.deviceType} /><Fact label={t('limbSide')} value={t(selectedCase.side)} /><Fact label={t('latestSession')} value={dateOf(selectedCase.lastSession)} /><Fact label={t('nextFollowUp')} value={dateOf(selectedCase.followUp)} /></div>
-                  <div className="specialist-progress-block"><div><span>{t('progress')}</span><strong>{selectedCase.progress}%</strong></div><div className="specialist-progress-track"><span style={{ width: `${selectedCase.progress}%` }} /></div></div>
-                  <div className="specialist-two-column">
-                    <div className="specialist-subpanel"><div className="specialist-panel-heading"><h3>{t('trainingHistory')}</h3><span>{selectedCase.attempts.length}</span></div><AttemptList attempts={selectedCase.attempts} t={t} dateOf={dateOf} /></div>
-                    <form className="specialist-subpanel specialist-notes-form" onSubmit={saveUpdates}>
-                      <h3>{t('clinicalNotes')}</h3><label>{t('nextFollowUp')}<input type="date" value={followUpDraft} onChange={(event) => setFollowUpDraft(event.target.value)} /></label><label>{t('clinicalNotes')}<textarea rows={5} value={notesDraft} onChange={(event) => setNotesDraft(event.target.value)} placeholder={t('notesHint')} /></label><div className="specialist-form-footer"><button className="specialist-primary-button" type="submit"><Save size={15} />{t('saveNotes')}</button>{saved && <span className="specialist-saved"><CheckCircle2 size={14} />{t('savedLocal')}</span>}</div>
-                    </form>
+                  <div className="specialist-case-facts">
+                    <Fact label={t('deviceType')} value={selectedCase.deviceType} />
+                    <Fact label={t('limbSide')} value={t(selectedCase.side)} />
+                    <Fact label={t('nextFollowUp')} value={dateOf(selectedCase.followUp)} />
                   </div>
+                  <form className="specialist-subpanel specialist-notes-form" onSubmit={saveUpdates}>
+                    <h3>{t('clinicalNotes')}</h3>
+                    <label>{t('nextFollowUp')}<input type="date" value={followUpDraft} onChange={(event) => setFollowUpDraft(event.target.value)} /></label>
+                    <label>{t('clinicalNotes')}<textarea rows={5} value={notesDraft} onChange={(event) => setNotesDraft(event.target.value)} placeholder={t('notesHint')} /></label>
+                    <div className="specialist-form-footer"><button className="specialist-primary-button" type="submit"><Save size={15} />{t('saveNotes')}</button>{saved && <span className="specialist-saved"><CheckCircle2 size={14} />{t('savedLocal')}</span>}</div>
+                  </form>
                   <div className="specialist-disclaimer compact-disclaimer"><AlertTriangle size={17} /><p>{t('demoWarning')}</p></div>
                 </section>
               ) : (
@@ -403,8 +379,8 @@ export default function SpecialistPortal({ role, userId, language, batteryLevel,
             <section className="specialist-panel specialist-report-panel">
               <div className="specialist-panel-heading"><div><h2>{t('reportTitle')}</h2><p>{t('reportDisclaimer')}</p></div><span className="specialist-sample-tag">{t('sampleLabel')}</span></div>
               <label className="specialist-report-select">{t('selectCase')}<select value={reportCase?.id ?? ''} onChange={(event) => setReportId(event.target.value)}>{cases.map((item) => <option value={item.id} key={item.id}>{item.code}</option>)}</select></label>
-              {reportCase ? <div className="specialist-print-area"><div className="specialist-report-head"><div><span>NEUROGRIP</span><h3>{t('reportTitle')}</h3></div><strong>{reportCase.code}</strong></div><div className="specialist-case-facts"><Fact label={t('deviceType')} value={reportCase.deviceType} /><Fact label={t('limbSide')} value={t(reportCase.side)} /><Fact label={t('progress')} value={`${reportCase.progress}%`} /><Fact label={t('nextFollowUp')} value={dateOf(reportCase.followUp)} /></div><h3 className="specialist-report-subtitle">{t('trainingHistory')}</h3><AttemptList attempts={reportCase.attempts} t={t} dateOf={dateOf} /><div className="specialist-report-notes"><strong>{t('clinicalNotes')}</strong><p>{reportCase.notes || '—'}</p></div></div> : <div className="specialist-empty"><Users size={24} /><span>{t('noPatients')}</span></div>}
-              {reportCase && <div className="specialist-form-footer report-actions"><button className="specialist-primary-button" onClick={() => window.print()}><Printer size={15} />{t('printReport')}</button><button className="specialist-ghost-button" onClick={() => exportCsv(reportCase)}><Download size={15} />{t('exportCsv')}</button></div>}
+              {reportCase ? <div className="specialist-print-area"><div className="specialist-report-head"><div><span>NEUROGRIP</span><h3>{t('reportTitle')}</h3></div><strong>{reportCase.code}</strong></div><div className="specialist-case-facts"><Fact label={t('deviceType')} value={reportCase.deviceType} /><Fact label={t('limbSide')} value={t(reportCase.side)} /><Fact label={t('nextFollowUp')} value={dateOf(reportCase.followUp)} /></div><div className="specialist-report-notes"><strong>{t('clinicalNotes')}</strong><p>{reportCase.notes || '—'}</p></div></div> : <div className="specialist-empty"><Users size={24} /><span>{t('noPatients')}</span></div>}
+              {reportCase && <div className="specialist-form-footer report-actions"><button className="specialist-primary-button" onClick={() => window.print()}><Printer size={15} />{t('printReport')}</button></div>}
             </section>
           )}
 
@@ -519,11 +495,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 function CaseList({ cases, onSelect, t, dateOf }: { cases: PatientCase[]; onSelect: (id: string) => void; t: (key: string) => string; dateOf: (value: string) => string }) {
-  return <div className="specialist-case-list">{cases.map((item) => <article className="specialist-case-row" key={item.id}><div className="specialist-case-avatar"><UserRound size={19} /></div><div className="specialist-case-copy"><strong>{item.code}</strong><span>{item.deviceType} · {t(item.side)} · {t('latestSession')}: {dateOf(item.lastSession)}</span><div className="specialist-mini-progress"><i><b style={{ width: `${item.progress}%` }} /></i><small>{item.progress}%</small></div></div><button className="specialist-open-case" onClick={() => onSelect(item.id)}>{t('openCase')} <ArrowLeft size={14} /></button></article>)}</div>
-}
-
-function AttemptList({ attempts, t, dateOf }: { attempts: TrainingAttempt[]; t: (key: string) => string; dateOf: (value: string) => string }) {
-  return attempts.length ? <div className="specialist-attempt-list">{attempts.map((attempt) => <div className="specialist-attempt-row" key={attempt.id}><div><strong>{attempt.task}</strong><small>{dateOf(attempt.date)}</small></div><span className={`specialist-outcome ${attempt.outcome}`}>{t(attempt.outcome)}</span></div>)}</div> : <div className="specialist-empty compact-empty"><ClipboardList size={22} /><span>{t('noEvents')}</span></div>
+  return <div className="specialist-case-list">{cases.map((item) => <article className="specialist-case-row" key={item.id}><div className="specialist-case-avatar"><UserRound size={19} /></div><div className="specialist-case-copy"><strong>{item.code}</strong><span>{item.deviceType} · {t(item.side)} · {t('nextFollowUp')}: {dateOf(item.followUp)}</span></div><button className="specialist-open-case" onClick={() => onSelect(item.id)}>{t('openCase')} <ArrowLeft size={14} /></button></article>)}</div>
 }
 
 function DeviceStatus({ telemetry, t }: { telemetry: DeviceTelemetry; t: (key: string) => string }) {
