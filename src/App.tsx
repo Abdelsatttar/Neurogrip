@@ -25,9 +25,11 @@ const dictionary: Record<Language, Record<string, string>> = {
   en: {
     dashboard: 'Dashboard', learning: 'How to Use', specialist: 'Specialist Portal', supportCenter: 'Support & Communication', profile: 'My Profile', settings: 'Settings',
     welcome: 'Welcome to NEUROGRIP', subtitle: 'Your smart prosthetic hand companion — here to help you learn, practice, and feel confident.',
-    watchDemo: 'How to Use', device: 'Hand connection', notConnected: 'Not connected',
+    watchDemo: 'Open How to Use', device: 'Hand connection', notConnected: 'Not connected',
     batteryTitle: 'Hand battery', batteryDemo: 'Example reading', batteryLive: 'From connected hand', batteryGood: 'Battery level is healthy', batteryLow: 'Low battery — please recharge', charging: 'Charging', notCharging: 'Not charging', adjustBattery: 'Change example level', batteryDemoNotice: 'This is an example only, not the real battery level of your hand.', batteryLiveNotice: 'This reading comes from your connected hand.', batteryDetails: 'Battery details',
     connectHint: 'Your hand is not connected yet. Ask your support team for help.', learnHow: 'Contact support',
+    dashboardEyebrow: 'YOUR PATIENT SPACE', welcomeBack: 'Welcome back', dashboardIntro: 'Your hand, helpful guidance, and support — all in one place.', careReminder: 'Use during supervised sessions',
+    dashboardHeroTitle: 'Get to know your NeuroGrip hand', dashboardHeroDesc: 'Start with the short walkthrough, then explore the basic movements and practice safely with your care team.', quickAccess: 'Quick access', quickAccessDesc: 'The things you may need most, just one click away.', howToUseCard: 'How to Use', howToUseCardDesc: 'Watch the walkthrough and learn the basics of your hand.', supportCard: 'Contact support', supportCardDesc: 'Reach your care team whenever you need guidance.', profileCard: 'My profile', profileCardDesc: 'Review your details and preferred hand.', sessionPrep: 'Before your practice session', sessionPrepDesc: 'A few simple checks can help make supervised practice more comfortable.', prepComfortTitle: 'Check comfort', prepComfortDesc: 'Make sure the hand feels comfortable. Tell your care team if something feels wrong.', prepSpaceTitle: 'Prepare your space', prepSpaceDesc: 'Sit at a stable table and use only light, safe objects approved for practice.', prepGuidanceTitle: 'Follow your plan', prepGuidanceDesc: 'Practice with your care team. Stop if you feel pain or notice an unexpected movement.', movementExamples: 'Basic hand movements', movementExamplesDesc: 'The current prototype demonstrates two simple movements.', openHand: 'Open hand', openHandDesc: 'The fingers extend and the palm opens.', fist: 'Gentle fist', fistDesc: 'The fingers curl inward to form a fist.',
     startPracticing: 'Explore movements', viewAll: 'View all', helpful: 'A little guidance goes a long way',
     helpfulDesc: 'Start with the basics, then move at your own pace. You can revisit any lesson whenever you need it.',
 noMedicalAdvice: 'NeuroGrip is a prototype. Use it only during supervised sessions and follow your clinician or project team’s instructions. Stop if you feel pain, discomfort, or unexpected movement.',
@@ -96,9 +98,11 @@ noMedicalAdvice: 'NeuroGrip is a prototype. Use it only during supervised sessio
     dashboard: 'لوحة التحكم', learning: 'طريقة الاستخدام', specialist: 'بوابة المختصين', supportCenter: 'مركز الدعم والتواصل',
     profile: 'ملفي الشخصي', settings: 'الإعدادات',
     welcome: 'أهلاً بك في NEUROGRIP', subtitle: 'رفيقك الذكي لليد الصناعية — يساعدك على التعلم والتدريب واستخدامها بثقة.',
-    watchDemo: 'طريقة الاستخدام', device: 'اتصال اليد', notConnected: 'غير متصل',
+    watchDemo: 'افتح طريقة الاستخدام', device: 'اتصال اليد', notConnected: 'غير متصل',
     batteryTitle: 'بطارية اليد', batteryDemo: 'قراءة توضيحية', batteryLive: 'من اليد المتصلة', batteryGood: 'مستوى البطارية جيد', batteryLow: 'البطارية منخفضة — يُرجى إعادة الشحن', charging: 'جارٍ الشحن', notCharging: 'لا يتم الشحن', adjustBattery: 'تغيير النسبة التوضيحية', batteryDemoNotice: 'هذه نسبة توضيحية فقط وليست مستوى البطارية الحقيقي ليدك.', batteryLiveNotice: 'هذه القراءة قادمة من اليد المتصلة.', batteryDetails: 'تفاصيل البطارية',
     connectHint: 'اليد غير متصلة حاليًا. اطلب المساعدة من فريق الدعم.', learnHow: 'تواصل مع الدعم',
+    dashboardEyebrow: 'مساحة المريض', welcomeBack: 'أهلًا بعودتك', dashboardIntro: 'كل ما تحتاجه للتعرّف على يدك والتدريب بأمان وطلب المساعدة في مكان واحد.', careReminder: 'الاستخدام أثناء جلسات تحت الإشراف',
+    dashboardHeroTitle: 'ابدأ التعرّف على يد NeuroGrip', dashboardHeroDesc: 'شاهد شرح الاستخدام أولًا، ثم تعرّف على الحركات الأساسية وكيفية التدريب بأمان مع فريق الإشراف.', quickAccess: 'وصول سريع', quickAccessDesc: 'الأقسام التي قد تحتاج إليها موجودة هنا بضغطة واحدة.', howToUseCard: 'طريقة الاستخدام', howToUseCardDesc: 'شاهد الشرح وتعرّف على أساسيات استخدام اليد.', supportCard: 'تواصل مع الدعم', supportCardDesc: 'اطلب المساعدة أو الإرشاد من فريقك عند الحاجة.', profileCard: 'ملفي الشخصي', profileCardDesc: 'راجع بياناتك واليد المفضّلة لديك.', sessionPrep: 'قبل جلسة التدريب', sessionPrepDesc: 'خطوات بسيطة تساعدك على بدء جلسة التدريب براحة وأمان.', prepComfortTitle: 'تأكد من الراحة', prepComfortDesc: 'تأكد أن اليد مريحة، وأخبر المختص إذا شعرت بأي مشكلة.', prepSpaceTitle: 'جهّز مكان التدريب', prepSpaceDesc: 'اجلس أمام سطح ثابت واستخدم أغراضًا خفيفة وآمنة وافق عليها فريقك.', prepGuidanceTitle: 'اتبع خطة التدريب', prepGuidanceDesc: 'تدرّب مع فريق الإشراف، وتوقف عند الشعور بألم أو ملاحظة حركة غير متوقعة.', movementExamples: 'حركات اليد الأساسية', movementExamplesDesc: 'النموذج الحالي يوضح حركتين أساسيتين بسيطتين.', openHand: 'فتح اليد', openHandDesc: 'تستقيم الأصابع وتكون راحة اليد مفتوحة.', fist: 'قبضة بسيطة', fistDesc: 'تنثني الأصابع للداخل لتكوين قبضة.',
     startPracticing: 'استكشف الحركات', viewAll: 'عرض الكل', helpful: 'خطوة صغيرة تصنع فرقاً',
     helpfulDesc: 'ابدأ بالأساسيات وتقدم بالسرعة المناسبة لك. يمكنك الرجوع لأي درس وقتما تحتاج.',
 noMedicalAdvice: 'ما زالت NeuroGrip نموذجًا تجريبيًا. استخدمها فقط أثناء جلسات تحت إشراف الطبيب أو فريق المشروع، وتوقف إذا شعرت بألم أو عدم راحة أو لاحظت حركة غير متوقعة.',
@@ -1032,7 +1036,7 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
         <div className="page-wrap">
           <AnimatePresence mode="wait">
             <motion.div key={activePage} className="page-content" initial={{ opacity: 0, y: motionOff ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: motionOff ? 0 : -8 }} transition={transition}>
-              {activePage === 'dashboard' && <Dashboard t={t} goTo={goTo} battery={battery} onBatteryLevelChange={(level) => setBattery((current) => ({ ...current, level, source: 'demo' }))} onChargingChange={(charging) => setBattery((current) => ({ ...current, charging, source: 'demo' }))} />}
+              {activePage === 'dashboard' && <Dashboard t={t} goTo={goTo} fullName={profile.fullName} battery={battery} onBatteryLevelChange={(level) => setBattery((current) => ({ ...current, level, source: 'demo' }))} onChargingChange={(charging) => setBattery((current) => ({ ...current, charging, source: 'demo' }))} />}
               {activePage === 'learning' && <LearningCenter t={t} />}
               {activePage === 'specialist' && session.role !== 'patient' && <SpecialistPortal role={session.role} userId={session.userId} language={language} batteryLevel={battery.level} batterySource={battery.source} />}
               {activePage === 'support' && <SupportCenter role={session.role} userId={session.userId} language={language} initialTicketId={activeSupportTicketId} />}
@@ -1052,20 +1056,83 @@ function PageHeading({ eyebrow, title, desc, t }: { eyebrow?: string; title: str
   return <div className="page-heading"><div><div className="eyebrow">{eyebrow ?? 'NEUROGRIP / USER SPACE'}</div><h1>{title}</h1><p>{desc}</p></div><div className="heading-mark"><Sparkles size={21} /></div></div>
 }
 
-function Dashboard({ t, goTo, battery, onBatteryLevelChange, onChargingChange }: { t: (key: string) => string; goTo: (page: Page) => void; battery: BatteryState; onBatteryLevelChange: (level: number) => void; onChargingChange: (charging: boolean) => void }) {
+function Dashboard({ t, goTo, fullName, battery, onBatteryLevelChange, onChargingChange }: { t: (key: string) => string; goTo: (page: Page) => void; fullName: string; battery: BatteryState; onBatteryLevelChange: (level: number) => void; onChargingChange: (charging: boolean) => void }) {
+  const firstName = fullName.trim().split(/\\s+/)[0]
   return (
-    <section className="dashboard-hero-grid">
-      <motion.div className="welcome-hero" whileHover={{ y: -2 }} transition={{ duration: .22 }}>
-        <div className="hero-copy"><span className="hero-kicker"><Sparkles size={14} /> {t('everydayCompanion')}</span><h1>{t('welcome')}<span>.</span></h1><p>{t('subtitle')}</p><button className="primary-button" onClick={() => goTo('learning')}><Play size={16} fill="currentColor" />{t('watchDemo')}<ArrowRight size={16} /></button></div>
-        <img src="/assets/prosthetic-hero.png" alt="Modern robotic prosthetic hand" className="hero-hand" />
-        <div className="hero-glow" />
-      </motion.div>
-      <motion.div className="device-card" whileHover={{ y: -2 }} transition={{ duration: .22 }}>
-        <div className="device-icon"><Wifi size={25} /></div><div className="device-copy"><span className="card-eyebrow">{t('device')}</span><strong className="status-pill offline"><WifiOff size={13} />{t('notConnected')}</strong></div>
-        <p>{t('connectHint')}</p><button className="outline-button" onClick={() => goTo('support')}><MessageCircle size={16} />{t('learnHow')}</button><div className="device-wave" />
-      </motion.div>
-      <BatteryFeature t={t} battery={battery} onBatteryLevelChange={onBatteryLevelChange} onChargingChange={onChargingChange} compact />
-    </section>
+    <div className="patient-dashboard">
+      <header className="dashboard-intro">
+        <div>
+          <span className="dashboard-eyebrow">{t('dashboardEyebrow')}</span>
+          <h1>{t('welcomeBack')}{firstName ? `, ${firstName}` : ''}<span>.</span></h1>
+          <p>{t('dashboardIntro')}</p>
+        </div>
+        <div className="dashboard-care-reminder"><ShieldCheck size={17} /><span>{t('careReminder')}</span></div>
+      </header>
+
+      <section className="dashboard-main-grid">
+        <motion.div className="welcome-hero dashboard-feature-hero" whileHover={{ y: -2 }} transition={{ duration: .22 }}>
+          <div className="hero-copy">
+            <span className="hero-kicker"><Sparkles size={14} /> {t('everydayCompanion')}</span>
+            <h2>{t('dashboardHeroTitle')}</h2>
+            <p>{t('dashboardHeroDesc')}</p>
+            <button className="primary-button" onClick={() => goTo('learning')}><Play size={16} fill="currentColor" />{t('watchDemo')}<ArrowRight size={16} /></button>
+          </div>
+          <img src="/assets/prosthetic-hero.png" alt="Modern robotic prosthetic hand" className="hero-hand" />
+          <div className="hero-glow" />
+        </motion.div>
+
+        <div className="dashboard-status-stack">
+          <motion.div className="device-card" whileHover={{ y: -2 }} transition={{ duration: .22 }}>
+            <div className="device-icon"><Wifi size={25} /></div>
+            <div className="device-copy"><span className="card-eyebrow">{t('device')}</span><strong className="status-pill offline"><WifiOff size={13} />{t('notConnected')}</strong></div>
+            <p>{t('connectHint')}</p>
+            <button className="outline-button" onClick={() => goTo('support')}><MessageCircle size={16} />{t('learnHow')}</button>
+            <div className="device-wave" />
+          </motion.div>
+          <BatteryFeature t={t} battery={battery} onBatteryLevelChange={onBatteryLevelChange} onChargingChange={onChargingChange} compact />
+        </div>
+      </section>
+
+      <section className="dashboard-section">
+        <div className="dashboard-section-heading">
+          <div><span className="section-kicker">{t('startWithBasics')}</span><h2>{t('quickAccess')}</h2><p>{t('quickAccessDesc')}</p></div>
+        </div>
+        <div className="dashboard-action-grid">
+          <motion.button className="dashboard-action-card action-howto" onClick={() => goTo('learning')} whileHover={{ y: -4 }} whileTap={{ scale: .99 }}>
+            <span className="dashboard-action-icon"><MonitorPlay size={22} /></span>
+            <span className="dashboard-action-copy"><strong>{t('howToUseCard')}</strong><small>{t('howToUseCardDesc')}</small><b>{t('watchDemo')} <ArrowRight size={14} /></b></span>
+          </motion.button>
+          <motion.button className="dashboard-action-card action-support" onClick={() => goTo('support')} whileHover={{ y: -4 }} whileTap={{ scale: .99 }}>
+            <span className="dashboard-action-icon"><MessageCircle size={22} /></span>
+            <span className="dashboard-action-copy"><strong>{t('supportCard')}</strong><small>{t('supportCardDesc')}</small><b>{t('learnHow')} <ArrowRight size={14} /></b></span>
+          </motion.button>
+          <motion.button className="dashboard-action-card action-profile" onClick={() => goTo('profile')} whileHover={{ y: -4 }} whileTap={{ scale: .99 }}>
+            <span className="dashboard-action-icon"><UserRound size={22} /></span>
+            <span className="dashboard-action-copy"><strong>{t('profileCard')}</strong><small>{t('profileCardDesc')}</small><b>{t('viewAll')} <ArrowRight size={14} /></b></span>
+          </motion.button>
+        </div>
+      </section>
+
+      <section className="dashboard-bottom-grid">
+        <div className="dashboard-info-panel dashboard-prep-panel">
+          <div className="dashboard-panel-heading"><span className="dashboard-panel-icon"><ShieldCheck size={19} /></span><div><h2>{t('sessionPrep')}</h2><p>{t('sessionPrepDesc')}</p></div></div>
+          <div className="dashboard-prep-list">
+            <div className="dashboard-prep-item"><span className="prep-number">01</span><div><strong>{t('prepComfortTitle')}</strong><p>{t('prepComfortDesc')}</p></div><CheckCircle2 size={17} /></div>
+            <div className="dashboard-prep-item"><span className="prep-number">02</span><div><strong>{t('prepSpaceTitle')}</strong><p>{t('prepSpaceDesc')}</p></div><CheckCircle2 size={17} /></div>
+            <div className="dashboard-prep-item"><span className="prep-number">03</span><div><strong>{t('prepGuidanceTitle')}</strong><p>{t('prepGuidanceDesc')}</p></div><CheckCircle2 size={17} /></div>
+          </div>
+        </div>
+
+        <div className="dashboard-info-panel dashboard-movement-panel">
+          <div className="dashboard-panel-heading"><span className="dashboard-panel-icon"><Hand size={19} /></span><div><h2>{t('movementExamples')}</h2><p>{t('movementExamplesDesc')}</p></div></div>
+          <div className="dashboard-movement-grid">
+            <div className="dashboard-movement-tile open"><span className="movement-tile-icon"><Hand size={23} /></span><strong>{t('openHand')}</strong><p>{t('openHandDesc')}</p></div>
+            <div className="dashboard-movement-tile fist"><span className="movement-tile-icon"><Check size={23} /></span><strong>{t('fist')}</strong><p>{t('fistDesc')}</p></div>
+          </div>
+          <div className="dashboard-prototype-note"><Info size={14} /><span>{t('sampleLabel')}: {t('hardwareNote')}</span></div>
+        </div>
+      </section>
+    </div>
   )
 }
 
