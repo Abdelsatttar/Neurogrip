@@ -131,7 +131,7 @@ function cleanText(value, maxLength) {
 
 function validDateOnly(value) {
   if (value === "") return true;
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(value + "T00:00:00.000Z");
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
@@ -928,6 +928,15 @@ async function handleRequest(req, res) {
     const amputationDate = cleanText(body.amputationDate, 10);
     const deviceAssignmentDate = cleanText(body.deviceAssignmentDate, 10);
     if (![dateOfBirth, amputationDate, deviceAssignmentDate].every(validDateOnly)) return sendJson(res, 400, { code: "invalid_date" });
+    const today = new Date().toISOString().slice(0, 10);
+    if ((dateOfBirth && dateOfBirth > today) || (amputationDate && amputationDate > today) ||
+      (dateOfBirth && amputationDate && amputationDate < dateOfBirth)) {
+      return sendJson(res, 400, { code: "invalid_date" });
+    }
+    const emergencyPhone = cleanText(body.emergencyContactPhone, 30);
+    if (emergencyPhone && !/^[+0-9().\s-]{7,30}$/.test(emergencyPhone)) {
+      return sendJson(res, 400, { code: "invalid_emergency_phone" });
+    }
     const preferredLanguage = body.preferredLanguage === "ar" ? "ar" : "en";
     const affectedHand = ["right", "left", "both", ""].includes(body.affectedHand) ? body.affectedHand : null;
     const deviceStatus = ["active", "maintenance", "inactive"].includes(body.deviceStatus) ? body.deviceStatus : null;
@@ -946,7 +955,7 @@ async function handleRequest(req, res) {
       cleanText(body.currentDifficulties, 3000), cleanText(body.usageGoals, 3000),
       body.previousExperience === true, cleanText(body.preferredActivities, 3000),
       assignedDoctorId || null, preferredContactMethod, cleanText(body.emergencyContactName, 120),
-      cleanText(body.emergencyContactPhone, 30), cleanText(body.emergencyContactRelationship, 80),
+      emergencyPhone, cleanText(body.emergencyContactRelationship, 80),
       cleanText(body.followUpNotes, 4000),
     ];
     try {
