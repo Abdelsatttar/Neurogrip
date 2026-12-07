@@ -1467,7 +1467,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     return () => { active = false }
   }, [])
 
-  const savePatientDetails = async () => {
+  const savePatientDetails = async (): Promise<PatientProfileData | null> => {
     setDetailsBusy(true)
     setDetailsError('')
     setDetailsNotice('')
@@ -1481,14 +1481,19 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
             ? words.doctorRequired
             : words.unknownError
         setDetailsError(message)
-        return false
+        return null
       }
-      setDetails({ ...emptyPatientProfileData, ...data.profile, consents: { ...emptyPatientProfileData.consents, ...data.profile.consents } })
-      setSavedAssignedDoctorId(data.profile.assignedDoctorId || '')
+      const savedProfile = {
+        ...emptyPatientProfileData,
+        ...data.profile,
+        consents: { ...emptyPatientProfileData.consents, ...data.profile.consents },
+      }
+      setDetails(savedProfile)
+      setSavedAssignedDoctorId(savedProfile.assignedDoctorId || '')
       if (data.consentHistory) setConsentHistory(data.consentHistory)
       onLanguageChange(data.profile.preferredLanguage)
       setDetailsNotice(words.detailSaved)
-      return true
+      return savedProfile
     } catch {
       setDetailsError(words.unknownError)
       return false
@@ -1510,16 +1515,20 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       setDetailsError(words.doctorRequired)
       return
     }
+
+    let savedProfile: PatientProfileData | null = null
     if (value && (key === 'doctorAccess' || key === 'developerAccess')) {
-      const profileSaved = await savePatientDetails()
-      if (!profileSaved) return
+      savedProfile = await savePatientDetails()
+      if (!savedProfile) return
     } else if (value && isDoctorPermission && details.assignedDoctorId !== savedAssignedDoctorId) {
-      const profileSaved = await savePatientDetails()
-      if (!profileSaved) return
+      savedProfile = await savePatientDetails()
+      if (!savedProfile) return
       setDetailsError(words.doctorChanged)
       return
     }
-    if (value && (key === 'medicalDataConsent' || key === 'usageDataConsent') && !details.consents.doctorAccess) {
+
+    const currentConsents = savedProfile?.consents || details.consents
+    if (value && (key === 'medicalDataConsent' || key === 'usageDataConsent') && !currentConsents.doctorAccess) {
       setDetailsError(words.enableDoctorFirst)
       return
     }
@@ -1527,17 +1536,21 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       setDetailsError(words.deviceSerialRequired)
       return
     }
-    const next = { ...details.consents, [key]: value }
+
+    const next = { ...currentConsents, [key]: value }
     setConsentBusy(true)
     setDetailsError('')
     try {
-      const response = await fetch('/api/patient/consents', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ consents: next }) })
-      const data = await response.json() as { consents?: PatientProfileData['consents']; consentHistory?: ConsentHistoryItem[] }
+      const response = await fetch('/api/patient/consents', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ consents: next }),
+      })
+      const data = await response.json() as { consents?: PatientProfileData['consents']; consentHistory?: ConsentHistoryItem[]; code?: string }
       if (!response.ok || !data.consents) {
-        const code = (data as { code?: string }).code
-        setDetailsError(code === 'assigned_doctor_required' ? words.assignedDoctorRequired
-          : code === 'doctor_access_required' ? words.enableDoctorFirst
-            : code === 'device_serial_required' ? words.deviceSerialRequired
+        setDetailsError(data.code === 'assigned_doctor_required' ? words.assignedDoctorRequired
+          : data.code === 'doctor_access_required' ? words.enableDoctorFirst
+            : data.code === 'device_serial_required' ? words.deviceSerialRequired
               : words.unknownError)
         return
       }
