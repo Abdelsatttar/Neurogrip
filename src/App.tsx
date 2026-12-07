@@ -1359,7 +1359,17 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     developerAccess: 'مشاركة بيانات الجهاز مع المطوّر', developerAccessDesc: 'يسمح للمطوّر برؤية بيانات تعريف الجهاز ومعلوماته التقنية اللازمة للتشخيص والصيانة فقط. لا يمنحه الوصول إلى اسمك أو بيانات التواصل أو سجلك الطبي.',
     medicalConsent: 'الموافقة على مشاركة البيانات الطبية', medicalConsentDesc: 'تسمح للدكتور المحفوظ في ملفك بالاطلاع على تفاصيل البتر والملاحظات الطبية ومعلومات المتابعة والمستندات الطبية. يجب تشغيل صلاحية وصول الدكتور أولًا.',
     usageConsent: 'الموافقة على مشاركة بيانات الاستخدام', usageConsentDesc: 'تسمح للدكتور المحفوظ في ملفك برؤية تقييم رضاك عن استخدام الجهاز عند توفره. يجب تشغيل صلاحية وصول الدكتور أولًا.',
-    consentHistory: 'سجل النشاط', noConsentHistory: 'ستظهر هنا أهم الأنشطة والتغييرات التي تقوم بها على الموقع، مع التاريخ والوقت.',
+    consentHistory: 'سجل النشاط', noConsentHistory: 'ستظهر هنا أهم الأنشطة والتغييرات التي تقوم بها على الموقع، مع التاريخ والوقت.', activityCompleted: 'تم',
+    signed_in: 'تسجيل الدخول', account_created: 'إنشاء الحساب', signed_out: 'تسجيل الخروج', account_details_updated: 'تحديث بيانات الحساب',
+    profile_photo_updated: 'تحديث الصورة الشخصية', profile_photo_removed: 'حذف الصورة الشخصية', password_changed: 'تغيير كلمة المرور',
+    page_view_dashboard: 'فتح لوحة التحكم', page_view_learning: 'فتح صفحة طريقة الاستخدام', page_view_support: 'فتح الدعم', page_view_profile: 'فتح الملف الشخصي', page_view_settings: 'فتح الإعدادات', page_view_specialist: 'فتح بوابة المختصين',
+    profile_updated: 'تحديث الملف الشخصي', doctor_assignment_changed: 'تغيير الدكتور المسؤول', device_details_changed: 'تحديث بيانات الجهاز',
+    permission_doctorAccess_granted: 'تفعيل وصول الدكتور', permission_doctorAccess_revoked: 'سحب وصول الدكتور',
+    permission_developerAccess_granted: 'تفعيل وصول المطوّر', permission_developerAccess_revoked: 'سحب وصول المطوّر',
+    permission_medicalDataConsent_granted: 'تفعيل مشاركة البيانات الطبية', permission_medicalDataConsent_revoked: 'إيقاف مشاركة البيانات الطبية',
+    permission_usageDataConsent_granted: 'تفعيل مشاركة بيانات الاستخدام', permission_usageDataConsent_revoked: 'إيقاف مشاركة بيانات الاستخدام',
+    document_uploaded: 'رفع مستند طبي', document_deleted: 'حذف مستند طبي', document_downloaded: 'تحميل مستند طبي',
+    feedback_submitted: 'إرسال تقييم المريض', support_request_created: 'إنشاء طلب دعم', support_message_sent: 'إرسال رسالة للدعم', support_request_updated: 'تحديث طلب الدعم',
     granted: 'تمت الموافقة', revoked: 'تم سحب الموافقة', documentsSection: 'المستندات الطبية',
     documentsIntro: 'ارفع التقارير الطبية وتقارير التأهيل والوصفات في مكان خاص. الوصول إليها منفصل عن بيانات الملف.',
     documentType: 'نوع المستند', medicalReport: 'تقرير طبي', rehabReport: 'تقرير تأهيل', prescription: 'روشتة / وصفة طبية',
@@ -1402,7 +1412,17 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     developerAccess: 'Share device data with developer', developerAccessDesc: 'Allows the developer to view device identification and technical diagnostics needed for troubleshooting and maintenance only. It does not provide access to your name, contact details, or medical records.',
     medicalConsent: 'Medical data consent', medicalConsentDesc: 'Allows the doctor saved in your profile to view amputation details, medical notes, follow-up information, and uploaded medical documents. Doctor Access must be enabled first.',
     usageConsent: 'Usage data consent', usageConsentDesc: 'Allows the doctor saved in your profile to view your device satisfaction rating when available. Doctor Access must be enabled first.',
-    consentHistory: 'Activity history', noConsentHistory: 'Your important actions and changes on the website will appear here with their date and time.',
+    consentHistory: 'Activity history', noConsentHistory: 'Your important actions and changes on the website will appear here with their date and time.', activityCompleted: 'Completed',
+    signed_in: 'Signed in', account_created: 'Account created', signed_out: 'Signed out', account_details_updated: 'Account details updated',
+    profile_photo_updated: 'Profile photo updated', profile_photo_removed: 'Profile photo removed', password_changed: 'Password changed',
+    page_view_dashboard: 'Opened dashboard', page_view_learning: 'Opened How to Use', page_view_support: 'Opened support', page_view_profile: 'Opened profile', page_view_settings: 'Opened settings', page_view_specialist: 'Opened specialist portal',
+    profile_updated: 'Patient profile updated', doctor_assignment_changed: 'Assigned doctor changed', device_details_changed: 'Device details updated',
+    permission_doctorAccess_granted: 'Doctor Access enabled', permission_doctorAccess_revoked: 'Doctor Access revoked',
+    permission_developerAccess_granted: 'Developer Access enabled', permission_developerAccess_revoked: 'Developer Access revoked',
+    permission_medicalDataConsent_granted: 'Medical Data Consent enabled', permission_medicalDataConsent_revoked: 'Medical Data Consent revoked',
+    permission_usageDataConsent_granted: 'Usage Data Consent enabled', permission_usageDataConsent_revoked: 'Usage Data Consent revoked',
+    document_uploaded: 'Medical document uploaded', document_deleted: 'Medical document deleted', document_downloaded: 'Medical document downloaded',
+    feedback_submitted: 'Patient feedback submitted', support_request_created: 'Support request created', support_message_sent: 'Support message sent', support_request_updated: 'Support request updated',
     granted: 'Granted', revoked: 'Revoked', documentsSection: 'Medical documents',
     documentsIntro: 'Keep medical reports, rehabilitation reports, and prescriptions in one private place. Document access is separate from profile access.',
     documentType: 'Document type', medicalReport: 'Medical report', rehabReport: 'Rehabilitation report', prescription: 'Prescription',
@@ -1438,8 +1458,22 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     return age >= 0 ? String(age) : ''
   }
 
+  const refreshActivityHistory = async () => {
+    try {
+      const response = await fetch('/api/activity/history', { cache: 'no-store' })
+      if (!response.ok) return
+      const data = await response.json() as { activity?: ActivityHistoryItem[] }
+      setActivityHistory(data.activity || [])
+    } catch {
+      // The last loaded history remains visible until the next successful refresh.
+    }
+  }
+
   useEffect(() => {
     let active = true
+    void refreshActivityHistory()
+    const refreshOnActivity = () => { void refreshActivityHistory() }
+    window.addEventListener('neurogrip:activity-updated', refreshOnActivity)
     fetch('/api/patient/profile', { cache: 'no-store' })
       .then(async (response) => {
         if (!response.ok) throw new Error('profile_load_failed')
@@ -1459,7 +1493,10 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       .then(async (response) => response.ok ? await response.json() as { doctors?: DoctorOption[] } : null)
       .then((data) => { if (active && data) setDoctors(data.doctors || []) })
       .catch(() => undefined)
-    return () => { active = false }
+    return () => {
+      active = false
+      window.removeEventListener('neurogrip:activity-updated', refreshOnActivity)
+    }
   }, [])
 
   const savePatientDetails = async (): Promise<PatientProfileData | null> => {
@@ -1488,6 +1525,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       setSavedDeviceSerialNumber(savedProfile.deviceSerialNumber || '')
       onLanguageChange(data.profile.preferredLanguage)
       setDetailsNotice(words.detailSaved)
+      void refreshActivityHistory()
       return savedProfile
     } catch {
       setDetailsError(words.unknownError)
@@ -1561,6 +1599,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       }
       setDetails((current) => ({ ...current, consents: data.consents! }))
       setDetailsNotice(words.consentSaved)
+      void refreshActivityHistory()
     } catch {
       setDetailsError(words.unknownError)
     } finally {
@@ -1593,6 +1632,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       if (!response.ok || !data.document) throw new Error('document_upload_failed')
       setDocuments((current) => [data.document!, ...current])
       setDetailsNotice(words.documentSaved)
+      void refreshActivityHistory()
     } catch {
       setDetailsError(words.unknownError)
     } finally {
@@ -1611,6 +1651,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       anchor.download = document.fileName
       anchor.click()
       URL.revokeObjectURL(url)
+      void refreshActivityHistory()
     } catch {
       setDetailsError(words.unknownError)
     }
@@ -1623,6 +1664,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       if (!response.ok) throw new Error('delete_failed')
       setDocuments((current) => current.filter((item) => item.id !== document.id))
       setDetailsNotice(words.documentDeleted)
+      void refreshActivityHistory()
     } catch {
       setDetailsError(words.unknownError)
     } finally {
@@ -1641,6 +1683,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
       setLatestFeedback(data.feedback)
       setFeedbackComment('')
       setFeedbackNotice(words.feedbackSaved)
+      void refreshActivityHistory()
     } catch {
       setFeedbackNotice(words.unknownError)
     } finally {
