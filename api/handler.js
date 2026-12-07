@@ -1034,6 +1034,12 @@ async function handleRequest(req, res) {
     for (const [key, column] of Object.entries(permissionMap)) {
       next[key] = typeof supplied[key] === "boolean" ? supplied[key] : current[column] === true;
     }
+    // A newly granted Doctor Access must never reactivate legacy medical or usage permissions.
+    // Each category requires a fresh, separate patient action after basic doctor access is active.
+    if (next.doctorAccess && current.doctor_access !== true) {
+      next.medicalDataConsent = false;
+      next.usageDataConsent = false;
+    }
     if (next.doctorAccess && !current.assigned_doctor_id) {
       return sendJson(res, 400, { code: "assigned_doctor_required" });
     }
