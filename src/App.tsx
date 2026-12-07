@@ -579,14 +579,12 @@ function LoginScreen({
     setEmail('')
     setPassword('')
     setConfirmPassword('')
-    setInviteCode('')
     clearFeedback()
   }
   const changeMode = (nextMode: 'login' | 'register' | 'forgot' | 'reset') => {
     setMode(nextMode)
     setPassword('')
     setConfirmPassword('')
-    setInviteCode('')
     clearFeedback()
   }
 
