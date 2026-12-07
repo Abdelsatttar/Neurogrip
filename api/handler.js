@@ -938,6 +938,7 @@ async function handleRequest(req, res) {
     const allowedActions = [
       "language_changed", "theme_changed", "motion_preference_changed",
       "notification_read", "notifications_marked_read",
+      "demo_battery_level_changed", "demo_charging_toggled",
     ];
     if (!allowedActions.includes(actionKey)) return sendJson(res, 400, { code: "invalid_activity_action" });
     await recordActivity(sql, user.id, user.role, actionKey);
