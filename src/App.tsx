@@ -870,6 +870,18 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
   }, [])
 
   useEffect(() => {
+    let active = true
+    fetch('/api/activity', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ page: activePage }),
+    }).then((response) => {
+      if (active && response.ok) window.dispatchEvent(new Event('neurogrip:activity-updated'))
+    }).catch(() => undefined)
+    return () => { active = false }
+  }, [session.userId, activePage])
+
+  useEffect(() => {
     // Device bridge contract: dispatch "neurogrip:battery" with { level, charging } when ESP32 telemetry is available.
     const receiveBatteryReading = (event: Event) => {
       const detail = (event as CustomEvent<{ level?: unknown; charging?: unknown }>).detail
