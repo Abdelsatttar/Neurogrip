@@ -1107,7 +1107,6 @@ async function handleRequest(req, res) {
     for (const [key, column] of Object.entries(permissionMap)) {
       if (next[key] !== (current[column] === true)) {
         await sql.query("INSERT INTO ng_patient_consent_history (id, patient_id, permission_key, granted) VALUES ($1,$2,$3,$4)", [randomUUID(), user.id, key, next[key]]);
-        await recordActivity(sql, user.id, user.role, "permission_" + key + (next[key] ? "_granted" : "_revoked"));
       }
     }
     await sql.query(
@@ -1221,7 +1220,7 @@ async function handleRequest(req, res) {
     const access = await sql.query("SELECT user_id FROM ng_patient_profiles WHERE user_id=$1 AND assigned_doctor_id=$2 AND doctor_access=TRUE AND medical_data_consent=TRUE", [patientId, user.id]);
     if (!access.length) return sendJson(res, 403, { error: "The patient has not shared medical information with this doctor." });
     const documents = await sql.query("SELECT id, document_type, file_name, mime_type, byte_size, created_at FROM ng_patient_documents WHERE patient_id=$1 ORDER BY created_at DESC", [patientId]);
-    await recordActivity(sql, user.id, user.role, "shared_patient_documents_viewed");
+    await recordActivity(sql, patientId, user.role, "doctor_viewed_shared_documents");
     return sendJson(res, 200, { documents: documents.map((item) => ({ id: item.id, documentType: item.document_type, fileName: item.file_name, mimeType: item.mime_type, byteSize: item.byte_size, createdAt: new Date(item.created_at).toISOString() })) });
   }
 
