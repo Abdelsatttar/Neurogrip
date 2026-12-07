@@ -3,7 +3,7 @@ import type { FormEvent, ReactNode } from 'react'
 import {
   Activity, AlertTriangle, ArrowLeft, Battery, CalendarDays, CheckCircle2, ClipboardList,
   Code2, Cpu, Download, FileText, Plus, Printer, Search, ShieldAlert,
-  Users, Wifi, WifiOff, Wrench, Clock3, Save, UserRound, Zap, Mail, Phone, FileText, ShieldCheck, RefreshCw,
+  Users, Wifi, WifiOff, Wrench, Clock3, Save, UserRound, Zap, Mail, Phone, HeartPulse, ShieldCheck, RefreshCw,
 } from 'lucide-react'
 
 type Language = 'en' | 'ar'
