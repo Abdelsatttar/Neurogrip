@@ -1152,7 +1152,7 @@ function Dashboard({ t, goTo, fullName, battery, onBatteryLevelChange, onChargin
 
         <div className="dashboard-status-stack">
           <motion.div className="device-card" whileHover={{ y: -2 }} transition={{ duration: .22 }}>
-            <div className="device-icon">{deviceConnected === true ? <Wifi size={25} /> : <WifiOff size={25} />}</div>
+            <div className="device-icon">{deviceConnected === true ? <Wifi size={25} /> : deviceConnected === false ? <WifiOff size={25} /> : <CircleHelp size={25} />}</div>
             <div className="device-copy">
               <span className="card-eyebrow">{t('device')}</span>
               <strong className={'status-pill ' + connectionState}>
@@ -1165,10 +1165,10 @@ function Dashboard({ t, goTo, fullName, battery, onBatteryLevelChange, onChargin
               <div>
                 <span>{t('assignedDevice')}</span>
                 <strong>{patientSummaryLoading ? t('deviceLoading') : hasDeviceDetails ? [patientSummary.deviceName, patientSummary.deviceModel].filter(Boolean).join(' · ') || patientSummary.deviceSerialNumber : t('devicePending')}</strong>
+                {!patientSummaryLoading && !hasDeviceDetails && <small className="device-profile-hint">{t('deviceProfileHint')}</small>}
               </div>
               {!patientSummaryLoading && hasDeviceDetails && <span className={'dashboard-device-state ' + patientSummary.deviceStatus}>{patientSummary.deviceStatus === 'active' ? t('activeDevice') : patientSummary.deviceStatus === 'maintenance' ? t('maintenanceDevice') : t('inactiveDevice')}</span>}
             </div>
-            {!patientSummaryLoading && !hasDeviceDetails && <p className="device-profile-hint">{t('deviceProfileHint')}</p>}
             {doctorName && <div className="dashboard-profile-doctor"><Stethoscope size={14} /><span>{t('assignedDoctor')}: <strong>{doctorName}</strong></span></div>}
             <div className="device-card-actions">
               <button className="outline-button" onClick={() => goTo('profile')}><Smartphone size={15} />{hasDeviceDetails ? t('manageDevice') : t('addDeviceDetails')}</button>
