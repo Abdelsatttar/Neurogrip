@@ -2045,7 +2045,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
         </section>
 
         <section className="profile-card patient-profile-section">
-          <div className="profile-section-heading"><span className="profile-section-icon documents"><FileText size={19} /></span><div><span className="section-kicker">07 / RECORDS</span><h2>{words.documentsSection}</h2><p>{words.documentsIntro}</p></div></div>
+          <div className="profile-section-heading"><span className="profile-section-icon documents"><FileText size={19} /></span><div><span className="section-kicker">06 / RECORDS</span><h2>{words.documentsSection}</h2><p>{words.documentsIntro}</p></div></div>
           <div className="profile-document-upload">
             <label>{words.documentType}<select value={documentType} onChange={(event) => setDocumentType(event.target.value)}><option value="medical_report">{words.medicalReport}</option><option value="rehabilitation_report">{words.rehabReport}</option><option value="prescription">{words.prescription}</option></select></label>
             <div><input ref={documentRef} type="file" accept="application/pdf,image/jpeg,image/png" onChange={(event) => void uploadDocument(event)} /><small>{words.maxFile}</small></div>
@@ -2059,7 +2059,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
         </section>
 
         <section className="profile-card patient-profile-section">
-          <div className="profile-section-heading"><span className="profile-section-icon feedback"><Star size={19} /></span><div><span className="section-kicker">08 / FEEDBACK</span><h2>{words.feedbackSection}</h2><p>{words.satisfaction}</p></div></div>
+          <div className="profile-section-heading"><span className="profile-section-icon feedback"><Star size={19} /></span><div><span className="section-kicker">07 / FEEDBACK</span><h2>{words.feedbackSection}</h2><p>{words.satisfaction}</p></div></div>
           <form className="profile-feedback-form" onSubmit={submitFeedback}>
             <div className="profile-rating-picker" role="radiogroup" aria-label={words.satisfaction}>
               {[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" className={feedbackRating >= value ? 'selected' : ''} aria-pressed={feedbackRating === value} onClick={() => setFeedbackRating(value)}><Star size={20} fill={feedbackRating >= value ? 'currentColor' : 'none'} /></button>)}
