@@ -3517,3 +3517,25 @@ textarea:focus-visible {
 @media (max-width: 520px) {
   .app-shell .dashboard-profile-device { align-items: flex-start; flex-direction: column; }
 }
+
+
+.app-shell .profile-prototype-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  color: #8a6a34;
+  border: 1px solid #efe3c9;
+  border-radius: 12px;
+  background: #fcf8ef;
+  font-size: 10px;
+  line-height: 1.65;
+}
+.app-shell .profile-prototype-notice svg { flex: 0 0 auto; margin-top: 1px; }
+.app-shell .profile-prototype-notice p { margin: 0; }
+.app-shell.theme-dark .profile-prototype-notice {
+  color: #e3ca9d;
+  border-color: #5b4a30;
+  background: #332e25;
+}
