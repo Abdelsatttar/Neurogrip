@@ -832,6 +832,34 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
   const t = (key: string) => dictionary[language][key] ?? dictionary.en[key] ?? key
   const isArabic = language === 'ar'
 
+  const recordUiActivity = (actionKey: string) => {
+    void fetch('/api/activity', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ actionKey }),
+    }).then((response) => {
+      if (response.ok) window.dispatchEvent(new Event('neurogrip:activity-updated'))
+    }).catch(() => undefined)
+  }
+  const updateLanguage = (next: Language) => {
+    if (next !== language) {
+      setLanguage(next)
+      recordUiActivity('language_changed')
+    }
+  }
+  const updateTheme = (next: 'light' | 'dark') => {
+    if (next !== theme) {
+      setTheme(next)
+      recordUiActivity('theme_changed')
+    }
+  }
+  const updateMotion = (next: boolean) => {
+    if (next !== motionEnabled) {
+      setMotionEnabled(next)
+      recordUiActivity('motion_preference_changed')
+    }
+  }
+
   useEffect(() => { localStorage.setItem(accountStorageKey('language'), JSON.stringify(language)); document.documentElement.lang = language; document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr' }, [language, session.userId])
   useEffect(() => { localStorage.setItem(accountStorageKey('theme'), JSON.stringify(theme)); document.documentElement.dataset.theme = theme }, [theme, session.userId])
   useEffect(() => { localStorage.setItem(accountStorageKey('profile'), JSON.stringify(profile)) }, [profile, session.userId])
@@ -868,18 +896,6 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
     window.addEventListener('neurogrip:diagnostics', receiveDiagnostics)
     return () => window.removeEventListener('neurogrip:diagnostics', receiveDiagnostics)
   }, [])
-
-  useEffect(() => {
-    let active = true
-    fetch('/api/activity', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ page: activePage }),
-    }).then((response) => {
-      if (active && response.ok) window.dispatchEvent(new Event('neurogrip:activity-updated'))
-    }).catch(() => undefined)
-    return () => { active = false }
-  }, [session.userId, activePage])
 
   useEffect(() => {
     let active = true
@@ -1056,14 +1072,14 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
           <div className="topbar-actions">
             <button
               className="theme-toggle-button"
-              onClick={() => setTheme((current) => current === 'light' ? 'dark' : 'light')}
+              onClick={() => updateTheme(theme === 'light' ? 'dark' : 'light')}
               aria-label={t(theme === 'dark' ? 'switchToLight' : 'switchToDark')}
               title={t(theme === 'dark' ? 'switchToLight' : 'switchToDark')}
             >
               {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
               <span>{theme === 'dark' ? t('lightMode') : t('darkMode')}</span>
             </button>
-            <button className="language-button" onClick={() => setLanguage(language === 'en' ? 'ar' : 'en')} aria-label={t('languageMenu')}>
+            <button className="language-button" onClick={() => updateLanguage(language === 'en' ? 'ar' : 'en')} aria-label={t('languageMenu')}>
               <Globe2 size={17} /><span>{language === 'en' ? 'English' : 'العربية'}</span><ChevronDown size={14} />
             </button>
             <div className="notification-wrap">
@@ -1095,12 +1111,12 @@ function WorkspaceApp({ session, onLogout, fallbackLanguage, fallbackTheme }: {
         <div className="page-wrap">
           <AnimatePresence mode="wait">
             <motion.div key={activePage} className="page-content" initial={{ opacity: 0, y: motionOff ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: motionOff ? 0 : -8 }} transition={transition}>
-              {activePage === 'dashboard' && <Dashboard t={t} goTo={goTo} fullName={profile.fullName} battery={battery} deviceConnected={deviceConnected} onBatteryLevelChange={(level) => setBattery((current) => ({ ...current, level, source: 'demo' }))} onChargingChange={(charging) => setBattery((current) => ({ ...current, charging, source: 'demo' }))} />}
+              {activePage === 'dashboard' && <Dashboard t={t} goTo={goTo} fullName={profile.fullName} battery={battery} deviceConnected={deviceConnected} onBatteryLevelChange={(level) => { setBattery((current) => ({ ...current, level, source: 'demo' })); recordUiActivity('demo_battery_level_changed') }} onChargingChange={(charging) => { setBattery((current) => ({ ...current, charging, source: 'demo' })); recordUiActivity('demo_charging_toggled') }} />}
               {activePage === 'learning' && <LearningCenter t={t} />}
               {activePage === 'specialist' && session.role !== 'patient' && <SpecialistPortal role={session.role} userId={session.userId} language={language} batteryLevel={battery.level} batterySource={battery.source} />}
               {activePage === 'support' && <SupportCenter role={session.role} userId={session.userId} language={language} initialTicketId={activeSupportTicketId} />}
-              {activePage === 'profile' && <ProfilePage t={t} profile={profile} setProfile={setProfile} saved={saved} error={profileError} onSave={saveProfile} onChangePassword={changeAccountPassword} language={language} onLanguageChange={setLanguage} />}
-              {activePage === 'settings' && <SettingsPage t={t} language={language} setLanguage={setLanguage} theme={theme} setTheme={setTheme} motionEnabled={motionEnabled} setMotionEnabled={setMotionEnabled} />}
+              {activePage === 'profile' && <ProfilePage t={t} profile={profile} setProfile={setProfile} saved={saved} error={profileError} onSave={saveProfile} onChangePassword={changeAccountPassword} language={language} onLanguageChange={updateLanguage} />}
+              {activePage === 'settings' && <SettingsPage t={t} language={language} setLanguage={updateLanguage} theme={theme} setTheme={updateTheme} motionEnabled={motionEnabled} setMotionEnabled={updateMotion} />}
             </motion.div>
           </AnimatePresence>
           <footer className="page-footer"><span>© {new Date().getFullYear()} NEUROGRIP</span><span>{t('brandLine')}</span><button onClick={() => goTo('support')}>{t('support')} <ArrowUpRight size={13} /></button></footer>
