@@ -1242,6 +1242,9 @@ async function handleRequest(req, res) {
     res.setHeader("Content-Disposition", "attachment; filename*=UTF-8''" + encodeURIComponent(safeName));
     res.setHeader("Cache-Control", "private, no-store");
     await recordActivity(sql, user.id, user.role, "document_downloaded");
+    if (requestedRole === "doctor") {
+      await recordActivity(sql, item.patient_id, user.role, "doctor_downloaded_shared_document");
+    }
     res.end(Buffer.from(item.file_data, "base64"));
     return;
   }
