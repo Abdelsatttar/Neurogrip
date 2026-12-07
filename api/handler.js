@@ -925,12 +925,22 @@ async function handleRequest(req, res) {
     const user = await sessionUser(req);
     if (!user) return sendJson(res, 401, { error: "Sign in required." });
     const body = await readBody(req);
-    const page = cleanText(body.page, 24);
-    const allowedPages = user.role === "patient"
-      ? ["dashboard", "learning", "support", "profile", "settings"]
-      : ["specialist", "support", "settings"];
-    if (!allowedPages.includes(page)) return sendJson(res, 400, { code: "invalid_activity_page" });
-    await recordActivity(sql, user.id, user.role, "page_view_" + page);
+    if (typeof body.page === "string") {
+      const page = cleanText(body.page, 24);
+      const allowedPages = user.role === "patient"
+        ? ["dashboard", "learning", "support", "profile", "settings"]
+        : ["specialist", "support", "settings"];
+      if (!allowedPages.includes(page)) return sendJson(res, 400, { code: "invalid_activity_page" });
+      await recordActivity(sql, user.id, user.role, "page_view_" + page);
+      return sendJson(res, 201, { ok: true });
+    }
+    const actionKey = cleanText(body.actionKey, 48);
+    const allowedActions = [
+      "language_changed", "theme_changed", "motion_preference_changed",
+      "notification_read", "notifications_marked_read",
+    ];
+    if (!allowedActions.includes(actionKey)) return sendJson(res, 400, { code: "invalid_activity_action" });
+    await recordActivity(sql, user.id, user.role, actionKey);
     return sendJson(res, 201, { ok: true });
   }
 
@@ -1275,6 +1285,7 @@ async function handleRequest(req, res) {
       [notificationReadMatch[1], user.id]
     );
     if (!rows.length) return sendJson(res, 404, { error: "Notification not found." });
+    await recordActivity(sql, user.id, user.role, "notification_read");
     return sendJson(res, 200, { ok: true });
   }
 
@@ -1282,6 +1293,7 @@ async function handleRequest(req, res) {
     const user = await sessionUser(req);
     if (!user) return sendJson(res, 401, { error: "Sign in required." });
     await sql.query("UPDATE ng_notifications SET read_at = COALESCE(read_at, NOW()) WHERE user_id = $1", [user.id]);
+    await recordActivity(sql, user.id, user.role, "notifications_marked_read");
     return sendJson(res, 200, { ok: true });
   }
 
