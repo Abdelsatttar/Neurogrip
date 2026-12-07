@@ -1131,7 +1131,7 @@ function Dashboard({ t, goTo, fullName, battery, onBatteryLevelChange, onChargin
             <p>{t('connectHint')}</p>
             <div className="dashboard-profile-device">
               <div><span>{t('assignedDevice')}</span><strong>{[patientSummary.deviceName, patientSummary.deviceModel].filter(Boolean).join(' · ') || t('noAssignedDevice')}</strong></div>
-              <span className={'dashboard-device-state ' + patientSummary.deviceStatus}>{patientSummary.deviceStatus === 'active' ? t('activeDevice') : patientSummary.deviceStatus === 'maintenance' ? t('maintenanceDevice') : t('inactiveDevice')}</span>
+              {(patientSummary.deviceName || patientSummary.deviceModel || patientSummary.deviceSerialNumber) && <span className={'dashboard-device-state ' + patientSummary.deviceStatus}>{patientSummary.deviceStatus === 'active' ? t('activeDevice') : patientSummary.deviceStatus === 'maintenance' ? t('maintenanceDevice') : t('inactiveDevice')}</span>}
             </div>
             {doctorName && <div className="dashboard-profile-doctor"><Stethoscope size={14} /><span>{t('assignedDoctor')}: <strong>{doctorName}</strong></span></div>}
             <button className="outline-button" onClick={() => goTo('support')}><MessageCircle size={16} />{t('learnHow')}</button>
@@ -1848,7 +1848,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
             ] as const).map(([key, title, description]) => (
               <label className="profile-consent-row" key={key}>
                 <span className="profile-consent-copy"><strong>{title}</strong><small>{description}</small></span>
-                <input type="checkbox" checked={details.consents[key]} disabled={consentBusy} onChange={(event) => void updateConsent(key, event.target.checked)} />
+                <input type="checkbox" checked={details.consents[key]} disabled={consentBusy || detailsLoading} onChange={(event) => void updateConsent(key, event.target.checked)} />
                 <i className="profile-consent-switch" aria-hidden="true"><b /></i>
               </label>
             ))}
