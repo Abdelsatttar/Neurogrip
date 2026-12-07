@@ -1399,7 +1399,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     developerAccess: 'مشاركة بيانات الجهاز مع المطوّر', developerAccessDesc: 'يسمح للمطوّر برؤية بيانات تعريف الجهاز ومعلوماته التقنية اللازمة للتشخيص والصيانة فقط. لا يمنحه الوصول إلى اسمك أو بيانات التواصل أو سجلك الطبي.',
     medicalConsent: 'الموافقة على مشاركة البيانات الطبية', medicalConsentDesc: 'تسمح للدكتور المحفوظ في ملفك بالاطلاع على تفاصيل البتر والملاحظات الطبية ومعلومات المتابعة والمستندات الطبية. يجب تشغيل صلاحية وصول الدكتور أولًا.',
     usageConsent: 'الموافقة على مشاركة بيانات الاستخدام', usageConsentDesc: 'تسمح للدكتور المحفوظ في ملفك برؤية تقييم رضاك عن استخدام الجهاز عند توفره. يجب تشغيل صلاحية وصول الدكتور أولًا.',
-    activityHistory: 'سجل النشاط', noConsentHistory: 'ستظهر هنا أهم الأنشطة والتغييرات التي تقوم بها على الموقع، مع التاريخ والوقت.', activityCompleted: 'تم',
+    activityHistory: 'سجل النشاط', activityHistoryIntro: 'هنا ستجد أهم الأنشطة التي تمت على حسابك، مثل فتح الصفحات وتحديث بياناتك وتغيير الصلاحيات ورفع المستندات والتواصل مع الدعم.', noConsentHistory: 'لم يتم تسجيل أي نشاط بعد. ستظهر هنا أنشطتك المهمة مع التاريخ والوقت.', activityCompleted: 'تم',
     signed_in: 'تسجيل الدخول', account_created: 'إنشاء الحساب', signed_out: 'تسجيل الخروج', account_details_updated: 'تحديث بيانات الحساب',
     profile_photo_updated: 'تحديث الصورة الشخصية', profile_photo_removed: 'حذف الصورة الشخصية', password_changed: 'تغيير كلمة المرور',
     page_view_dashboard: 'فتح لوحة التحكم', page_view_learning: 'فتح صفحة طريقة الاستخدام', page_view_support: 'فتح الدعم', page_view_profile: 'فتح الملف الشخصي', page_view_settings: 'فتح الإعدادات', page_view_specialist: 'فتح بوابة المختصين',
@@ -1408,7 +1408,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     permission_developerAccess_granted: 'تفعيل وصول المطوّر', permission_developerAccess_revoked: 'سحب وصول المطوّر',
     permission_medicalDataConsent_granted: 'تفعيل مشاركة البيانات الطبية', permission_medicalDataConsent_revoked: 'إيقاف مشاركة البيانات الطبية',
     permission_usageDataConsent_granted: 'تفعيل مشاركة بيانات الاستخدام', permission_usageDataConsent_revoked: 'إيقاف مشاركة بيانات الاستخدام',
-    document_uploaded: 'رفع مستند طبي', document_deleted: 'حذف مستند طبي', document_downloaded: 'تحميل مستند طبي', doctor_viewed_shared_documents: 'اطّلع الدكتور على المستندات الطبية التي شاركتها معه',
+    document_uploaded: 'رفع مستند طبي', document_deleted: 'حذف مستند طبي', document_downloaded: 'تحميل مستند طبي', doctor_viewed_shared_documents: 'اطّلع الدكتور على المستندات الطبية التي شاركتها معه', doctor_downloaded_shared_document: 'حمّل الدكتور مستندًا طبيًا شاركته معه',
     feedback_submitted: 'إرسال تقييم المريض', support_request_created: 'إنشاء طلب دعم', support_message_sent: 'إرسال رسالة للدعم', support_request_updated: 'تحديث طلب الدعم',
     language_changed: 'تغيير لغة الموقع', theme_changed: 'تغيير مظهر الموقع', motion_preference_changed: 'تغيير إعدادات الحركة',
     notification_read: 'قراءة إشعار', notifications_marked_read: 'تحديد كل الإشعارات كمقروءة',
@@ -1455,7 +1455,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     developerAccess: 'Share device data with developer', developerAccessDesc: 'Allows the developer to view device identification and technical diagnostics needed for troubleshooting and maintenance only. It does not provide access to your name, contact details, or medical records.',
     medicalConsent: 'Medical data consent', medicalConsentDesc: 'Allows the doctor saved in your profile to view amputation details, medical notes, follow-up information, and uploaded medical documents. Doctor Access must be enabled first.',
     usageConsent: 'Usage data consent', usageConsentDesc: 'Allows the doctor saved in your profile to view your device satisfaction rating when available. Doctor Access must be enabled first.',
-    activityHistory: 'Activity history', noConsentHistory: 'Your important actions and changes on the website will appear here with their date and time.', activityCompleted: 'Completed',
+    activityHistory: 'Activity history', activityHistoryIntro: 'Review important activity on your account, including page visits, profile updates, permission changes, document actions, and support communication.', noConsentHistory: 'No activity has been recorded yet. Your important actions will appear here with their date and time.', activityCompleted: 'Completed',
     signed_in: 'Signed in', account_created: 'Account created', signed_out: 'Signed out', account_details_updated: 'Account details updated',
     profile_photo_updated: 'Profile photo updated', profile_photo_removed: 'Profile photo removed', password_changed: 'Password changed',
     page_view_dashboard: 'Opened dashboard', page_view_learning: 'Opened How to Use', page_view_support: 'Opened support', page_view_profile: 'Opened profile', page_view_settings: 'Opened settings', page_view_specialist: 'Opened specialist portal',
@@ -1464,7 +1464,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     permission_developerAccess_granted: 'Developer Access enabled', permission_developerAccess_revoked: 'Developer Access revoked',
     permission_medicalDataConsent_granted: 'Medical Data Consent enabled', permission_medicalDataConsent_revoked: 'Medical Data Consent revoked',
     permission_usageDataConsent_granted: 'Usage Data Consent enabled', permission_usageDataConsent_revoked: 'Usage Data Consent revoked',
-    document_uploaded: 'Medical document uploaded', document_deleted: 'Medical document deleted', document_downloaded: 'Medical document downloaded', doctor_viewed_shared_documents: 'Doctor viewed the medical documents you shared',
+    document_uploaded: 'Medical document uploaded', document_deleted: 'Medical document deleted', document_downloaded: 'Medical document downloaded', doctor_viewed_shared_documents: 'Doctor viewed the medical documents you shared', doctor_downloaded_shared_document: 'Doctor downloaded a medical document you shared',
     feedback_submitted: 'Patient feedback submitted', support_request_created: 'Support request created', support_message_sent: 'Support message sent', support_request_updated: 'Support request updated',
     language_changed: 'Interface language changed', theme_changed: 'Appearance changed', motion_preference_changed: 'Motion preference changed',
     notification_read: 'Notification opened', notifications_marked_read: 'All notifications marked as read',
@@ -2032,7 +2032,10 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
             <div className="profile-consent-feedback error" role="alert"><Info size={15} />{detailsError}</div>
           )}
           <div className="profile-history">
-            <h3>{words.activityHistory}</h3>
+            <div className="profile-history-heading">
+              <div><h3>{words.activityHistory}</h3><p>{words.activityHistoryIntro}</p></div>
+              <span className="profile-history-count">{activityHistory.length}</span>
+            </div>
             {activityHistory.length ? activityHistory.map((item) => (
               <div className="profile-history-row profile-activity-row" key={item.id}>
                 <span className="history-dot granted" />
