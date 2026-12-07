@@ -3020,3 +3020,9 @@ textarea:focus-visible {
   .app-shell .dashboard-action-card,
   .app-shell .dashboard-action-copy b svg { transition: none !important; }
 }
+
+.app-shell.theme-dark .dashboard-feature-hero h2 { color: #e2eef1; }
+.app-shell.rtl .dashboard-feature-hero .hero-hand {
+  -webkit-mask-image: linear-gradient(270deg, transparent, #000 18%);
+  mask-image: linear-gradient(270deg, transparent, #000 18%);
+}
