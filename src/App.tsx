@@ -1451,7 +1451,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
     setDetailsNotice('')
     try {
       const response = await fetch('/api/patient/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(details) })
-      const data = await response.json() as { profile?: PatientProfileData; code?: string }
+      const data = await response.json() as { profile?: PatientProfileData; consentHistory?: ConsentHistoryItem[]; code?: string }
       if (!response.ok || !data.profile) {
         const message = data.code === 'duplicate_device_serial'
           ? (language === 'ar' ? 'الرقم التسلسلي مستخدم بالفعل على جهاز آخر.' : 'This serial number is already assigned to another device.')
@@ -1462,6 +1462,7 @@ function ProfilePage({ t, profile, setProfile, saved, error, onSave, onChangePas
         return false
       }
       setDetails({ ...emptyPatientProfileData, ...data.profile, consents: { ...emptyPatientProfileData.consents, ...data.profile.consents } })
+      if (data.consentHistory) setConsentHistory(data.consentHistory)
       onLanguageChange(data.profile.preferredLanguage)
       setDetailsNotice(words.detailSaved)
       return true
