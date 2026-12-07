@@ -220,7 +220,17 @@ export default function SpecialistPortal({ role, userId, language, batteryLevel,
           const response = await fetch('/api/doctor/patients', { cache: 'no-store' })
           if (!response.ok) throw new Error('shared_patients_unavailable')
           const data = await response.json() as { patients?: SharedPatient[] }
-          if (active) setSharedPatients(data.patients || [])
+          const nextPatients = data.patients || []
+          if (active) {
+            setSharedPatients(nextPatients)
+            setSharedDocs((currentDocs) => {
+              if (!currentDocs) return null
+              const stillAuthorized = nextPatients.some((patient) =>
+                patient.id === currentDocs.patientId && patient.medicalDataConsent
+              )
+              return stillAuthorized ? currentDocs : null
+            })
+          }
         } else {
           const response = await fetch('/api/developer/devices', { cache: 'no-store' })
           if (!response.ok) throw new Error('shared_devices_unavailable')
@@ -229,7 +239,17 @@ export default function SpecialistPortal({ role, userId, language, batteryLevel,
         }
         if (active) setSharedError('')
       } catch {
-        if (active) setSharedError(t('waiting'))
+        if (active) {
+          setSharedError(t('waiting'))
+          // Fail closed: do not keep previously shared patient or document data visible
+          // when the current permission check cannot be completed.
+          if (role === 'doctor') {
+            setSharedPatients([])
+            setSharedDocs(null)
+          } else {
+            setSharedDevices([])
+          }
+        }
       } finally {
         if (active) setSharedLoading(false)
       }
