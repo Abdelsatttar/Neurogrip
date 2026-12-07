@@ -906,7 +906,7 @@ async function handleRequest(req, res) {
     if (!user) return sendJson(res, 401, { error: "Sign in required." });
     const [events, legacyConsents] = await Promise.all([
       sql.query(
-        "SELECT id, actor_role, action_key, created_at FROM ng_user_activity_history WHERE user_id=$1 AND action_key IN ('signed_in','account_created','signed_out','account_details_updated','profile_photo_updated','profile_photo_removed','password_changed','profile_updated','doctor_assignment_changed','device_details_changed','doctor_viewed_shared_documents','doctor_downloaded_shared_document','document_uploaded','document_deleted','feedback_submitted','support_request_created','support_request_updated') ORDER BY created_at DESC LIMIT 120",
+        "SELECT id, actor_role, action_key, created_at FROM ng_user_activity_history WHERE user_id=$1 ORDER BY created_at DESC LIMIT 120",
         [user.id]
       ),
       user.role === "patient"
@@ -927,6 +927,30 @@ async function handleRequest(req, res) {
       ...consentEvents,
     ].sort((left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()).slice(0, 150);
     return sendJson(res, 200, { activity });
+  }
+
+  if (pathname === "/api/activity" && method === "POST") {
+    const user = await sessionUser(req);
+    if (!user) return sendJson(res, 401, { error: "Sign in required." });
+    const body = await readBody(req);
+    if (typeof body.page === "string") {
+      const page = cleanText(body.page, 24);
+      const allowedPages = user.role === "patient"
+        ? ["dashboard", "learning", "support", "profile", "settings"]
+        : ["specialist", "support", "settings"];
+      if (!allowedPages.includes(page)) return sendJson(res, 400, { code: "invalid_activity_page" });
+      await recordActivity(sql, user.id, user.role, "page_view_" + page);
+      return sendJson(res, 201, { ok: true });
+    }
+    const actionKey = cleanText(body.actionKey, 48);
+    const allowedActions = [
+      "language_changed", "theme_changed", "motion_preference_changed",
+      "notification_read", "notifications_marked_read",
+      "demo_battery_level_changed", "demo_charging_toggled",
+    ];
+    if (!allowedActions.includes(actionKey)) return sendJson(res, 400, { code: "invalid_activity_action" });
+    await recordActivity(sql, user.id, user.role, actionKey);
+    return sendJson(res, 201, { ok: true });
   }
 
   const workspaceMatch = pathname.match(/^\/api\/(patient|doctor|developer)\/workspace$/);
@@ -1230,6 +1254,7 @@ async function handleRequest(req, res) {
     res.setHeader("Content-Type", item.mime_type);
     res.setHeader("Content-Disposition", "attachment; filename*=UTF-8''" + encodeURIComponent(safeName));
     res.setHeader("Cache-Control", "private, no-store");
+    await recordActivity(sql, user.id, user.role, "document_downloaded");
     if (requestedRole === "doctor") {
       await recordActivity(sql, item.patient_id, user.role, "doctor_downloaded_shared_document");
     }
@@ -1280,6 +1305,7 @@ async function handleRequest(req, res) {
       [notificationReadMatch[1], user.id]
     );
     if (!rows.length) return sendJson(res, 404, { error: "Notification not found." });
+    await recordActivity(sql, user.id, user.role, "notification_read");
     return sendJson(res, 200, { ok: true });
   }
 
@@ -1287,6 +1313,7 @@ async function handleRequest(req, res) {
     const user = await sessionUser(req);
     if (!user) return sendJson(res, 401, { error: "Sign in required." });
     await sql.query("UPDATE ng_notifications SET read_at = COALESCE(read_at, NOW()) WHERE user_id = $1", [user.id]);
+    await recordActivity(sql, user.id, user.role, "notifications_marked_read");
     return sendJson(res, 200, { ok: true });
   }
 
@@ -1344,6 +1371,7 @@ async function handleRequest(req, res) {
       [JSON.stringify([message]), message.createdAt, ticket.id]
     );
     const updatedTicket = ticketFromRow(rows[0]);
+    await recordActivity(sql, user.id, user.role, "support_message_sent");
     const recipients = (await notificationRecipientsForTicket(updatedTicket, user.role)).filter((item) => item.id !== user.id);
     await notifyUsers(recipients, {
       type: "support_new_reply", ticketId: ticket.id, subject: ticket.subject, actorRole: user.role,
