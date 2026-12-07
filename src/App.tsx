@@ -51,6 +51,7 @@ const dictionary: Record<Language, Record<string, string>> = {
     watchDemo: 'Open How to Use', device: 'Hand connection', notConnected: 'Not connected',
     batteryTitle: 'Hand battery', batteryDemo: 'Example reading', batteryLive: 'From connected hand', batteryGood: 'Battery level is healthy', batteryLow: 'Low battery — please recharge', charging: 'Charging', notCharging: 'Not charging', adjustBattery: 'Change example level', batteryDemoNotice: 'This is an example only, not the real battery level of your hand.', batteryLiveNotice: 'This reading comes from your connected hand.', batteryDetails: 'Battery details',
     connectHint: 'Your hand is not connected yet. Ask your support team for help.', learnHow: 'Contact support',
+    assignedDevice: 'Assigned prosthetic', noAssignedDevice: 'No device has been assigned yet.', assignedDoctor: 'Assigned clinician', noAssignedDoctor: 'Not assigned', activeDevice: 'Active', maintenanceDevice: 'Maintenance', inactiveDevice: 'Inactive', deviceDetails: 'Device details',
     dashboardEyebrow: 'YOUR PATIENT SPACE', welcomeBack: 'Welcome back', dashboardIntro: 'Your hand, helpful guidance, and support — all in one place.', careReminder: 'Use during supervised sessions',
     dashboardHeroTitle: 'Get to know your NeuroGrip hand', dashboardHeroDesc: 'Start with the short walkthrough, then explore the basic movements and practice safely with your care team.', quickAccess: 'Quick access', quickAccessDesc: 'The things you may need most, just one click away.', howToUseCard: 'How to Use', howToUseCardDesc: 'Watch the walkthrough and learn the basics of your hand.', supportCard: 'Contact support', supportCardDesc: 'Reach your care team whenever you need guidance.', profileCard: 'My profile', profileCardDesc: 'Review your details and preferred hand.', sessionPrep: 'Before your practice session', sessionPrepDesc: 'A few simple checks can help make supervised practice more comfortable.', prepComfortTitle: 'Check comfort', prepComfortDesc: 'Make sure the hand feels comfortable. Tell your care team if something feels wrong.', prepSpaceTitle: 'Prepare your space', prepSpaceDesc: 'Sit at a stable table and use only light, safe objects approved for practice.', prepGuidanceTitle: 'Follow your plan', prepGuidanceDesc: 'Practice with your care team. Stop if you feel pain or notice an unexpected movement.', movementExamples: 'Basic hand movements', movementExamplesDesc: 'The current prototype demonstrates two simple movements.', movementNote: 'These are movement examples only. They do not send live commands to your hand.',
     startPracticing: 'Explore movements', viewAll: 'View all', helpful: 'A little guidance goes a long way',
@@ -124,6 +125,7 @@ noMedicalAdvice: 'NeuroGrip is a prototype. Use it only during supervised sessio
     watchDemo: 'افتح طريقة الاستخدام', device: 'اتصال اليد', notConnected: 'غير متصل',
     batteryTitle: 'بطارية اليد', batteryDemo: 'قراءة توضيحية', batteryLive: 'من اليد المتصلة', batteryGood: 'مستوى البطارية جيد', batteryLow: 'البطارية منخفضة — يُرجى إعادة الشحن', charging: 'جارٍ الشحن', notCharging: 'لا يتم الشحن', adjustBattery: 'تغيير النسبة التوضيحية', batteryDemoNotice: 'هذه نسبة توضيحية فقط وليست مستوى البطارية الحقيقي ليدك.', batteryLiveNotice: 'هذه القراءة قادمة من اليد المتصلة.', batteryDetails: 'تفاصيل البطارية',
     connectHint: 'اليد غير متصلة حاليًا. اطلب المساعدة من فريق الدعم.', learnHow: 'تواصل مع الدعم',
+    assignedDevice: 'الطرف الصناعي المعيّن', noAssignedDevice: 'لم يتم تعيين جهاز لك حتى الآن.', assignedDoctor: 'الدكتور المسؤول', noAssignedDoctor: 'غير محدد', activeDevice: 'نشط', maintenanceDevice: 'قيد الصيانة', inactiveDevice: 'غير نشط', deviceDetails: 'بيانات الجهاز',
     dashboardEyebrow: 'مساحة المريض', welcomeBack: 'أهلًا بعودتك', dashboardIntro: 'كل ما تحتاجه للتعرّف على يدك والتدريب بأمان وطلب المساعدة في مكان واحد.', careReminder: 'الاستخدام أثناء جلسات تحت الإشراف',
     dashboardHeroTitle: 'ابدأ التعرّف على يد NeuroGrip', dashboardHeroDesc: 'شاهد شرح الاستخدام أولًا، ثم تعرّف على الحركات الأساسية وكيفية التدريب بأمان مع فريق الإشراف.', quickAccess: 'وصول سريع', quickAccessDesc: 'الأقسام التي قد تحتاج إليها موجودة هنا بضغطة واحدة.', howToUseCard: 'طريقة الاستخدام', howToUseCardDesc: 'شاهد الشرح وتعرّف على أساسيات استخدام اليد.', supportCard: 'تواصل مع الدعم', supportCardDesc: 'اطلب المساعدة أو الإرشاد من فريقك عند الحاجة.', profileCard: 'ملفي الشخصي', profileCardDesc: 'راجع بياناتك واليد المفضّلة لديك.', sessionPrep: 'قبل جلسة التدريب', sessionPrepDesc: 'خطوات بسيطة تساعدك على بدء جلسة التدريب براحة وأمان.', prepComfortTitle: 'تأكد من الراحة', prepComfortDesc: 'تأكد أن اليد مريحة، وأخبر المختص إذا شعرت بأي مشكلة.', prepSpaceTitle: 'جهّز مكان التدريب', prepSpaceDesc: 'اجلس أمام سطح ثابت واستخدم أغراضًا خفيفة وآمنة وافق عليها فريقك.', prepGuidanceTitle: 'اتبع خطة التدريب', prepGuidanceDesc: 'تدرّب مع فريق الإشراف، وتوقف عند الشعور بألم أو ملاحظة حركة غير متوقعة.', movementExamples: 'حركات اليد الأساسية', movementExamplesDesc: 'النموذج الحالي يوضح حركتين أساسيتين بسيطتين.', movementNote: 'دي أمثلة توضيحية للحركة، وليست أوامر مباشرة لليد.',
     startPracticing: 'استكشف الحركات', viewAll: 'عرض الكل', helpful: 'خطوة صغيرة تصنع فرقاً',
@@ -1082,7 +1084,23 @@ function PageHeading({ eyebrow, title, desc, t }: { eyebrow?: string; title: str
 }
 
 function Dashboard({ t, goTo, fullName, battery, onBatteryLevelChange, onChargingChange }: { t: (key: string) => string; goTo: (page: Page) => void; fullName: string; battery: BatteryState; onBatteryLevelChange: (level: number) => void; onChargingChange: (charging: boolean) => void }) {
+  const [patientSummary, setPatientSummary] = useState<PatientProfileData>(emptyPatientProfileData)
+  const [doctorName, setDoctorName] = useState('')
   const firstName = fullName.trim().split(/\s+/)[0]
+
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      fetch('/api/patient/profile', { cache: 'no-store' }).then(async (response) => response.ok ? await response.json() as { profile?: PatientProfileData } : null),
+      fetch('/api/patient/doctors', { cache: 'no-store' }).then(async (response) => response.ok ? await response.json() as { doctors?: DoctorOption[] } : null),
+    ]).then(([profileData, doctorData]) => {
+      if (!active) return
+      const next = { ...emptyPatientProfileData, ...(profileData?.profile || {}) }
+      setPatientSummary(next)
+      setDoctorName(doctorData?.doctors?.find((doctor) => doctor.id === next.assignedDoctorId)?.name || '')
+    }).catch(() => undefined)
+    return () => { active = false }
+  }, [])
   return (
     <div className="patient-dashboard">
       <header className="dashboard-intro">
@@ -1111,6 +1129,11 @@ function Dashboard({ t, goTo, fullName, battery, onBatteryLevelChange, onChargin
             <div className="device-icon"><Wifi size={25} /></div>
             <div className="device-copy"><span className="card-eyebrow">{t('device')}</span><strong className="status-pill offline"><WifiOff size={13} />{t('notConnected')}</strong></div>
             <p>{t('connectHint')}</p>
+            <div className="dashboard-profile-device">
+              <div><span>{t('assignedDevice')}</span><strong>{[patientSummary.deviceName, patientSummary.deviceModel].filter(Boolean).join(' · ') || t('noAssignedDevice')}</strong></div>
+              <span className={'dashboard-device-state ' + patientSummary.deviceStatus}>{patientSummary.deviceStatus === 'active' ? t('activeDevice') : patientSummary.deviceStatus === 'maintenance' ? t('maintenanceDevice') : t('inactiveDevice')}</span>
+            </div>
+            {doctorName && <div className="dashboard-profile-doctor"><Stethoscope size={14} /><span>{t('assignedDoctor')}: <strong>{doctorName}</strong></span></div>}
             <button className="outline-button" onClick={() => goTo('support')}><MessageCircle size={16} />{t('learnHow')}</button>
             <div className="device-wave" />
           </motion.div>
