@@ -1148,7 +1148,7 @@ async function handleRequest(req, res) {
         usageGoals: usageShared ? row.usage_goals : "",
         previousExperience: medicalShared ? row.previous_experience : false,
         preferredActivities: usageShared ? row.preferred_activities : "",
-        preferredContactMethod: row.preferred_contact_method,
+        preferredContactMethod: medicalShared ? row.preferred_contact_method : "",
         emergencyContactName: medicalShared ? row.emergency_contact_name : "",
         emergencyContactPhone: medicalShared ? row.emergency_contact_phone : "",
         emergencyContactRelationship: medicalShared ? row.emergency_contact_relationship : "",
