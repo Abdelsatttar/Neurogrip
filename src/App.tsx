@@ -1131,9 +1131,8 @@ function Dashboard({ t, goTo, fullName, battery, deviceConnected, onBatteryLevel
               </strong>
             </div>
             <p>{deviceConnected === true ? t('connectedHint') : deviceConnected === false ? t('connectHint') : t('pendingHint')}</p>
-            {doctorName && <div className="dashboard-profile-doctor"><Stethoscope size={14} /><span>{t('assignedDoctor')}: <strong>{doctorName}</strong></span></div>}
             <div className="device-card-actions">
-              <button className="outline-button" onClick={() => goTo('profile')}><Smartphone size={15} />{hasDeviceDetails ? t('manageDevice') : t('addDeviceDetails')}</button>
+              <button className="outline-button" onClick={() => goTo('profile')}><Smartphone size={15} />{t('manageDevice')}</button>
               <button className="outline-button" onClick={() => goTo('support')}><MessageCircle size={15} />{t('learnHow')}</button>
             </div>
             <div className="device-wave" />
